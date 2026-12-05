@@ -32,12 +32,12 @@ When Walt asks for a protein shake, use his recipe **Protein Shake** (id 7485 in
 
 Steps:
 
-1. Read today's totals and `data.targets` (kj, p, f, c, caf).
+1. Run `select k8.shake_info();` (read only). It returns today's totals, the targets, the gap and these ingredients per 100 g or mL. He asks with words like "ingredients for protein shake" or "give me the recipe ingredients for a protein shake to achieve my targets".
 2. Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
 3. Add only a few of the other ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
 4. Bring Energy, Carbs and Fat close to their targets without going over. Protein may go over. Stay under the caffeine limit.
 5. Tell Walt the amounts and what the day's totals become.
-6. Log it in Snacks only when he says so.
+6. Log it in Snacks only when he says so: one `k8.log_food(null, <amount>, 1, 's', now(), <id>)` per ingredient (water is id 99).
 
 If the gap is too big for one shake he can drink, say so and give the best shake you can.
 
@@ -63,6 +63,7 @@ Use only the Supabase connector's SQL tool, on project `ricoghivfzatowmhtogb`. N
 | "is X in the library?" | `select k8.find_food('X');` |
 | "it's not in the library, create a new one" | `select k8.new_food('<name>', '<brand or null>', <serve g or mL or null>, <true if a drink>);` |
 | "call that <word> from now on" | `select k8.add_alias('<word>', <food id>, <usual g or mL or null>);` |
+| "ingredients for protein shake", "give me the recipe ingredients for a protein shake (to achieve my targets)" | `select k8.shake_info();` then work out the amounts (see "Protein shake" above) |
 
 `k8.record` understands amounts ("200 grams", "2 glasses", "3 red bulls"), meals ("for dinner") and "yesterday". With no meal named, it uses the clock and his meal windows. The day changes at 4 am.
 
