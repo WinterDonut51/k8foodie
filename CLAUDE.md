@@ -7,7 +7,7 @@
 - **Nutrition panel photos waiting (rev392).** Walt photographs a packet's nutrition panel with the purple camera in Edit ingredient. The photo is in bucket `food-photos` under `panels/`, and the food's `public.foods.panel_photo` points at it. At the start of a code session, run `select id, full_desc, panel_photo from public.foods where panel_photo is not null;`. If any come back, offer to read them:
   - Fill the nutrition per 100 g exactly as the panel shows.
   - Ask Walt whether a cook correction factor applies.
-  - Leave Verified to him.
+  - If the photo and the values agree, verify the food: set `app_approved` to true and `app_approved_at` to the date. Walt OK'd this on 6 Dec.
   - Then clear `panel_photo` and `panel_photo_at`, and delete the photo.
 
   If a photo is blurry or cut off, ask for a clearer one and change nothing.
