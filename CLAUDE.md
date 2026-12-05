@@ -16,6 +16,31 @@ Remove an item from this list once it's done or Walt drops it.
 
 The site is one page (`index.html`), published by GitHub Pages from `main`. Each change is a new rev: bump the number in `<title>`, add a line to the rev notes in the `meta` span, and update `README.md`.
 
+## Protein shake: working out the amounts
+
+When Walt asks for a protein shake, use his recipe **Protein Shake** (id 7485 in `data.recipes`). It lists every allowed ingredient at 0, except Water at 500 mL:
+
+- a2 Milk Full Cream 7106
+- Water 99
+- NitroTech protein powder 7124
+- Fennec frozen wild blueberries 7055
+- PBfit peanut butter powder 7115
+- Farmers Union Greek High Protein yoghurt 7151
+- Essential Hemp seeds 7096
+- Nestle MILO 7107
+- Creative Gourmet frozen banana 7048
+
+Steps:
+
+1. Read today's totals and `data.targets` (kj, p, f, c, caf).
+2. Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
+3. Add only a few of the other ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
+4. Bring Energy, Carbs and Fat close to their targets without going over. Protein may go over. Stay under the caffeine limit.
+5. Tell Walt the amounts and what the day's totals become.
+6. Log it in Snacks only when he says so.
+
+If the gap is too big for one shake he can drink, say so and give the best shake you can.
+
 ## Logging food to Walt's diary
 
 Walt's diary lives in Supabase, so add entries with the Supabase connector, not by clicking the site.
