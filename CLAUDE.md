@@ -23,6 +23,8 @@ Walt's diary lives in Supabase, so add entries with the Supabase connector, not 
  "id": <data.nid>, "tot": true, "meal": "b"|"l"|"d"|"s"}
 ```
 
+Always include `"q": 1, "tot": true` for a typed weight. Without them the page splits the weight into serves (100 g of a 20 g-serve sauce shows as 5 x 20 g).
+
 Water is food 99, in 250 mL glasses.
 
 **Steps.**
