@@ -10,6 +10,8 @@
 
   If a photo is blurry or cut off, ask for a clearer one and change nothing.
 
+- **Black coffee (food 7348), waiting on Walt (6 Dec).** Walt will measure the mL of his work black coffee in a couple of days. Then set its serve, check the values, and verify it only with his OK. The CSR Coffee recipe (7349) uses 150 mL of it.
+
 Remove an item from this list once it's done or Walt drops it.
 
 The site is one page (`index.html`), published by GitHub Pages from `main`. Each change is a new rev: bump the number in `<title>`, add a line to the rev notes in the `meta` span, and update `README.md`.
