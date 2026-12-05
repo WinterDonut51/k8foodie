@@ -12,31 +12,45 @@ The site is one page (`index.html`), published by GitHub Pages from `main`. Each
 
 Walt's diary lives in Supabase, so add entries with the Supabase connector, not by clicking the site.
 
-### Fast way: one call (built 6 Dec 2026)
+---
+name: "k8foodie-log-food"
+description: "Use when Walt says 'hi foodie', 'log food', 'record' or 'can you please record', or asks to add, log, undo, look up or create a food or drink in his K8Foodie food diary or library."
+---
 
-**Trigger words.** Walt starts with "hi foodie", "log food", "record" or "can you please record". He may also just say "record 1 glass of water" or "record sourdough 200 grams".
+# K8Foodie by voice: exact steps
 
-**Log it:** pass his sentence as he said it. One call does everything: it finds the food under any of its library names or his nicknames, picks the day (it changes at 4 am) and the meal (from the clock and his meal windows, unless he names one), adds the entry safely, and returns what to say.
+Use only the Supabase connector's SQL tool, on project `ricoghivfzatowmhtogb`. Not GitHub, not the website.
 
-```sql
-select k8.record('sourdough 200 grams');                 -- or 'record 1 glass of water', '3 red bulls for breakfast', '... yesterday'
-```
+**One call per item.** Don't read any table first, don't look anything up and don't plan: the server does the finding, amounts, meal, day and safety checks. Then say the `say` text from the result, word for word, and stop.
 
-Read the result:
-- `logged: true` → say its `say` ("Added Kirkland Signature ... Sourdough Loaf bread 200 g"), and nothing else unless he asks. `day_totals`, `targets` and `item` are there for the targets advice (kJ, f and c are limits).
-- `status: 'choose'` → read out the `options` names briefly and ask which one. Then log it with `select k8.log_food(null, <amount>, <qty>, <meal or null>, now(), <id>);`, and offer to save his word as a nickname.
-- `status: 'not_found'` → say it isn't in the library and log nothing. Never swap in a similar food.
+## What he says, and the one call to make
 
-**Other calls.**
-- `select k8.undo_last();` for "undo", "take that off" or "that was wrong".
-- `select k8.find_food('words');` to look something up without logging it.
-- `select k8.add_alias('nickname', <food id>, <usual g or mL, or null>);` saves his own word, e.g. `('sourdough', 7056, null)`.
-- `select k8.log_food(words, amount, qty, meal, at, food_id);` when you already know the pieces. `amount` is per item; `meal` is 'b', 'l', 'd' or 's'; `at` is a timestamptz, default now.
-- `select k8.remove_entry(<entry id>);` removes one entry from any day.
+| He says | Call |
+|---|---|
+| "record / log food / hi foodie ... <food and amount>" | `select k8.record('<his words exactly>');` |
+| Two or more items in one sentence | one `k8.record('...')` per item |
+| "undo", "take that off", "that was wrong" | `select k8.undo_last();` |
+| "is X in the library?" | `select k8.find_food('X');` |
+| "it's not in the library, create a new one" | `select k8.new_food('<name>', '<brand or null>', <serve g or mL or null>, <true if a drink>);` |
+| "call that <word> from now on" | `select k8.add_alias('<word>', <food id>, <usual g or mL or null>);` |
 
-The nicknames are in `k8.food_alias`, and every voice entry is in `k8.voice_log`. Schema `k8` can't be reached from the web, only through the connector. A copy of the diary taken before this was built is in `k8.user_data_backup`.
+`k8.record` understands amounts ("200 grams", "2 glasses", "3 red bulls"), meals ("for dinner") and "yesterday". With no meal named, it uses the clock and his meal windows. The day changes at 4 am.
 
-### By hand (only if the fast way is down)
+## What the result means
+
+- `logged: true`: say `say` ("Added Red Bull Energy Drink 250 mL x3"). Nothing more.
+- `status: 'choose'`: say `say` ("Which one: ...?"). When he answers, call `select k8.log_food(null, <amount per item or null>, <qty>, null, now(), <id of his choice>);`, say its `say`, and offer once: "Want me to remember '<his word>' for that?"
+- `status: 'not_found'`: say `say` ("Hey, I can't find that. What was that again? And is it in the library?"). If he says it again differently, call `k8.record` again. If he says it isn't in the library and to create it, call `k8.new_food(...)` and say its `say`.
+- `status: 'no_nutrition'`: say `say`. It's in the library as Incomplete, so it is NOT added to the day.
+- `status: 'exists'` (from `new_food`): say `say`, then `k8.record` it if he wants it logged.
+
+## Rules
+
+- Only library foods with nutrition go into a day; the server enforces this. Never write to `public.user_data` or `public.foods` yourself, never invent a food or nutrition, and never swap in a similar food.
+- Sample foods don't count.
+- A new food goes in as Incomplete: no nutrition, not verified, no location. Walt adds the photo and label and verifies it later.
+- Log what he says he ate. Never log less to make the numbers look better. For a range ("one or two"), ask which.
+- No kilojoules, protein or totals unless he asks. The one exception: the result's `item`, `day_totals` and `targets` show an item is a big share of a limit (kJ, f, c), or takes him over. Then add one short line, e.g. "That's about a sixth of your fat for today."n### By hand (only if the fast way is down)
 
 - Supabase project: K8Foodie, id `ricoghivfzatowmhtogb`.
 - `public.foods` is the food library. Useful columns: `id`, `short_text`, `full_desc`, `brand`, `serve` (grams or mL in one serve), `nutrition` (per 100 g: kj, p, f, c ...), `deleted`.
