@@ -12,6 +12,32 @@ The site is one page (`index.html`), published by GitHub Pages from `main`. Each
 
 Walt's diary lives in Supabase, so add entries with the Supabase connector, not by clicking the site.
 
+### Fast way: one call (built 6 Dec 2026)
+
+**Trigger words.** Walt starts with "hi foodie", "log food", "record" or "can you please record". He may also just say "record 1 glass of water" or "record sourdough 200 grams".
+
+**Log it:** pass his sentence as he said it. One call does everything: it finds the food under any of its library names or his nicknames, picks the day (it changes at 4 am) and the meal (from the clock and his meal windows, unless he names one), adds the entry safely, and returns what to say.
+
+```sql
+select k8.record('sourdough 200 grams');                 -- or 'record 1 glass of water', '3 red bulls for breakfast', '... yesterday'
+```
+
+Read the result:
+- `logged: true` → say its `say` ("Added Kirkland Signature ... Sourdough Loaf bread 200 g"), and nothing else unless he asks. `day_totals`, `targets` and `item` are there for the targets advice (kJ, f and c are limits).
+- `status: 'choose'` → read out the `options` names briefly and ask which one. Then log it with `select k8.log_food(null, <amount>, <qty>, <meal or null>, now(), <id>);`, and offer to save his word as a nickname.
+- `status: 'not_found'` → say it isn't in the library and log nothing. Never swap in a similar food.
+
+**Other calls.**
+- `select k8.undo_last();` for "undo", "take that off" or "that was wrong".
+- `select k8.find_food('words');` to look something up without logging it.
+- `select k8.add_alias('nickname', <food id>, <usual g or mL, or null>);` saves his own word, e.g. `('sourdough', 7056, null)`.
+- `select k8.log_food(words, amount, qty, meal, at, food_id);` when you already know the pieces. `amount` is per item; `meal` is 'b', 'l', 'd' or 's'; `at` is a timestamptz, default now.
+- `select k8.remove_entry(<entry id>);` removes one entry from any day.
+
+The nicknames are in `k8.food_alias`, and every voice entry is in `k8.voice_log`. Schema `k8` can't be reached from the web, only through the connector. A copy of the diary taken before this was built is in `k8.user_data_backup`.
+
+### By hand (only if the fast way is down)
+
 - Supabase project: K8Foodie, id `ricoghivfzatowmhtogb`.
 - `public.foods` is the food library. Useful columns: `id`, `short_text`, `full_desc`, `brand`, `serve` (grams or mL in one serve), `nutrition` (per 100 g: kj, p, f, c ...), `deleted`.
 - `public.user_data` is one row holding the whole diary in `data` (jsonb), plus `changed_at` (ms), `device` and `updated_at`.
