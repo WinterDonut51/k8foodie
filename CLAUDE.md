@@ -41,6 +41,14 @@ Steps:
    - Choc peanut butter: PB powder, milk, MILO, hemp seeds (fat and kJ, few carbs).
    - Hemp seeds may go in any group when fat is short.
 
+   Why these groups (flavour notes, from smoothie and pairing guides):
+   - Chocolate and peanut butter are the classic pair: both are roasted, so they share toasty notes, and their fats feel alike.
+   - Banana suits chocolate, peanut butter and MILO. It sweetens and makes the shake creamy, and frozen it makes it thick and cold without ice watering it down.
+   - Blueberries give a bright, fresh contrast. Greek yoghurt's tang suits berries but can fight rich chocolate, so yoghurt goes only in the berry shake.
+   - MILO (chocolate malt) deepens the chocolate and goes with banana and peanut butter, not with berries or yoghurt.
+   - Hemp seeds are mild and nutty: fine with peanut butter, and blueberry, hemp and yoghurt is a known mix. Keep them small (1 to 2 tablespoons).
+   - Keep the chocolate up front. Use one fruit per shake and two or three add-ins at most. A cup of frozen fruit with the 500 mL liquid gives a good thickness. Milk makes it creamier.
+
    Add the group's ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
 4. Bring Energy, Carbs and Fat close to their targets without going over. Protein may go over. Stay under the caffeine limit.
 5. Tell Walt the amounts and what the day's totals become.
