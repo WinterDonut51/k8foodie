@@ -34,7 +34,14 @@ Steps:
 
 1. Run `select k8.shake_info();` (read only). It returns today's totals, the targets, the gap and these ingredients per 100 g or mL. He asks with words like "ingredients for protein shake" or "give me the recipe ingredients for a protein shake to achieve my targets".
 2. Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
-3. Add only a few of the other ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
+3. Pick ONE flavour group, the one that best fits the gap, and use only its ingredients. The powder is Double Rich Chocolate. Walt, 6 Dec: "grouped combinations of ingredients based off good flavor, not just random". Name the group when you answer.
+   - Choc banana: banana, milk, MILO (carbs).
+   - Choc peanut butter banana: PB powder, banana, milk (carbs and protein).
+   - Choc berry: blueberries, Greek yoghurt, a little milk (lighter, fewer kJ).
+   - Choc peanut butter: PB powder, milk, MILO, hemp seeds (fat and kJ, few carbs).
+   - Hemp seeds may go in any group when fat is short.
+
+   Add the group's ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
 4. Bring Energy, Carbs and Fat close to their targets without going over. Protein may go over. Stay under the caffeine limit.
 5. Tell Walt the amounts and what the day's totals become.
 6. Log it in Snacks only when he says so: one `k8.log_food(null, <amount>, 1, 's', now(), <id>)` per ingredient (water is id 99).
