@@ -10,7 +10,7 @@ Walt's diary lives in Supabase, so add entries with the Supabase connector, not 
 - `public.foods` is the food library. Useful columns: `id`, `short_text`, `full_desc`, `brand`, `serve` (grams or mL in one serve), `nutrition` (per 100 g: kj, p, f, c ...), `deleted`.
 - `public.user_data` is one row holding the whole diary in `data` (jsonb), plus `changed_at` (ms), `device` and `updated_at`.
   - `data.days` has keys like `d0`, `d-1` and `d2`, and each is an array of entries.
-  - `data.anchor` (YYYY-MM-DD) is the date `d0` stands for. If it is missing, `d0` = 2026-12-02 (data saved before rev377).
+  - `data.anchor` (YYYY-MM-DD) is the date `d0` stands for. If it is missing, `d0` = 2026-12-05 (data saved before rev377).
   - `data.nid` is the next free entry id.
 
 **Day keys.** Key = `d` + (days from `data.anchor` to the wanted date). The page moves the anchor to the real day each time it opens, so always read the anchor first. The day changes at 4 am, so "tonight" after midnight means the day before.
