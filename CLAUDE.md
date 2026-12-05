@@ -27,7 +27,7 @@ Water is food 99, in 250 mL glasses.
 
 **Steps.**
 1. Find the food, trying the search without spaces or apostrophes too ("zaatar").
-2. Confirm the amount with Walt. Tell him the serve size and the kJ and protein it comes to.
+2. Confirm the amount with Walt. When telling him what was added, give only each item's name and weight (g or mL). No kilojoules, protein or meal totals unless he asks for them.
 3. Read `changed_at`, `anchor` and `nid`.
 4. Run one UPDATE that does all of this:
    - appends the entry to that day's array;
