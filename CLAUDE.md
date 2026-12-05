@@ -4,11 +4,11 @@
 
 - **Cooked / raw toggle (Walt, 6 Dec 2026).** When he added chicken, there was no cooked or raw choice for the weight. The app only shows Raw / Cooked when the food has a cook correction (`hasCook` in index.html: `cook` other than 1), and most cloud-library foods, like Lilydale chicken thigh, have none. He wants a cooked / raw choice for foods like chicken. Talk it through with him before building; he didn't want it changed on the night.
 
-- **Nutrition panel photos waiting (rev392).** Walt photographs a packet's nutrition panel with the purple camera in Edit ingredient. The photo is in bucket `food-photos` under `panels/`, and the food's `public.foods.panel_photo` points at it. At the start of a code session, run `select id, full_desc, panel_photo from public.foods where panel_photo is not null;`. If any come back, offer to read them:
+- **Nutrition panel photos waiting (rev392, kept since rev393).** Walt photographs a packet's nutrition panel with the purple camera in Edit ingredient. The photo is in bucket `food-photos` under `panels/`, and the food's `public.foods.panel_photo` points at it. At the start of a code session, run `select id, full_desc, panel_photo from public.foods where panel_photo is not null and (panel_read_at is null or panel_read_at < panel_photo_at);`. If any come back, offer to read them:
   - Fill the nutrition per 100 g exactly as the panel shows.
   - Ask Walt whether a cook correction factor applies.
   - If the photo and the values agree, verify the food: set `app_approved` to true and `app_approved_at` to the date. Walt OK'd this on 6 Dec.
-  - Then clear `panel_photo` and `panel_photo_at`, and delete the photo.
+  - Then set `panel_read_at` to now(). Keep the photo: never clear `panel_photo` or delete the file (Walt, 6 Dec: "Keep them").
 
   If a photo is blurry or cut off, ask for a clearer one and change nothing.
 
