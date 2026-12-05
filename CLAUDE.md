@@ -1,5 +1,11 @@
 # K8Foodie: notes for Claude
 
+## Open items: raise these with Walt at the start of a code session
+
+- **Cooked / raw toggle (Walt, 6 Dec 2026).** When he added chicken, there was no cooked or raw choice for the weight. The app only shows Raw / Cooked when the food has a cook correction (`hasCook` in index.html: `cook` other than 1), and most cloud-library foods, like Lilydale chicken thigh, have none. He wants a cooked / raw choice for foods like chicken. Talk it through with him before building; he didn't want it changed on the night.
+
+Remove an item from this list once it's done or Walt drops it.
+
 The site is one page (`index.html`), published by GitHub Pages from `main`. Each change is a new rev: bump the number in `<title>`, add a line to the rev notes in the `meta` span, and update `README.md`.
 
 ## Logging food to Walt's diary
