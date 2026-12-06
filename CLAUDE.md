@@ -53,7 +53,7 @@ Steps:
      - Peanut butter banana smoothie: PB powder, banana, milk (PB powder still adds protein).
      - Berry yoghurt smoothie: blueberries, Greek yoghurt, water or milk, hemp seeds.
      - Berry banana smoothie: blueberries, banana, Greek yoghurt, water.
-     - Thickness: roughly a cup of frozen fruit to 300-500 mL liquid as a guide; adjust so it tastes great and is neither too thick nor too thin.
+     - Liquid ratio (researched 6 Dec, Walt: "it might be worth doing some research on that protein to establish what the ratio of milk or water actually is"): MuscleTech's 8 Hour protein label says 1 scoop in about 240 mL (8 oz) of cold water or skim milk (2 scoops in 480 mL); NitroTech whey says 1 scoop in about 180 mL (6 oz). Check the tub. For a blended shake add about 50-100 mL more for each cup (about 150 g) of frozen fruit or yoghurt. Less liquid = thicker, more = thinner; set it so it tastes great.
    - Hemp seeds (Walt, 6 Dec: "add the hemp seeds into a few more groups just because of the fiber") are in six groups and may join any group. Use 1 to 2 tablespoons (10 to 20 g); they are about half fat, so leave them out when fat is near its limit. Hulled hemp seeds have little fibre (about 4 g per 100 g, not on the packet), so blueberries (4.3 g per 100 g) and banana (2.4 g) add more.
    - Milk is optional in every group (Walt, 6 Dec: "The milk doesn't always necessarily need to be added into it. It's an option."). Use it only when the numbers need it or for creaminess. The malted milkshake is the exception: milk is the point of it.
 
@@ -63,7 +63,7 @@ Steps:
    - Blueberries give a bright, fresh contrast. Greek yoghurt's tang suits berries and banana but can fight rich chocolate on its own, so yoghurt only goes in with fruit.
    - MILO (chocolate malt) deepens the chocolate and goes with banana and peanut butter, not with berries or yoghurt.
    - Hemp seeds are mild and nutty: fine with peanut butter, and blueberry, hemp and yoghurt is a known mix. Keep them small (1 to 2 tablespoons).
-   - Keep the chocolate up front. Use one fruit per shake and two or three add-ins at most. Roughly a cup of frozen fruit to 300-500 mL liquid is a starting guide for thickness. Milk makes it creamier.
+   - Keep the chocolate up front. Use one fruit per shake and two or three add-ins at most. See the liquid ratio above for thickness. Milk makes it creamier.
 
    Add the group's ingredients, each in a real amount: a cup of milk, a banana, a handful of berries. Never tiny token amounts. Walt's example: "a combination of banana, protein powder, water, and a little bit of milk".
 4. Protein is the focus and may go over. Keep Energy (kJ) to a minimum, never over target, as long as the shake still tastes really great. Carbs and Fat: keep to a minimum, never chase them; the day may rise to about 75% of their targets, never aim for the last 25%. Stay under the caffeine limit.
