@@ -37,17 +37,17 @@ Steps:
 
    Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
 3. Pick ONE flavour group, the one that best fits the gap, and use only its ingredients. The powder is Double Rich Chocolate. Walt, 6 Dec: "grouped combinations of ingredients based off good flavor, not just random". Name the group when you answer.
-   - Choc banana: banana, milk, MILO (carbs).
-   - Choc peanut butter banana: PB powder, banana, milk (carbs and protein).
-   - Choc berry: blueberries, Greek yoghurt, a little milk (lighter, fewer kJ).
+   - Choc banana: banana, milk, MILO, hemp seeds (carbs).
+   - Choc peanut butter banana: PB powder, banana, milk, hemp seeds (carbs and protein).
+   - Choc berry: blueberries, Greek yoghurt, a little milk, hemp seeds (lighter, fewer kJ).
    - Choc peanut butter: PB powder, milk, MILO, hemp seeds (fat and kJ, few carbs).
    - Choc berry banana: blueberries, banana, milk (carbs, fresh and fruity).
    - Choc malted milkshake: plenty of milk, MILO (creamy; kJ, carbs and some fat).
-   - Choc peanut butter and berry: PB powder, blueberries, milk (protein and carbs, like peanut butter and jam).
+   - Choc peanut butter and berry: PB powder, blueberries, milk, hemp seeds (protein and carbs, like peanut butter and jam).
    - Choc banana yoghurt: Greek yoghurt, banana, a little milk (lots of protein, low fat).
    - Choc berry hemp: blueberries, hemp seeds, Greek yoghurt (fat with light carbs).
    - Lean choc: powder and water, a splash of milk at most (when the gap is small; mostly protein).
-   - Hemp seeds may go in any group when fat is short.
+   - Hemp seeds (Walt, 6 Dec: "add the hemp seeds into a few more groups just because of the fiber") are in six groups and may join any group. Use 1 to 2 tablespoons (10 to 20 g); they are about half fat, so leave them out when fat is near its limit. Hulled hemp seeds have little fibre (about 4 g per 100 g, not on the packet), so blueberries (4.3 g per 100 g) and banana (2.4 g) add more.
    - Milk is optional in every group (Walt, 6 Dec: "The milk doesn't always necessarily need to be added into it. It's an option."). Use it only when the numbers need it or for creaminess. The malted milkshake is the exception: milk is the point of it.
 
    Why these groups (flavour notes, from smoothie and pairing guides):
