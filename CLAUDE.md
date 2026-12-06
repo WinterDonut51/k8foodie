@@ -33,7 +33,9 @@ When Walt asks for a protein shake, use his recipe **Protein Shake** (id 7485 in
 Steps:
 
 1. Run `select k8.shake_info();` (read only). It returns today's totals, the targets, the gap and these ingredients per 100 g or mL. He asks with words like "ingredients for protein shake" or "give me the recipe ingredients for a protein shake to achieve my targets".
-2. Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
+2. Water is a minimum, never a limit (Walt, 6 Dec: "it's okay for the water to always go over the set limit. That's just a minimum ... please don't ever assume that you have to decrease the water"). Never cut water to fit any target. Set the shake's water by how thick it should be: 500 mL is the base, and use more if the ingredients make it too thick. The same goes for anything to do with water.
+
+   Always use 500 mL of water and protein powder (a 42 g scoop, or a sensible part of one).
 3. Pick ONE flavour group, the one that best fits the gap, and use only its ingredients. The powder is Double Rich Chocolate. Walt, 6 Dec: "grouped combinations of ingredients based off good flavor, not just random". Name the group when you answer.
    - Choc banana: banana, milk, MILO (carbs).
    - Choc peanut butter banana: PB powder, banana, milk (carbs and protein).
