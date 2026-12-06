@@ -39,12 +39,19 @@ Steps:
    - Choc peanut butter banana: PB powder, banana, milk (carbs and protein).
    - Choc berry: blueberries, Greek yoghurt, a little milk (lighter, fewer kJ).
    - Choc peanut butter: PB powder, milk, MILO, hemp seeds (fat and kJ, few carbs).
+   - Choc berry banana: blueberries, banana, milk (carbs, fresh and fruity).
+   - Choc malted milkshake: plenty of milk, MILO (creamy; kJ, carbs and some fat).
+   - Choc peanut butter and berry: PB powder, blueberries, milk (protein and carbs, like peanut butter and jam).
+   - Choc banana yoghurt: Greek yoghurt, banana, a little milk (lots of protein, low fat).
+   - Choc berry hemp: blueberries, hemp seeds, Greek yoghurt (fat with light carbs).
+   - Lean choc: powder and water, a splash of milk at most (when the gap is small; mostly protein).
    - Hemp seeds may go in any group when fat is short.
+   - Milk is optional in every group (Walt, 6 Dec: "The milk doesn't always necessarily need to be added into it. It's an option."). Use it only when the numbers need it or for creaminess. The malted milkshake is the exception: milk is the point of it.
 
    Why these groups (flavour notes, from smoothie and pairing guides):
    - Chocolate and peanut butter are the classic pair: both are roasted, so they share toasty notes, and their fats feel alike.
    - Banana suits chocolate, peanut butter and MILO. It sweetens and makes the shake creamy, and frozen it makes it thick and cold without ice watering it down.
-   - Blueberries give a bright, fresh contrast. Greek yoghurt's tang suits berries but can fight rich chocolate, so yoghurt goes only in the berry shake.
+   - Blueberries give a bright, fresh contrast. Greek yoghurt's tang suits berries and banana but can fight rich chocolate on its own, so yoghurt only goes in with fruit.
    - MILO (chocolate malt) deepens the chocolate and goes with banana and peanut butter, not with berries or yoghurt.
    - Hemp seeds are mild and nutty: fine with peanut butter, and blueberry, hemp and yoghurt is a known mix. Keep them small (1 to 2 tablespoons).
    - Keep the chocolate up front. Use one fruit per shake and two or three add-ins at most. A cup of frozen fruit with the 500 mL liquid gives a good thickness. Milk makes it creamier.
