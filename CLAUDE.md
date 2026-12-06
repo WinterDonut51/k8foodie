@@ -36,6 +36,7 @@ Steps:
 2. Water in a shake is just the amount that makes it work well and taste great (Walt, 6 Dec: "Water doesn't have to be a minimum. It is just an amount to make the shake actually work well and taste great."). There is no fixed amount and no minimum: set it by consistency and taste. Never cut it to fit a nutrition target (water has none).
 
    Most shakes use water and protein powder (a 42 g scoop, or a sensible part of one). The Choc milk and no-powder options below are the exceptions.
+   - Double scoop (Walt, 6 Dec: "There is the option to have a double hit of protein powder. Can you factor that into all the recipes, please?" / "obviously scaling the liquids to suit."): every powder group, Choc milk included, can take one scoop (42 g) or two (84 g). Use two when the protein gap is big (more than about 50 g still to go) and there is kJ room. Scale the liquid to suit: about 480 mL for two scoops, plus the fruit and yoghurt allowance, so it is not too thick or too sweet.
 3. Pick ONE flavour group, the one that best fits the gap, and use only its ingredients. The powder is Double Rich Chocolate. Walt, 6 Dec: "grouped combinations of ingredients based off good flavor, not just random". Name the group when you answer.
    - Choc banana: banana, milk, MILO, hemp seeds (carbs).
    - Choc peanut butter banana: PB powder, banana, milk, hemp seeds (carbs and protein).
