@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev503</title>
+<title>K8Foodie - Prototype rev504</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1289,7 +1289,7 @@ const CPHOTO = p => p ? CLOUD.url + '/storage/v1/object/public/food-photos/' + p
 // a cloud row in the shape the page always used (api/foods)
 const fromCloud = r => ({ id:r.id, row:r.review_row, icon:r.icon, desc:r.short_text || '', n:r.full_desc || '', dsOwn:r.short_desc_own || null, b:r.brand || '', sv:+r.serve || 100,
   ml:!!r.is_ml, lab:r.locations || [], shops:r.shops || [], src:r.source || '', v:r.nutrition || {}, ver:r.app_approved === true, vd:r.app_approved_at || null, photo:CPHOTO(r.photo_path), panel:r.panel_photo || null, panelAt:r.panel_photo_at || null /* rev392 */, panelRead:r.panel_read_at || null /* rev393 */, appFood:true, cook:r.cook_factor != null ? +r.cook_factor : 1 /* rev491: the cook correction from public.foods */, logBy:r.log_by === 'g' || r.log_by === 'serve' ? r.log_by : null /* rev494 */ });
-const FDB = { ok:false, n:0, note:'' };
+const FDB = { ok:false, n:0, note:'', tries:0, warned:false };
 function loadFoodDb() {
   fetch(CLOUD.url + '/rest/v1/foods?select=*&deleted=eq.false&order=id', { cache:'no-store', headers:{ apikey:CLOUD.key } }).then(r => { if (!r.ok) throw new Error('cloud said ' + r.status); return r.json(); }).then(rows => {
     const j = { ok:true, foods:rows.map(fromCloud) };
@@ -1314,7 +1314,8 @@ function loadFoodDb() {
     // device's diary as the newest (that sent it over the cloud's newer copy and lost the CSR Coffee recipe added a moment earlier)
     try { if (diaryLast !== null) diaryLast = diarySig(); } catch (e) {}
     saveState(); render(); act('Foods read from the cloud library: ' + j.foods.length + (added ? ' (' + added + ' new)' : ''));
-  }).catch(err => { FDB.ok = false; FDB.note = 'The cloud library could not be reached (' + err.message + ') - showing the foods kept in this browser.'; toast('Cloud library not reached - using the kept copy'); });
+  }).catch(err => { FDB.ok = false; FDB.note = 'The cloud library could not be reached (' + err.message + ') - showing the foods kept in this browser.'; if (!FDB.warned) { FDB.warned = true; toast('Cloud library not reached - using the kept copy'); }
+    FDB.tries++; clearTimeout(FDB.t); if (FDB.tries < 5) FDB.t = setTimeout(loadFoodDb, 120000); act('Food library not reached (try ' + FDB.tries + ')'); });   /* rev504: tried again */
 }
 // rev297: a change to a real food (or a food first made here) is written back into the Food review (walter-review.json)
 // rev322: saved into the cloud library instead of the PC (needs you signed in as an editor: Profile > Account)
@@ -1448,7 +1449,10 @@ function noticesDraw() { const pa = document.getElementById("pa"); if (!pa) retu
   if (LOADBAD && SAVEHOLD) L.push(['loadBar', red, 'This browser\'s diary didn\'t load properly. It\'s kept unchanged as a backup - nothing is saved until you choose.', [CS ? ['Use the cloud copy', loadUseCloud] : null, ['Keep this anyway', loadKeep]]]);
   if (STOREFAIL) L.push(['storeBar', red, 'This browser won\'t store the diary - it may be full. Your changes are only ' + (CS ? 'in the cloud' : 'on this screen') + '.', []]);
   if (DRAWFAIL) L.push(['errBar', red, 'Something went wrong drawing this page - your diary is safe. Saving waits until the page draws again.', [['Try again', () => render()]]]);
-  if (pa.querySelector('[data-id="D1.1"]')) { const list = S.days['d' + N.day] || [], miss = list.filter(e => e && ((e.r == null && e.f != null && (food(e.f) || {}).missing) || (e.r != null && !recipe(e.r)))).length, nf = (S.needsFix || []).length;
+  if (pa.querySelector('[data-id="D1.1"]')) { let synced = false; try { synced = !!localStorage.getItem('k8-diary-uid'); } catch (e) {}
+    if (!CS && synced) L.push(['D1.signedOut', red, 'Signed out - not syncing. Your changes stay in this browser.', [['Sign in', () => { setTab('P'); go('sheet', 'P7'); }]]]);   /* rev504 */
+    else try { if (CS && SYNCT !== undefined && (SYNCFAIL || (diaryUnsaved() && Date.now() - diaryT > 120000))) L.push(['D1.notSynced', soft, (SYNCT ? 'Not synced since ' + syncWhen(SYNCT) : 'Not synced yet') + (navigator.onLine === false ? ' - offline, will retry.' : ' - will retry.'), []]); } catch (e) {}   /* rev504; before the sync code has run there is nothing to say */
+    const list = S.days['d' + N.day] || [], miss = list.filter(e => e && ((e.r == null && e.f != null && (food(e.f) || {}).missing) || (e.r != null && !recipe(e.r)))).length, nf = (S.needsFix || []).length;
     if (miss) L.push(['D1.missing', soft, 'Totals incomplete: ' + miss + ' missing food' + (miss > 1 ? 's' : '') + ' not counted on this day.', []]);
     if (nf) L.push(['D1.needsFix', soft, nf + (nf > 1 ? ' entries need' : ' entry needs') + ' fixing.', [['Show', () => setTab('P')]]]); }
   L.reverse().forEach(([id, col, text, btns]) => { const d = document.createElement('div'); d.className = 'k8note'; d.id = id; d.setAttribute('data-id', id);
@@ -3723,7 +3727,7 @@ async function cloudAuth(path, body, tok) {
 // a fresh access token (they last an hour); null = signed out
 async function cloudToken() { try { const L = JSON.parse(localStorage.getItem(CLOUD.SK) || 'null'); if (!L) CS = null; else if (!CS || L.exp > CS.exp) CS = Object.assign(L, { editor:CS ? CS.editor : L.editor }); } catch (e) {}   /* rev323: renewed by the Food review page? use that */ if (Date.now() < CS.exp - 60000) return CS.at;
   try { const ed = CS.editor; csSave(Object.assign(csFrom(await cloudAuth('token?grant_type=refresh_token', { refresh_token:CS.rt })), { editor:ed })); return CS.at; }
-  catch (e) { if (e && (e.status === 400 || e.status === 401 || e.status === 403)) csSave(null); return null; } }   /* rev486 (Walter, 6 Dec: "Can you create a remember me sign in with my credentials so that this is the last time I sign in?"): the sign-in is kept in this browser and renewed by itself; it was wiped by any failed renewal (no internet, a timeout) - now only when the cloud says the sign-in is no good */
+  catch (e) { if (e && (e.status === 400 || e.status === 401 || e.status === 403)) { csSave(null); act('Sign-in refused - signed out'); setTimeout(() => { try { render(); } catch (x) {} }, 0); } return null; } }   /* rev504: the Signed out notice shows */   /* rev486 (Walter, 6 Dec: "Can you create a remember me sign in with my credentials so that this is the last time I sign in?"): the sign-in is kept in this browser and renewed by itself; it was wiped by any failed renewal (no internet, a timeout) - now only when the cloud says the sign-in is no good */
 // on the editors list? (the list only ever shows you your own row)
 async function cloudEditorCheck() { const t = await cloudToken(); if (!t) return false;
   try { const r = await fetch(CLOUD.url + '/rest/v1/editors?select=user_id', { headers:{ apikey:CLOUD.key, Authorization:'Bearer ' + t } });
@@ -3733,7 +3737,7 @@ async function cloudEditorCheck() { const t = await cloudToken(); if (!t) return
 if (CS) setTimeout(() => { const was = CS.editor; cloudEditorCheck().then(ed => { if (ed !== was && N.tab === 'P') render(); }); }, 800);
 const acctRow = () => '<div class="lbl">Account</div><div class="card" style="margin-top:0" data-id="P1.acct"><div class="row first" data-on="acct">' + ic(605, 26) +
   '<div class="grow"><div>' + (CS ? esc(CS.email) : 'Sign in') + '</div><div class="g">' +
-  (CS ? (CS.editor ? '<span style="color:var(--v);font-weight:600">Can change the shared food library</span>' : 'Signed in - read only until added as an editor') : 'To change the shared food library') +
+  (CS ? (CS.editor ? '<span style="color:var(--v);font-weight:600">Can change the shared food library</span>' : 'Signed in - read only until added as an editor') + (SYNCT ? '<br><span data-id="P1.acct.synced">Last synced ' + syncWhen(SYNCT) + '</span>' : '') /* rev504 */ : 'To change the shared food library') +
   '</div></div>' + ic(609, 16) + '</div></div>';
 // ===== rev324: the diary in the cloud =====
 // Walter, 5 Dec: "from this page, we are missing the input data i had in there containing 3 red bulls?" / "Diary in the cloud". Each sign-in has one
@@ -3767,6 +3771,14 @@ diarySeen = +lsGet(DSEEN) || 0; let diarySigC = lsGet(DSIG) || '', diaryAsk = nu
 function diaryMark(c) { if (CS && CS.uid) lsSet(DUID, CS.uid); diarySeen = +c.changed_at || 0; diarySigC = dataSig(c.data); lsSet(DSEEN, diarySeen); lsSet(DSIG, diarySigC); try { localStorage.setItem(DBASE, JSON.stringify(c.data)); } catch (e) { try { localStorage.removeItem(DBASE); } catch (e2) {} } }
 const diaryCloudChanged = c => !!c && (+c.changed_at > diarySeen || (!!diarySigC && dataSig(c.data) !== diarySigC));
 const diaryUnsaved = () => diaryT > diarySeen;
+// rev504 (sync safety): when this browser and the cloud last agreed, whether the last try failed, and the retry timer
+var SYNCT = +lsGet('k8-diary-synced') || 0, SYNCFAIL = false, syncRetryT = 0, syncRetryN = 0, diaryAgain = false;
+function syncOk() { SYNCT = Date.now(); lsSet('k8-diary-synced', SYNCT); const was = SYNCFAIL; SYNCFAIL = false; syncRetryN = 0; clearTimeout(syncRetryT); if (was) noticesDraw(); }
+function syncFailed(why) { if (!SYNCFAIL) act('Sync not reached: ' + why); SYNCFAIL = true; noticesDraw(); syncRetry(); }
+function syncRetry() { if (!CS) return; clearTimeout(syncRetryT); const d = [30e3, 60e3, 120e3, 300e3][Math.min(syncRetryN, 3)]; syncRetryN++;
+  syncRetryT = setTimeout(() => { if (CS && !diaryAsk) diaryCheck(diaryOk ? 'front' : 'open'); }, d); }
+function syncWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), tm = d.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' }).toLowerCase();
+  return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) + ' ' + tm; }
 function diaryTake(c, why) { if (SAVEHOLD && why !== 'bad') { act('Cloud copy not taken: the diary here did not load properly - waiting for Walter'); return; } try { const mine = localStorage.getItem(KEY); if (mine) localStorage.setItem(KEY + '-before-cloud', mine);
     localStorage.setItem(KEY, JSON.stringify(c.data)); localStorage.setItem(DT, String(c.changed_at)); diaryMark(c); sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
   act('Diary from the cloud'); location.reload(); }
@@ -3787,8 +3799,10 @@ function diaryDiffers(mine, cloud) { const m = diaryOwnView(mine); return diaryH
 const diaryGet = async t => { const r = await fetch(CLOUD.url + '/rest/v1/user_data?select=data,changed_at', { headers:diaryH(t), cache:'no-store' }); if (!r.ok) throw new Error('cloud said ' + r.status); return (await r.json())[0] || null; };
 const sheetOpen = () => N.stack.some(x => x.type === 'sheet');
 // why: 'open' (page opened or signed in), 'front' (came back to the front), 'push' (about to send a change)
-async function diaryCheck(why) { if (diaryChecking) return; const t = await cloudToken(); if (!t) return; diaryChecking = true;
-  try { const c = await diaryGet(t); diaryOk = true; if (CS && CS.uid) lsSet(DUID, CS.uid);   /* rev503: remembered on every read, not only on a change */
+async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryAgain = true; return; }   /* rev504: a save during a check runs straight after it */
+  diaryChecking = true; let t = null; try { t = await cloudToken(); } catch (e) {}   /* rev504: marked as checking before the token, so two checks never run at once */
+  if (!t) { diaryChecking = false; if (CS) syncFailed('no sign-in token (offline?)'); return; } let readOk = false;
+  try { const c = await diaryGet(t); diaryOk = true; readOk = true; if (CS && CS.uid) lsSet(DUID, CS.uid);   /* rev503: remembered on every read, not only on a change */
     // rev401: the sample caffeine just added counts as a change made here (once the cloud copy has been taken, if newer - that copy gets it on its own load)
     if (CAF2 && !(c && +c.changed_at > diaryT)) { CAF2 = false; diaryT = Date.now(); lsSet(DT, diaryT); diaryLast = diarySig(); if (c) diaryMark(c); return diarySend(t); }
     if (!c) { if (!diaryT) { diaryT = Date.now(); lsSet(DT, diaryT); } return diarySend(t); }
@@ -3802,16 +3816,17 @@ async function diaryCheck(why) { if (diaryChecking) return; const t = await clou
       if (diaryUnsaved()) return diaryAskShow(c, false);
       if (sheetOpen()) { diaryWait(); return; }
       return diaryTake(c, why === 'open' ? 'open' : 'other'); }
-    if (diaryUnsaved()) return diarySend(t);
-  } catch (e) { if (why === 'push') toast('Diary not saved to the cloud - it is kept in this browser'); } finally { diaryChecking = false; } }
+    if (diaryUnsaved()) return await diarySend(t);   /* rev504: the check lasts until the save is answered, so a later save waits for it and an older save never lands after a newer one */
+  } catch (e) { if (why === 'push') toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('cloud read failed: ' + (e && e.message || e)); }
+  finally { diaryChecking = false; if (readOk && !diaryUnsaved() && !diaryAsk) syncOk(); if (diaryAgain) { diaryAgain = false; setTimeout(diaryPush, 0); } } }
 async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */
   try { const r = await fetch(CLOUD.url + '/rest/v1/user_data?on_conflict=user_id', { method:'POST', headers:Object.assign(diaryH(t), { Prefer:'resolution=merge-duplicates,return=representation' }),
       body:JSON.stringify({ user_id:CS.uid, data, changed_at:diaryT, device:navigator.userAgent.slice(0, 120) }) });
-    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } act('Diary saved to the cloud'); }
-    else toast('Diary not saved to the cloud (' + r.status + ') - it is kept in this browser');
-  } catch (e) { toast('Diary not saved to the cloud - it is kept in this browser'); } }
+    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } act('Diary saved to the cloud'); syncOk(); }
+    else { toast('Diary not saved to the cloud (' + r.status + ') - it is kept in this browser'); syncFailed('save refused ' + r.status); }
+  } catch (e) { toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('save failed: ' + (e && e.message || e)); } }
 async function diarySync() { return diaryCheck('open'); }
-async function diaryPush() { clearTimeout(diaryPushT); if (!diaryOk || diaryAsk) return; return diaryCheck('push'); }
+async function diaryPush() { clearTimeout(diaryPushT); if (!CS || diaryAsk) return; if (!diaryOk) return diaryCheck('open');   /* rev504: was ignored until a reload */ return diaryCheck('push'); }
 // a sheet is open: take the cloud copy once it is closed
 function diaryWait() { clearInterval(diaryWaitT); diaryWaitT = setInterval(() => { if (sheetOpen()) return; clearInterval(diaryWaitT); diaryCheck('front'); }, 2000); }
 // cloud changed and there are unsaved changes here: ask, overwrite nothing
@@ -3952,7 +3967,19 @@ async function foodsCheck() { try { const r = await fetch(CLOUD.url + '/rest/v1/
     foodsMax = m; act('Food library changed in the cloud - reading it again'); loadFoodDb(); } catch (e) {} }
 // coming back to the front (phone app reopened, tab shown again): check both, at most every 30 s
 let syncFrontT = 0;
-function syncFront() { if (document.visibilityState === 'hidden' || Date.now() - syncFrontT < 30000) return; syncFrontT = Date.now(); foodsCheck(); if (CS && diaryOk && !diaryAsk) diaryCheck('front'); }
+function syncFront() { if (document.visibilityState === 'hidden' || Date.now() - syncFrontT < 30000) return; syncFrontT = Date.now(); if (FDB.ok) foodsCheck(); else loadFoodDb(); if (CS && !diaryAsk) diaryCheck(diaryOk ? 'front' : 'open'); }   /* rev504: also before the first good read */
+window.addEventListener('online', () => { act('Back online'); syncFrontT = 0; syncFront(); });
+setInterval(() => { if (CS && diaryUnsaved()) noticesDraw(); }, 30000);
+// rev504 (Walt, 14 Dec about 11:15 pm: the computer tab showed fewer entries than the phone and the cloud): a page that stays on screen never looked at the cloud again
+// (only on open, back to the front, or its own edit). Now, while it is on screen and signed in, it looks at the cloud's save time once a minute (a few bytes) and takes
+// the newer copy the usual way: quietly when nothing here is unsaved, the "keep which" bar when there is, after the sheet closes when one is open. A failed look shows Not synced.
+let DPEEK = 60000, diaryPeekT = 0;
+async function diaryPeek() { if (document.visibilityState === 'hidden' || !CS || !diaryOk || diaryAsk || diaryChecking || SAVEHOLD) return;
+  try { const t = await cloudToken(); if (!t) return; const r = await fetch(CLOUD.url + '/rest/v1/user_data?select=changed_at', { headers:diaryH(t), cache:'no-store' }); if (!r.ok) throw new Error('cloud said ' + r.status);
+    const c = (await r.json())[0]; if (c && +c.changed_at > diarySeen) { act('The cloud copy is newer - updating'); await diaryCheck('front'); } else if (!diaryUnsaved()) syncOk(); }
+  catch (e) { syncFailed('cloud look failed: ' + (e && e.message || e)); } }
+function diaryPeekLoop() { clearTimeout(diaryPeekT); diaryPeekT = setTimeout(async () => { try { await diaryPeek(); } catch (e) {} diaryPeekLoop(); }, DPEEK); }
+diaryPeekLoop();   /* rev504: the Not synced line appears after 2 minutes */
 document.addEventListener('visibilitychange', syncFront); window.addEventListener('focus', syncFront);
 setTimeout(() => { const w = sessionStorage.getItem('k8-diary-pulled'); if (w) { sessionStorage.removeItem('k8-diary-pulled');
   toast(w === 'merged' ? 'Kept your changes and took the cloud\'s' : w === 'other' ? 'Your diary changed in the cloud - the new copy is shown' : 'Your diary came from the cloud'); }
