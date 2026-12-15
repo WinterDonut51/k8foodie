@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev505</title>
+<title>K8Foodie - Prototype rev506</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1968,9 +1968,11 @@ P.D1 = {
         // rev447 (Walter, 6 Dec: "Rather than have the dialog box that comes up with the quantities shown Could we have it as the bacon edit entry and essentially make the amount non-adjustable, only adjusting the quantities?" - picked "Recipe style"):
         // a batch's x2 row (its own entry and servings taken from it) becomes one entry - eaten and grams added up - and opens Edit entry, QTY consumed / Made QTY
         if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e), bk = e => e.batch || (e.made > 1 ? e.id : null), b0 = bk(es[0]);
-          if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], rest = es.filter(e => e !== keep), k = findEntry(keep.id).k;
-            keep.eat = es.reduce((s, e) => s + (e.eat || 0), 0); keep.g = es.reduce((s, e) => s + (e.g || 0), 0); S.days[k] = S.days[k].filter(e => !rest.includes(e)); S.days[k].forEach(x => { if (x.in != null && rest.some(r => r.id === x.in)) x.in = keep.id; });   /* rev505: never left pointing at a gone row */ act('Joined x' + es.length + ' of batch ' + b0);
-            go('sheet', 'D3', { id:keep.id }); return; } }
+          // rev506 (Walt, 15 Dec, audit Q15: "Opening a grouped row ... and closing it with X, back or a swipe away changes nothing in the saved diary. Entries are
+          // merged only when I press Save, and only if the merged result differs."): Edit entry opens on a joined copy only the sheet holds (grpE); grpJoin on Save
+          if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], grpE = JSON.parse(JSON.stringify(keep));
+            grpE.eat = es.reduce((s, e) => s + (e.eat || 0), 0); grpE.g = es.reduce((s, e) => s + (e.g || 0), 0); act('Opened x' + es.length + ' of batch ' + b0 + ' (joined only on Save)');
+            go('sheet', 'D3', { id:keep.id, grp:es.map(e => e.id), grpE }); return; } }
         ids.length > 1 ? go('sheet', 'D4', { ids }) : go('sheet', 'D3', { id:ids[0] }); },
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
         const bc = batchCopy(src), add = bc.add; if (!add.length) { toast('None left in that batch'); render(); return; } T.push(...add); act('Copied to today');   /* rev501: a meal prep row takes one serve from its batch */
@@ -2196,7 +2198,13 @@ function aqDragWire(a, rows, u, sv, pre) { pre = pre || 'd3g';   /* rev265: Add 
 // edit."): adding always starts a new drink; the Water row on Today (wrow) is the edit
 function openWater(m) { const nw = new Date(); act('Add water ' + MEALS[m]);
   go('sheet', 'D3', { meal:m, draft:{ id:null, f:99, r:null, meal:m, g:250, u:true, t:stampAt(N.day, nw.getHours() * 60 + nw.getMinutes()) } }); }
-function d3Find(a) { return a.draft ? { e:a.draft, k:'d' + N.day } : findEntry(a.id); }   /* rev245: a new drink not yet in the day */
+function d3Find(a) { if (a.draft) return { e:a.draft, k:'d' + N.day }; const f = findEntry(a.id); return f && a.grpE && a.grpE.id === a.id ? { e:a.grpE, k:f.k } : f; }   /* rev506: a batch xN row's joined copy (not in the diary) */
+// rev506: what the sheet's controls say - unchanged at Save = nothing written, nothing joined
+function grpSig(a) { return JSON.stringify([a.eat, a.made, a.ice == null ? null : !!a.ice, a.meal, a.tmin, a.g, a.aq, a.aqn]); }
+// rev506: the serves of a batch xN row become one entry (the batch's own entry where it is in the row), eaten and grams added up; foods joined under a serve that goes move to the one that stays (rev505)
+function grpJoin(a) { const kf = findEntry(a.id); if (!kf) return; const keep = kf.e, k = kf.k, es = a.grp.map(id => findEntry(id)).filter(x => x && x.k === k).map(x => x.e), rest = es.filter(e => e !== keep);
+  keep.eat = es.reduce((s, e) => s + (e.eat || 0), 0); keep.g = es.reduce((s, e) => s + (e.g || 0), 0); S.days[k] = S.days[k].filter(e => !rest.includes(e));
+  S.days[k].forEach(x => { if (x.in != null && rest.some(r => r.id === x.in)) x.in = keep.id; }); act('Joined x' + es.length + ' on Save'); }   /* rev245: a new drink not yet in the day */
 // rev495 (Walter, 13 Dec: "Several number fields only accept whole numbers, so values like 1.5 serves or 0.5 g fat can't be entered"): the box was redrawn
 // after every key from the number it meant, so "1." came back as "1" and the next key made "15". Now the box keeps what was typed when it means the same
 // number, or is not a whole number yet ("", ".", "1.", "0.0")
@@ -2276,7 +2284,7 @@ SH.D3 = {
     if (a.lbG == null) { const all = [a].concat(a.more || []); a.lbG = !it.isR && e.f !== 99 && logByOf(it) === 'g' && all.every(r => !(r.aq === 'each' && r.aqn > 1)); if (a.lbG) lbSet(all, true, sv); }   /* rev494: a Grams food opens in grams, unless it was saved as 2 x or more */
     if (a.addOne) { a.addOne = false; if (a.more.length + 1 < AQMAX) { const r = { id:null }; aqInit(r, sv, 1, sv); a.more.push(r); a.rollIn = a.more.length; } }   /* rev245: from Add food - a new drink rolls in */
     const sumAll = () => aqTotal(a) + (it.isR ? 0 : (a.more || []).reduce((s, r) => s + aqTotal(r), 0));   /* rev240 */
-    a.meal = a.meal || e.meal; a.cooked = !!a.cooked;   // rev221 (Walter, 4 Dec - "suddenly that record disappeared entirely. This is a bug."): since rev157 this line sat inside the comment above, so Save without a meal tap wiped the entry's meal and the row vanished
+    a.meal = a.meal || e.meal; a.cooked = !!a.cooked; if (a.grp && a.grp0 == null) a.grp0 = grpSig(a);   /* rev506 */   // rev221 (Walter, 4 Dec - "suddenly that record disappeared entirely. This is a bug."): since rev157 this line sat inside the comment above, so Save without a meal tap wiped the entry's meal and the row vanished
     const ck = hasCook(it), val = k => (it.v[k] || 0) * (a.cooked && ck ? sumAll() * it.cook : sumAll()) / 100, u = it.ml ? 'mL' : 'g';   /* rev240: every row counts */
     // rev244 (Walter, 4 Dec: "Can we do the same concept with the water tab?"): Water opens here as "Edit water" - no photo, no nutrition
     const isW = !it.isR && e.f === 99, wHead = () => '<div class="hdr" data-id="D3.water">' + fic(890, 36) + '<div class="grow"><div class="sb">Water</div><div class="g">' + bDot(it.b) + hm(a.tmin) + '</div></div>' +
@@ -2329,18 +2337,19 @@ SH.D3 = {
       ...QTYH(a),   // rev206
       fphoto() { const f = food(d3Find(a).e.f); if (!f) return; act('Food photo ' + f.n); go('sheet', 'R3', { d:f, food:true }); },   // rev194
       editr() { const e = d3Find(a).e; act('D3 edit recipe ' + e.r); closeSheets(); go('page', 'R2', { id:e.r }); },   /* rev498: the pencil on a recipe entry */
-      del() { const { e, k } = d3Find(a); if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("If I was to delete it, it would be returned back to the meal prep in the state that it was left at.") */ const set = new Set([a.id].concat(a.ids || [])), cut = dayCut(k, x => set.has(x.id)), gone = cut.gone;   /* rev505 */ const back = prepKeep(gone, k); act('D3 deleted ' + gone.length);
+      del() { const { e, k } = d3Find(a); if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("If I was to delete it, it would be returned back to the meal prep in the state that it was left at.") */ const set = new Set([a.id].concat(a.ids || [], a.grp || [])), cut = dayCut(k, x => set.has(x.id)), gone = cut.gone;   /* rev505; rev506: every serve of a batch xN row */ if (a.grp && a.ice != null) gone.forEach(x => { x.frozen = a.ice || undefined; }); const back = prepKeep(gone, k); act('D3 deleted ' + gone.length);
         toast('Deleted ' + (gone.length > 1 ? gone.length + ' x ' : '') + itemOf(e).n + (gone.some(x => x.r && (x.batch || x.made > 1) && (x.eat || 0) > 0 && !(x.made > 1 && !x.batch && +k.slice(1) > 0)) /* rev485: a not-made batch does not return */ ? '\nThis meal is returning to meal prep.' : ''), () => {   /* rev471 (Walter, 6 Dec, picture of the "Deleted Chicken Stir-fry" notice: "Instead of saying deleted in the notification when deleting a recipe, can we please add on the second line there, 'This meal is returning to meal prep.'") */ cut.back(); back(); }); closeSheets(); },   /* rev218: prepKeep; rev240: every row's entry */
       clock() { go('sheet', 'D9', { p:a }); },   // rev157
       // rev225 (Walter, 4 Dec: "There needs to be another button between delete and save. And that is called 'Throw'. What this does is if you
       // throw this meal out, essentially deleting it, but under a throw command, it doesn't add it back into the meal prep. options. It's been
       // thrown in the bin. Once a meal has been thrown, the quantity made for all related becomes fixed."): the entry leaves the day and its
       // servings count as thrown out against the batch (Delete puts them back - rev218); the batch's QTY made is then fixed (e.locked)
-      throw() { const { e, k } = d3Find(a), n = e.eat || 1; if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("And if I was to throw it, it would subtract from the overall state of that current frozen or thawed quantity.") - a thrown serving leaves that line's count */ const cut = dayCut(k, x => x === e); let back;   /* rev505 */
+      throw() { const { e, k } = d3Find(a), n = e.eat || 1; if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("And if I was to throw it, it would subtract from the overall state of that current frozen or thawed quantity.") - a thrown serving leaves that line's count */ const cut = dayCut(k, x => x === e || (a.grp || []).includes(x.id)); let back;   /* rev505; rev506: every serve of a batch xN row */
         if (e.batch) { const bo = prepFind(e.batch); if (bo) { const was = bo.e.locked; bo.e.tossed = (bo.e.tossed || 0) + n; bo.e.locked = true; back = () => { bo.e.tossed = Math.max(0, bo.e.tossed - n); bo.e.locked = was; }; } }
         else { const c = Object.assign(JSON.parse(JSON.stringify(e)), { eat:0, d:+k.slice(1), tossed:(e.tossed || 0) + n, locked:true });   /* rev453 (Walter, 6 Dec: "If I was to throw, it would be the instantaneous quantity consumed that is subtracted from only the today entry. If there was others left in the meal prep as a fresh item or a frozen, they wouldn't be touched."): rev444's whole-batch throw undone */   /* rev444 (Walter, 6 Dec: "I threw it in the bin, pressing throw. When I go back to the meal prep window, that shake has now appeared ... because I threw it in the bin, it should be a deletion and it doesn't reappear."): the whole batch is binned - kept only so its other logged servings still find it */ S.prepStore = (S.prepStore || []).concat([c]); back = () => { S.prepStore = S.prepStore.filter(x => x !== c); }; }
         act('D3 thrown ' + n); toast('Threw out ' + n + ' of ' + itemOf(e).n + (e.r && (e.batch || e.made > 1) ? '\nThis meal is not returning to meal prep.' : ''), /* rev473 (Walter, 6 Dec, pictures of the Delete and Throw notices: "Let's also add the line, to the throw out button. 'This meal is not returning to meal prep.'") */ () => { cut.back(); if (back) back(); }); closeSheets(); },
-      save() { if (a.swF != null) { const o = d3Find(a).e; act('D3 swapped food ' + o.f + ' -> ' + a.swF); o.f = a.swF; a.swF = null; }   /* rev264 */
+      save() { if (a.grp) { if (grpSig(a) === a.grp0) { act('D3 saved: x' + a.grp.length + ' row unchanged, nothing joined'); closeSheets(); return; } grpJoin(a); a.grpE = null; a.grp = null; }   /* rev506 */
+        if (a.swF != null) { const o = d3Find(a).e; act('D3 swapped food ' + o.f + ' -> ' + a.swF); o.f = a.swF; a.swF = null; }   /* rev264 */
         if (a.draft) { const L = S.days['d' + N.day] = S.days['d' + N.day] || []; a.draft.id = nid++; L.push(a.draft); a.id = a.draft.id; a.draft = null; act('Added water to ' + MEALS[a.meal]); }   /* rev245: Add water */
         const { e, k } = d3Find(a), it = itemOf(e), t = aqTotal(a), was = e.g + '|' + e.q; if (a.tmin != null) e.t = stampAt(+k.slice(1), a.tmin);   /* rev157: keeps the time */ ckSet(e, t, a.cooked && hasCook(it) ? it : null) /* rev491 */; e.q = a.aq === 'each' ? a.aqn : undefined;
         // rev411 (Walter, 6 Dec: "I modified the water ... when I modified it last, that should be the time that's used."): a drink whose amount changed takes the time now, unless the clock was set by hand
