@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev504</title>
+<title>K8Foodie - Prototype rev505</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1969,7 +1969,7 @@ P.D1 = {
         // a batch's x2 row (its own entry and servings taken from it) becomes one entry - eaten and grams added up - and opens Edit entry, QTY consumed / Made QTY
         if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e), bk = e => e.batch || (e.made > 1 ? e.id : null), b0 = bk(es[0]);
           if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], rest = es.filter(e => e !== keep), k = findEntry(keep.id).k;
-            keep.eat = es.reduce((s, e) => s + (e.eat || 0), 0); keep.g = es.reduce((s, e) => s + (e.g || 0), 0); S.days[k] = S.days[k].filter(e => !rest.includes(e)); act('Joined x' + es.length + ' of batch ' + b0);
+            keep.eat = es.reduce((s, e) => s + (e.eat || 0), 0); keep.g = es.reduce((s, e) => s + (e.g || 0), 0); S.days[k] = S.days[k].filter(e => !rest.includes(e)); S.days[k].forEach(x => { if (x.in != null && rest.some(r => r.id === x.in)) x.in = keep.id; });   /* rev505: never left pointing at a gone row */ act('Joined x' + es.length + ' of batch ' + b0);
             go('sheet', 'D3', { id:keep.id }); return; } }
         ids.length > 1 ? go('sheet', 'D4', { ids }) : go('sheet', 'D3', { id:ids[0] }); },
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
@@ -2329,17 +2329,17 @@ SH.D3 = {
       ...QTYH(a),   // rev206
       fphoto() { const f = food(d3Find(a).e.f); if (!f) return; act('Food photo ' + f.n); go('sheet', 'R3', { d:f, food:true }); },   // rev194
       editr() { const e = d3Find(a).e; act('D3 edit recipe ' + e.r); closeSheets(); go('page', 'R2', { id:e.r }); },   /* rev498: the pencil on a recipe entry */
-      del() { const { e, k } = d3Find(a); if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("If I was to delete it, it would be returned back to the meal prep in the state that it was left at.") */ const set = new Set([a.id].concat(a.ids || [])), gone = S.days[k].filter(x => set.has(x.id)); S.days[k] = S.days[k].filter(x => !set.has(x.id)); const back = prepKeep(gone, k); act('D3 deleted ' + gone.length);
-        toast('Deleted ' + (gone.length > 1 ? gone.length + ' x ' : '') + itemOf(e).n + (gone.some(x => x.r && (x.batch || x.made > 1) && (x.eat || 0) > 0 && !(x.made > 1 && !x.batch && +k.slice(1) > 0)) /* rev485: a not-made batch does not return */ ? '\nThis meal is returning to meal prep.' : ''), () => {   /* rev471 (Walter, 6 Dec, picture of the "Deleted Chicken Stir-fry" notice: "Instead of saying deleted in the notification when deleting a recipe, can we please add on the second line there, 'This meal is returning to meal prep.'") */ S.days[k].push(...gone); back(); }); closeSheets(); },   /* rev218: prepKeep; rev240: every row's entry */
+      del() { const { e, k } = d3Find(a); if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("If I was to delete it, it would be returned back to the meal prep in the state that it was left at.") */ const set = new Set([a.id].concat(a.ids || [])), cut = dayCut(k, x => set.has(x.id)), gone = cut.gone;   /* rev505 */ const back = prepKeep(gone, k); act('D3 deleted ' + gone.length);
+        toast('Deleted ' + (gone.length > 1 ? gone.length + ' x ' : '') + itemOf(e).n + (gone.some(x => x.r && (x.batch || x.made > 1) && (x.eat || 0) > 0 && !(x.made > 1 && !x.batch && +k.slice(1) > 0)) /* rev485: a not-made batch does not return */ ? '\nThis meal is returning to meal prep.' : ''), () => {   /* rev471 (Walter, 6 Dec, picture of the "Deleted Chicken Stir-fry" notice: "Instead of saying deleted in the notification when deleting a recipe, can we please add on the second line there, 'This meal is returning to meal prep.'") */ cut.back(); back(); }); closeSheets(); },   /* rev218: prepKeep; rev240: every row's entry */
       clock() { go('sheet', 'D9', { p:a }); },   // rev157
       // rev225 (Walter, 4 Dec: "There needs to be another button between delete and save. And that is called 'Throw'. What this does is if you
       // throw this meal out, essentially deleting it, but under a throw command, it doesn't add it back into the meal prep. options. It's been
       // thrown in the bin. Once a meal has been thrown, the quantity made for all related becomes fixed."): the entry leaves the day and its
       // servings count as thrown out against the batch (Delete puts them back - rev218); the batch's QTY made is then fixed (e.locked)
-      throw() { const { e, k } = d3Find(a), n = e.eat || 1; if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("And if I was to throw it, it would subtract from the overall state of that current frozen or thawed quantity.") - a thrown serving leaves that line's count */ S.days[k] = S.days[k].filter(x => x !== e); let back;
+      throw() { const { e, k } = d3Find(a), n = e.eat || 1; if (a.ice != null) e.frozen = a.ice || undefined;   /* rev460 ("And if I was to throw it, it would subtract from the overall state of that current frozen or thawed quantity.") - a thrown serving leaves that line's count */ const cut = dayCut(k, x => x === e); let back;   /* rev505 */
         if (e.batch) { const bo = prepFind(e.batch); if (bo) { const was = bo.e.locked; bo.e.tossed = (bo.e.tossed || 0) + n; bo.e.locked = true; back = () => { bo.e.tossed = Math.max(0, bo.e.tossed - n); bo.e.locked = was; }; } }
         else { const c = Object.assign(JSON.parse(JSON.stringify(e)), { eat:0, d:+k.slice(1), tossed:(e.tossed || 0) + n, locked:true });   /* rev453 (Walter, 6 Dec: "If I was to throw, it would be the instantaneous quantity consumed that is subtracted from only the today entry. If there was others left in the meal prep as a fresh item or a frozen, they wouldn't be touched."): rev444's whole-batch throw undone */   /* rev444 (Walter, 6 Dec: "I threw it in the bin, pressing throw. When I go back to the meal prep window, that shake has now appeared ... because I threw it in the bin, it should be a deletion and it doesn't reappear."): the whole batch is binned - kept only so its other logged servings still find it */ S.prepStore = (S.prepStore || []).concat([c]); back = () => { S.prepStore = S.prepStore.filter(x => x !== c); }; }
-        act('D3 thrown ' + n); toast('Threw out ' + n + ' of ' + itemOf(e).n + (e.r && (e.batch || e.made > 1) ? '\nThis meal is not returning to meal prep.' : ''), /* rev473 (Walter, 6 Dec, pictures of the Delete and Throw notices: "Let's also add the line, to the throw out button. 'This meal is not returning to meal prep.'") */ () => { S.days[k].push(e); if (back) back(); }); closeSheets(); },
+        act('D3 thrown ' + n); toast('Threw out ' + n + ' of ' + itemOf(e).n + (e.r && (e.batch || e.made > 1) ? '\nThis meal is not returning to meal prep.' : ''), /* rev473 (Walter, 6 Dec, pictures of the Delete and Throw notices: "Let's also add the line, to the throw out button. 'This meal is not returning to meal prep.'") */ () => { cut.back(); if (back) back(); }); closeSheets(); },
       save() { if (a.swF != null) { const o = d3Find(a).e; act('D3 swapped food ' + o.f + ' -> ' + a.swF); o.f = a.swF; a.swF = null; }   /* rev264 */
         if (a.draft) { const L = S.days['d' + N.day] = S.days['d' + N.day] || []; a.draft.id = nid++; L.push(a.draft); a.id = a.draft.id; a.draft = null; act('Added water to ' + MEALS[a.meal]); }   /* rev245: Add water */
         const { e, k } = d3Find(a), it = itemOf(e), t = aqTotal(a), was = e.g + '|' + e.q; if (a.tmin != null) e.t = stampAt(+k.slice(1), a.tmin);   /* rev157: keeps the time */ ckSet(e, t, a.cooked && hasCook(it) ? it : null) /* rev491 */; e.q = a.aq === 'each' ? a.aqn : undefined;
@@ -2352,7 +2352,7 @@ SH.D3 = {
         if (it.isR && e.made && !e.batch) prepEach(x => { if (x.batch === e.id) { x.made = e.made; x.g = Math.round(wholeIngs(x).reduce((s, i) => s + i.g, 0) * (x.eat || 1) / x.made * 10) / 10; } });
         if (!it.isR) {   /* rev240: the other rows - kept entries changed, rows taken away deleted, new rows added as entries of their own (time now) */
           const rows = (a.more || []).filter(r => aqTotal(r) > 0), keep = new Set(rows.map(r => r.id).filter(id => id != null));
-          const drop = (a.ids || []).filter(id => id !== a.id && !keep.has(id)); if (drop.length) S.days[k] = S.days[k].filter(x => !drop.includes(x.id));
+          const drop = (a.ids || []).filter(id => id !== a.id && !keep.has(id)); if (drop.length) dayCut(k, x => drop.includes(x.id));   /* rev505: their joined foods stand alone */
           const nw = new Date(), put = (x, r) => { const t = aqTotal(r); ckSet(x, t, a.cooked && hasCook(it) ? it : null) /* rev491 */; x.q = r.aq === 'each' ? r.aqn : undefined; x.tot = r.aq === 'each' || undefined; x.meal = a.meal; };
           rows.forEach(r => { const f = r.id != null && findEntry(r.id); if (f) { const w0 = f.e.g + '|' + f.e.q; put(f.e, r); if (f.e.f === 99 && f.e.g + '|' + f.e.q !== w0) f.e.t = nowT(); }   /* rev411 */ else { const x = { id:nid++, f:e.f, r:null, u:true, t:stampAt(+k.slice(1), nw.getHours() * 60 + nw.getMinutes()) }; put(x, r); S.days[k].push(x); } }); }
         (S.days[k] || []).forEach(x => { if (x.in != null && x.in === e.id) x.meal = e.meal; });   /* rev274: joined foods move with their row */
@@ -2423,8 +2423,8 @@ SH.D4 = {
   },
   bind(a) { wire($('sheet'), {
     open(id) { go('sheet', 'D3', { id:+id }); }, close() { pop(); },
-    delAll() { const k = 'd' + N.day, gone = S.days[k].filter(x => a.ids.includes(x.id)); S.days[k] = S.days[k].filter(x => !a.ids.includes(x.id));
-      const back = prepKeep(gone, k); act('D4 deleted all'); toast('Deleted ' + gone.length + ' x ' + itemOf(gone[0]).n, () => { S.days[k].push(...gone); back(); }); closeSheets(); } }); }   /* rev218: prepKeep */
+    delAll() { const k = 'd' + N.day, cut = dayCut(k, x => a.ids.includes(x.id)), gone = cut.gone;   /* rev505 */
+      const back = prepKeep(gone, k); act('D4 deleted all'); toast('Deleted ' + gone.length + ' x ' + itemOf(gone[0]).n, () => { cut.back(); back(); }); closeSheets(); } }); }   /* rev218: prepKeep; rev505 */
 };
 // rev108: D7 - the pieces of one combined food on the sorted Today list (plain entries and the same food inside recipes)
 // rev193: one drink of water opened to change or delete (the same as the Water sort's rows, rev149 / rev170)
@@ -2722,10 +2722,10 @@ SH.C2 = {
       clock() { go('sheet', 'D9', { p:a }); },   // rev156
       // rev149: change or delete the water on a Water row (all of a grouped x3 row together); Undo puts it back
       wsave() { const k = 'd' + N.day, L = S.days[k] || [], old = L.filter(x => a.editIds.includes(x.id)), t = aqTotal(a); if (!(t > 0)) { toast('Enter an amount'); return; }
-        S.days[k] = L.filter(x => !a.editIds.includes(x.id)); const ne = { id:nid++, meal:a.meal, f:99, g:t, u:true, t:a.tmin != null ? stampAt(N.day, a.tmin) : (old[0] && old[0].t) || Date.now(), q:a.aq === 'each' ? a.aqn : undefined, tot:a.aq === 'each' || undefined }; S.days[k].push(ne);
-        act('Water saved ' + t + ' mL'); toast('Water changed', () => { S.days[k] = S.days[k].filter(x => x !== ne).concat(old); }); closeSheets(); },
-      wdel() { const k = 'd' + N.day, old = (S.days[k] || []).filter(x => a.editIds.includes(x.id)); S.days[k] = (S.days[k] || []).filter(x => !a.editIds.includes(x.id));
-        act('Water deleted'); toast('Deleted water', () => { S.days[k] = S.days[k].concat(old); }); closeSheets(); },
+        S.days[k] = L.filter(x => !a.editIds.includes(x.id)); const ne = { id:nid++, meal:a.meal, f:99, g:t, u:true, t:a.tmin != null ? stampAt(N.day, a.tmin) : (old[0] && old[0].t) || Date.now(), q:a.aq === 'each' ? a.aqn : undefined, tot:a.aq === 'each' || undefined }; S.days[k].push(ne); const kw = S.days[k].filter(x => x.in != null && a.editIds.includes(x.in)).map(x => [x, x.in]); kw.forEach(([x]) => { x.in = ne.id; });   /* rev505 */
+        act('Water saved ' + t + ' mL'); toast('Water changed', () => { S.days[k] = S.days[k].filter(x => x !== ne).concat(old); kw.forEach(([x, p]) => { x.in = p; }); }); closeSheets(); },
+      wdel() { const k = 'd' + N.day, cut = dayCut(k, x => a.editIds.includes(x.id));   /* rev505 */
+        act('Water deleted'); toast('Deleted water', () => { cut.back(); }); closeSheets(); },
       ...QTYH(a),   // rev206
       fphoto() { const f = food(a.sel.id); if (!f) return; act('Food photo ' + f.n); go('sheet', 'R3', { d:f, food:true }); },   // rev194
       editf() { act('C2 edit ingredient ' + a.sel.id); go('sheet', 'L4', { id:a.sel.id }); }, editr() { act('C2 edit recipe ' + a.sel.id); closeSheets(); go('page', 'R2', { id:a.sel.id }); },   /* rev498: the header pencil */
@@ -3335,6 +3335,15 @@ function prepEach(fn) { prepDropUnmade(); for (const k in S.days) { const d = +k
 // returns by itself when its Today row is deleted (the batch counts what is logged). Deleting the batch's own first row (the "1 of 4") keeps
 // the batch in S.prepStore with nothing eaten, so all its servings go back to Meal Prep. Meal Prep's Delete is the permanent one (rev213).
 // rev430 (Walter, 6 Dec: "I deleted the protein shake. I didn't throw it, I deleted it. But because it was a 1-of-1 serving, it shouldn't go back into the meal prep window. Only meals with made quantities more than 1 should appear there.")
+// rev505 (Walt, 15 Dec: "When an entry that has foods joined under it is deleted, its joined foods move up to the top level as their own entries:
+// same day, same meal, same times. Nothing is deleted with the parent, and nothing is left pointing at a missing parent." / "Undo toast puts the parent
+// back and re-joins its foods."): every delete, throw, Delete all, water delete and row taken away at Save goes through dayCut.
+function kidsLift(k, ids) { const set = new Set(ids), was = (S.days[k] || []).filter(x => x.in != null && set.has(x.in) && !set.has(x.id)).map(x => [x, x.in]);
+  was.forEach(([x]) => { delete x.in; }); if (was.length) act('Joined foods stand alone: ' + was.length);
+  return () => { const T = S.days[k] || []; was.forEach(([x, p]) => { if (x.in == null && T.includes(x)) x.in = p; }); }; }
+function dayCut(k, pick) { const L = S.days[k] || [], gone = [], at = []; L.forEach((x, i) => { if (pick(x)) { gone.push(x); at.push(i); } });
+  S.days[k] = L.filter(x => !gone.includes(x)); const lift = kidsLift(k, gone.map(x => x.id));
+  return { gone, back() { const T = S.days[k] = S.days[k] || []; gone.forEach((x, j) => { if (!T.includes(x)) T.splice(Math.min(at[j], T.length), 0, x); }); lift(); } }; }
 function prepKeep(gone, k) { const kept = gone.filter(e => e.r && e.made > 1 && !e.batch && !(+k.slice(1) > 0 && !prepRef(e.id))).map(   /* rev485: a batch deleted from a future day was never made - it goes */e => { const c = Object.assign(JSON.parse(JSON.stringify(e)), { eat:0, d:+k.slice(1) }); if (c.ice && e.eat) c.other = (c.other || 0) + e.eat; return c; });   /* rev453: the batch row's servings were fresh - into a frozen batch they come back as its fresh part */
   const bumps = []; gone.forEach(x => { if (!x.r || !x.batch) return; const b = prepFind(x.batch); if (b && !!x.frozen !== !!b.e.ice) { b.e.other = (b.e.other || 0) + (x.eat || 1); bumps.push([b.e, x.eat || 1]); } });   /* rev453: a serving goes back to the part that matches its icon */
   if (kept.length) S.prepStore = (S.prepStore || []).concat(kept);
