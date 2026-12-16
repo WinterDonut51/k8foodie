@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev506</title>
+<title>K8Foodie - Prototype rev508</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1125,7 +1125,10 @@ function sampleCafDinner(fresh) {
 let LOADED = null;   // rev395: the saved copy, for the sorts set once N exists (below)
 let DEMO0 = true;   // rev258: set false when saved data already has the sample marked
 let ART50 = false, PREP0 = true;   // rev209: PREP0 - mark today's Chicken Parmigiana as a 1 of 4 batch once (Walter's example)   // rev199: set while loading saved data from before the 50 pictures
-function saveState() { if (SAVEHOLD || DRAWFAIL) return false;   /* rev503 */
+// rev508 (Walt, 16 Dec: "why didn't the live app pick up tonight's cloud change?"): after taking the cloud copy the page reloads; a redraw in that moment
+// (food library loaded, a meal card folding, a message) saved the OLD diary back over it, while the browser already marked the new copy as seen. TAKING stops that.
+var TAKING = false;
+function saveState() { if (SAVEHOLD || DRAWFAIL || TAKING) return false;   /* rev503; rev508: TAKING */
   const put = () => localStorage.setItem(KEY, JSON.stringify(stateObj()));
   try { put(); if (STOREFAIL) { STOREFAIL = false; noticesDraw(); } markUnsaved(); diaryNoteSave(); return true; }
   catch (e) { if (backupsDrop()) { try { put(); markUnsaved(); diaryNoteSave(); return true; } catch (e2) {} }
@@ -1256,6 +1259,7 @@ const fmtI = x => Math.round(x || 0).toLocaleString('en-AU');
 const fmt = (x, u) => { const a = Math.abs(x); const r = a >= 100 ? Math.round(x).toLocaleString('en-AU') :
   a >= 1 || a === 0 ? (Math.round(x * 10) / 10).toString() : (Math.round(x * 100) / 100).toString(); return u ? r + ' ' + u : r; };
 const dayDate = off => { const [y, m, dd] = ANCHOR.split('-').map(Number); const d = new Date(y, m - 1, dd); d.setDate(d.getDate() + off); return d; };   /* rev377: from ANCHOR, the real today */
+const isRealToday = off => ymd(dayDate(off)) === realToday();   /* rev507: the actual today (the day changes at 4 am), even on a page left open overnight */
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const WDL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const dName = off => off === 0 ? 'Today' : off === -1 ? 'Yesterday' : off === 1 ? 'Tomorrow' : WDL[dayDate(off).getDay()];
@@ -1927,9 +1931,9 @@ P.D1 = {
         '<button class="ib rnd' + (m === 's' ? ' bisc' : '') + '" data-id="' + cid + '.add" data-on="add:' + m + '" title="Add food" style="align-self:center">'   /* rev348: in the middle of the heading */   /* rev301 (Walter, 5 Dec: "When I click on any of the filters, this plus symbol is in the exact same location. When I go back to the standard today page, it moves slightly. Can you ensure that they're in the same location?"): at the top of the two-line heading, like the one-line sorted heading */ + (m === 's' ? BISC_BTN : ic(613, 18)) + '</button>' +
         (m === 'b' ? '<button class="ib rnd" data-id="' + cid + '.metric" data-on="showk" title="Showing ' + NB[showK()][2] + ' - tap for the next" style="align-self:center;color:#505052">' + (N.figAnim ? '<span class="pop" style="display:inline-flex">' + icMono(NB[showK()][0], 20) + '</span>' : icMono(NB[showK()][0], 20)) /* rev427 (Walter, 6 Dec: "Can we change the color of that lightning bolt and all of the buttons below it to the same gray as the plus to the left?"): #505052 - measured on screen, the + (#1C1C1E, two thin lines) reads as this grey. ("I actually like the animation when switching between animate energy to protein in the metric tabs at the top in the rolled up fashion. Can we make that exactly the same throughout, even cycling the buttons that currently flip, so that the animation is constant throughout the use of that button?"): the icon pops in like the sorted heading's icon, was the coin flip */ /* rev425: 10% bigger than the first 18 px (rev424's 15% was too big) */ /* rev421 */ + '</button>' : '') /* rev420 */ /* rev426 (Walter, 6 Dec: "Can we switch the plus with the metric icon for all? So including the cross to close the windows, just in the breakfast window." / "that is given our theme of the X being in the top right to close a window."): the metric button at the top right, after the + */ +
         '</div><div class="mbody">';
-      if (!gs.length) {
-        const y = (S.days['d' + (off - 1)] || []).filter(e => e.meal === m);
-        h += y.length ? '<div class="cpy"><span class="chip" data-id="' + cid + '.copy" data-on="copyY:' + m + '">' + ic(619, 14) + ' Copy yesterday\'s ' + MEALS[m].toLowerCase() + '</span></div>'
+      if (!gs.length) {   // rev507 (Walt, 16 Dec, audit Q7: "The chip shows only on the actual today, on an empty meal card. On any other day (past or future), an empty meal just says Nothing logged."; 16 Dec change: "on any day other than today, an empty meal card shows nothing extra: no chip and no Nothing logged text, just the card header and +")
+        const td = isRealToday(off), y = td ? (S.days['d' + (off - 1)] || []).filter(e => e.meal === m) : [];
+        h += !td ? '' : y.length ? '<div class="cpy"><span class="chip" data-id="' + cid + '.copy" data-on="copyY:' + m + '">' + ic(619, 14) + ' Copy yesterday\'s ' + MEALS[m].toLowerCase() + '</span></div>'
                       : '<div class="g">Nothing logged</div>';
       }
       h += gs.map((g, i) => rowHtml(g, i, null, past, anim, rows.filter(e => isKid(e) && g.es.some(x => x.id === e.in)))).join('') + '</div></div>';   /* rev343: .mbody closed */
@@ -1977,7 +1981,7 @@ P.D1 = {
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
         const bc = batchCopy(src), add = bc.add; if (!add.length) { toast('None left in that batch'); render(); return; } T.push(...add); act('Copied to today');   /* rev501: a meal prep row takes one serve from its batch */
         toast('Copied to today', () => { S.days.d0 = S.days.d0.filter(x => !add.includes(x)); bc.undo(); }); render(); },
-      copyY(m) { const y = (S.days['d' + (N.day - 1)] || []).filter(e => e.meal === m); const L = S.days['d' + N.day] = S.days['d' + N.day] || [];
+      copyY(m) { if (!isRealToday(N.day)) { act('Copy yesterday refused: not today'); render(); return; }   /* rev507 */ const y = (S.days['d' + (N.day - 1)] || []).filter(e => e.meal === m); const L = S.days['d' + N.day] = S.days['d' + N.day] || [];
         const bc = batchCopy(y), added = bc.add; if (!added.length) { toast('Nothing left to copy'); render(); return; } L.push(...added); act('Copied yesterday\'s ' + MEALS[m]);   /* rev274; rev501: one serve per meal prep batch, none from a batch with none left */
         toast('Copied ' + added.length + ' item' + (added.length > 1 ? 's' : ''), () => { S.days['d' + N.day] = S.days['d' + N.day].filter(x => !added.includes(x)); bc.undo(); }); render(); }
     };
@@ -3799,7 +3803,9 @@ function syncWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(
   return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) + ' ' + tm; }
 function diaryTake(c, why) { if (SAVEHOLD && why !== 'bad') { act('Cloud copy not taken: the diary here did not load properly - waiting for Walter'); return; } try { const mine = localStorage.getItem(KEY); if (mine) localStorage.setItem(KEY + '-before-cloud', mine);
     localStorage.setItem(KEY, JSON.stringify(c.data)); localStorage.setItem(DT, String(c.changed_at)); diaryMark(c); sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
-  act('Diary from the cloud'); location.reload(); }
+  act('Diary from the cloud'); diaryReload(); }
+// rev508: from here until the page has opened again nothing is saved in this browser (window.__noReload: the test browser carries on; 'hold' keeps the guard on)
+function diaryReload() { TAKING = true; if (!window.__noReload) location.reload(); else if (window.__noReload !== 'hold') TAKING = false; }
 // rev382 (6 Dec: Chrome signed in with an old sample copy stamped newer than the cloud, and it replaced the real diary): a browser with nothing of its own
 // (sample data only, or no change made here) takes the cloud copy quietly - this browser's copy is kept aside (KEY-before-cloud); with no cloud copy yet, this one is sent.
 // rev502 (Walter, 14 Dec: "First sync after sign-in must ask Reload / Keep mine whenever there are local edits. Never take the cloud silently over unsaved changes."):
@@ -3813,6 +3819,16 @@ function diaryOwnView(d) { if (!d) return null; const A = String(d.anchor || ANC
   for (const k in d.days || {}) { const L = (d.days[k] || []).filter(e => e && !e.demo); if (L.length) days[iso(+k.slice(1))] = L.map(stab).sort(); }
   return { days, rec:(d.recipes || []).filter(r => !r.demo).map(stab).sort(), prep:(d.prepStore || []).filter(p => !p.demo).map(p => stab(typeof p.d === 'number' ? Object.assign({}, p, { d:iso(p.d) }) : p)).sort() }; }
 const diaryHasOwn = v => !!v && (Object.keys(v.days).length > 0 || v.rec.length > 0 || v.prep.length > 0);
+// rev508: null = this browser's diary is the cloud copy; '' = it differs but has nothing of its own; otherwise what it has that the cloud does not.
+// "Of its own" = an entry, recipe or meal prep batch that is neither in the cloud copy nor in the last cloud copy this browser had (k8-diary-base):
+// an older version of something the cloud has since changed is not a change made here; something logged here and never sent is.
+function diarySelfOwn(c) { const mine = (() => { try { return diaryMine(); } catch (e) { return null; } })(); if (!mine || !c || !diaryDiffers(mine, c.data)) return null;
+  const base = (() => { try { return JSON.parse(localStorage.getItem(DBASE) || 'null'); } catch (e) { return null; } })();
+  const m = diaryOwnView(mine), cl = diaryOwnView(c.data), bs = base ? diaryOwnView(base) : { days:{}, rec:[], prep:[] }, out = [];
+  for (const d in m.days) { const have = new Set((cl.days[d] || []).concat(bs.days[d] || [])), n = m.days[d].filter(x => !have.has(x)).length; if (n) out.push(n + ' entr' + (n > 1 ? 'ies' : 'y') + ' on ' + d); }
+  const hr = new Set(cl.rec.concat(bs.rec)), nr = m.rec.filter(x => !hr.has(x)).length; if (nr) out.push(nr + ' recipe' + (nr > 1 ? 's' : ''));
+  const hp = new Set(cl.prep.concat(bs.prep)), np = m.prep.filter(x => !hp.has(x)).length; if (np) out.push(np + ' meal prep batch' + (np > 1 ? 'es' : ''));
+  return out.join(', '); }
 function diaryDiffers(mine, cloud) { const m = diaryOwnView(mine); return diaryHasOwn(m) && stab(m) !== stab(diaryOwnView(cloud)); }
 const diaryGet = async t => { const r = await fetch(CLOUD.url + '/rest/v1/user_data?select=data,changed_at', { headers:diaryH(t), cache:'no-store' }); if (!r.ok) throw new Error('cloud said ' + r.status); return (await r.json())[0] || null; };
 const sheetOpen = () => N.stack.some(x => x.type === 'sheet');
@@ -3832,8 +3848,18 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
       diaryMark(c); if (diaryT > +c.changed_at) return diarySend(t); return; }
     if (diaryCloudChanged(c)) { act('Cloud diary changed (' + why + ', changed_at ' + c.changed_at + (+c.changed_at > diarySeen ? ' newer' : ' same, content differs') + ')');
       if (diaryUnsaved()) return diaryAskShow(c, false);
+      { const own = diarySelfOwn(c); if (own) { act('This browser has changes the cloud does not have (' + own + ') - asking'); return diaryAskShow(c, false); } }   /* rev508: never quietly over them */
       if (sheetOpen()) { diaryWait(); return; }
       return diaryTake(c, why === 'open' ? 'open' : 'other'); }
+    if (diaryUnsaved()) { if (diarySelfOwn(c)) act('Not sent yet: this browser has changes the cloud does not have'); return await diarySend(t); }   /* rev508 note */
+    // rev508 SELF-CHECK (Walt, 16 Dec): the cloud has not changed and nothing is marked unsaved, but this browser's diary must still BE that cloud copy.
+    // If it is not (an old copy saved back over it, another tab of the app): take the cloud copy quietly - unless this browser has anything the cloud
+    // does not have (an entry, recipe or meal prep batch missing there or different), then the Reload / Keep mine bar; never quietly over a change of its own.
+    { const own = diarySelfOwn(c); if (own !== null) { const n = +sessionStorage.getItem('k8-heal') || 0;
+        act('Self-check: this browser\'s diary is not the cloud copy (' + (own || 'nothing of its own - taking the cloud copy') + ')');
+        if (own || n >= 2) { if (n >= 2) act('Self-check: already taken twice in this tab - asking instead'); return diaryAskShow(c, false); }
+        if (sheetOpen()) { diaryWait(); return; } sessionStorage.setItem('k8-heal', n + 1); return diaryTake(c, why === 'open' ? 'open' : 'other'); }
+      sessionStorage.removeItem('k8-heal'); }
     if (diaryUnsaved()) return await diarySend(t);   /* rev504: the check lasts until the save is answered, so a later save waits for it and an older save never lands after a newer one */
   } catch (e) { if (why === 'push') toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('cloud read failed: ' + (e && e.message || e)); }
   finally { diaryChecking = false; if (readOk && !diaryUnsaved() && !diaryAsk) syncOk(); if (diaryAgain) { diaryAgain = false; setTimeout(diaryPush, 0); } } }
@@ -3954,7 +3980,7 @@ async function diaryKeepMine(b) { act('Sync: keep mine (merge)'); const x = diar
   try { localStorage.setItem(KEY + '-before-cloud', JSON.stringify(mine)); localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) { act('Keep mine not stored: browser storage refused it'); toast('Nothing merged - this browser won\'t store the diary (it may be full)'); diaryAsk = x; diaryAskShow(x); return; }   /* rev503 */
   diaryMark(x); diaryT = Math.max(Date.now(), +x.changed_at + 1); lsSet(DT, diaryT); window.__lastMerge = merged;
   const t = await cloudToken(); if (t) await diarySend(t);
-  sessionStorage.setItem('k8-diary-pulled', 'merged'); if (!window.__noReload) location.reload(); }
+  sessionStorage.setItem('k8-diary-pulled', 'merged'); diaryReload(); }   /* rev508 */
 // what would be lost by Reload: the entries changed here since the base
 function diaryLocalChanges() { let base = null, mine = null; try { base = JSON.parse(localStorage.getItem(DBASE) || 'null'); mine = diaryMine(); } catch (e) {}
   if (!base && diaryAsk && mine) return diaryChangesVs(diaryAsk.data, mine);   /* rev502: first check after sign-in - no earlier cloud copy */
@@ -3999,6 +4025,9 @@ async function diaryPeek() { if (document.visibilityState === 'hidden' || !CS ||
 function diaryPeekLoop() { clearTimeout(diaryPeekT); diaryPeekT = setTimeout(async () => { try { await diaryPeek(); } catch (e) {} diaryPeekLoop(); }, DPEEK); }
 diaryPeekLoop();   /* rev504: the Not synced line appears after 2 minutes */
 document.addEventListener('visibilitychange', syncFront); window.addEventListener('focus', syncFront);
+// rev508: another tab or the home-screen app in this browser took (or sent) a newer cloud copy: this copy is old now - open again with it, or ask when it has unsaved changes
+window.addEventListener('storage', ev => { if (ev.key !== DSEEN || !ev.newValue || +ev.newValue <= diarySeen || TAKING) return;
+  act('Another copy of the app in this browser has a newer diary (' + ev.newValue + ')'); if (diaryUnsaved()) { diaryCheck('front'); return; } diaryReload(); });
 setTimeout(() => { const w = sessionStorage.getItem('k8-diary-pulled'); if (w) { sessionStorage.removeItem('k8-diary-pulled');
   toast(w === 'merged' ? 'Kept your changes and took the cloud\'s' : w === 'other' ? 'Your diary changed in the cloud - the new copy is shown' : 'Your diary came from the cloud'); }
   syncFrontT = Date.now(); foodsCheck(); if (CS) diarySync(); }, 900);
