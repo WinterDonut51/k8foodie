@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev511</title>
+<title>K8Foodie - Prototype rev513</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -63,6 +63,17 @@ section.doc.show { display:block; }
 .create.paused, .create:active { animation-play-state:paused; }
 @keyframes beat { 0%,100% { transform:scale(1); } 30% { transform:scale(1.06); } 60% { transform:scale(.98); } }
 @media (prefers-reduced-motion:reduce) { .create { animation:none; } }
+/* rev513: locked days (Walt 19 Dec: "Grey out locked days in the app ... show a short note: Locked - ask Claude to unlock") */
+.locknote { display:inline-flex; align-items:center; gap:6px; margin-top:6px; padding:4px 10px; border-radius:999px; background:#E9E7E2; color:#505052; font-size:calc(13px * var(--fs)); font-weight:600; }
+.locknote.open { background:var(--pt); color:var(--pd); }
+.sheet .locknote { margin:0 0 10px; }
+.pg .locknote { margin:0 0 12px; }
+.pg.lockd .card { background:#F2F1ED; }
+.pg.lockd .card .row, .pg.lockd .card .ingr { filter:grayscale(1); opacity:.7; }
+.pg.lockd [data-on^="add:"], .pg.lockd [data-on^="addw:"], .pg.lockd [data-on^="copyY:"] { display:none !important; }
+.sheet.ro .sbody * { pointer-events:none; }
+.sheet.ro .sbody > :not(.locknote) { opacity:.55; filter:grayscale(1); }
+.sheet.ro .sfoot button { opacity:.35; pointer-events:none; }
 </style>
 <style>
 .h1 { font-size:calc(24px * var(--fs)); font-weight:600; margin:6px 0 0; }
@@ -1098,6 +1109,56 @@ const KEY = 'k8foodie-prototype-data-v1';
 const DAY_START_H = 4;
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const realToday = () => { const n = new Date(); n.setHours(n.getHours() - DAY_START_H); return ymd(n); };
+// ===== rev513 (Walt, 19 Dec: "Grey out locked days in the app (before today minus 3 days, day changes at 4 am, same rule as the database). On a locked day: no edit,
+// add, move, delete or copy into it" / "App opens unlocked days"): the same rule as the database lock (rev512). Only when signed in to the cloud (the lock is the
+// cloud's). Unlocks are read from public.diary_unlocks (own rows) with each cloud check; an unlocked day opens until its expiry. The save guard (lockGuard, in
+// saveState) puts a locked day back to how it stood when it was first seen locked, whatever path changed it; nothing put back is lost (a stray goes to today).
+const LOCKMSG = 'Locked - ask Claude to unlock';
+const LOCK_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const LOCK_IC_OPEN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>';
+const LK = { snap:{}, key:'', unl:(() => { try { return JSON.parse(localStorage.getItem('k8-unlocks')) || {}; } catch (e) { return {}; } })() };
+const lkSigned = () => { try { return !!(CS && CS.uid); } catch (e) { return false; } };
+const lkToday = () => window.__k8LockToday || realToday();   /* proof hook only (nothing sets it in use): the regression runs move the lock clock out of their way */
+const lkCut = () => { const [y, m, d] = lkToday().split('-').map(Number); return ymd(new Date(y, m - 1, d - 3)); };
+const lkUntil = dt => { const x = LK.unl[dt]; return x && x > Date.now() ? x : 0; };
+const dateLocked = dt => lkSigned() && dt < lkCut() && !lkUntil(dt);
+const dayLocked = off => !!ANCHOR && off != null && !isNaN(+off) && dateLocked(ymd(dayDate(+off)));
+const lkOff = dt => { const p = x => { const [y, m, d] = x.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(dt) - p(ANCHOR)) / 864e5); };
+const lkStab = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
+const lkNorm = L => JSON.stringify((Array.isArray(L) ? L : []).map(lkStab).sort());
+function lockStop() { if (!dayLocked(N.day)) return false; act('Refused: locked day ' + ymd(dayDate(N.day))); toast(LOCKMSG); return true; }
+function lockNoteHtml(off) { if (off == null || !ANCHOR || !lkSigned()) return ''; const dt = ymd(dayDate(+off));
+  if (dateLocked(dt)) return '<div class="locknote" data-id="D1.locked">' + LOCK_IC + LOCKMSG + '</div>';
+  const u = dt < lkCut() ? lkUntil(dt) : 0;
+  return u ? '<div class="locknote open" data-id="D1.unlocked">' + LOCK_IC_OPEN + 'Unlocked until ' + new Date(u).toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' }).toLowerCase() + '</div>' : ''; }
+// Edit entry and the other sheets of a logged entry open view-only on a locked day (Save, Delete and Throw stay pinned, greyed)
+const RO_SHEETS = ['D3', 'D4', 'D6', 'D7', 'D9', 'D3ASK'];
+function sheetOff(sh) { const a = sh.args || {}, id = a.id != null ? a.id : (a.ids && a.ids[0]); if (id != null) { const f = findEntry(+id); if (f) return +f.k.slice(1); } return N.day; }
+const sheetRO = sh => !!sh && RO_SHEETS.includes(sh.id) && dayLocked(sheetOff(sh));
+function lockGuard() { if (!lkSigned() || !ANCHOR || !S.days) return; const at = {}, put = [];
+  for (const k in S.days) if (/^d-?\d+$/.test(k)) at[ymd(dayDate(+k.slice(1)))] = k;
+  for (const dt in LK.snap) if (!(dt in at)) at[dt] = null;
+  for (const dt in at) { if (!dateLocked(dt)) { delete LK.snap[dt]; continue; }
+    const k = at[dt] || 'd' + lkOff(dt), cur = S.days[k] || [];
+    if (!(dt in LK.snap)) { LK.snap[dt] = JSON.stringify(cur); continue; }
+    const was = JSON.parse(LK.snap[dt]); if (lkNorm(was) !== lkNorm(cur)) put.push({ dt, k, was, cur }); }
+  if (!put.length) return;
+  const back = new Set(), strays = []; put.forEach(p => p.was.forEach(e => back.add(e.id)));
+  put.forEach(p => p.cur.forEach(e => { if (!p.was.some(x => x.id === e.id)) strays.push(e); }));
+  put.forEach(p => { if (p.was.length || p.k in S.days) S.days[p.k] = JSON.parse(JSON.stringify(p.was)); });
+  for (const k in S.days) if (!put.some(p => p.k === k) && S.days[k].some(e => back.has(e.id))) S.days[k] = S.days[k].filter(e => !back.has(e.id));   /* moved out: the copy goes */
+  const have = new Set([].concat(...Object.values(S.days)).map(e => e && e.id)), lost = strays.filter(e => !have.has(e.id)), tk = 'd' + lkOff(realToday());
+  if (lost.length) (S.days[tk] = S.days[tk] || []).push(...lost);   /* moved in or added: never lost - it stays on today */
+  act('Locked day put back: ' + put.map(p => p.dt).join(', ') + (lost.length ? ' (' + lost.length + ' kept on today)' : ''));
+  setTimeout(() => toast(LOCKMSG), 0); }
+// unlocks: own rows of public.diary_unlocks (read-only; Claude adds them with Walt's OK)
+async function lockFetch(t) { try { const r = await fetch(CLOUD.url + '/rest/v1/diary_unlocks?select=day,expires_at', { headers:diaryH(t) }); if (!r.ok) return;
+    const a = await r.json(), u = {}; (Array.isArray(a) ? a : []).forEach(x => { const ms = Date.parse(x.expires_at); if (x && x.day && ms > Date.now()) u[x.day] = ms; });
+    if (JSON.stringify(u) === JSON.stringify(LK.unl)) return; LK.unl = u; try { localStorage.setItem('k8-unlocks', JSON.stringify(u)); } catch (e) {}
+    act('Unlocked days: ' + (Object.keys(u).join(', ') || 'none')); lockTick(true); } catch (e) {} }
+// the lock line moves at 4 am and unlocks run out: redraw Today when either changes (not over an open sheet)
+function lockTick(force) { const k = lkCut() + '|' + Object.keys(LK.unl).filter(lkUntil).join(','); if (!force && k === LK.key) return; const was = LK.key; LK.key = k;
+  if ((was || force) && N.tab === 'D' && !sheetOpen()) render(); }
 let ANCHOR = null;
 // rev401 (Walter, 6 Dec: "I'd like to see the full limits reached across different meals before the real data started"): sample coffees at breakfast and
 // lunch (Flat White 350 mL = 140 mg), the snack coffees already there, and sample dark chocolate after dinner - on sample days only, once
@@ -1128,7 +1189,7 @@ let ART50 = false, PREP0 = true;   // rev209: PREP0 - mark today's Chicken Parmi
 // rev508 (Walt, 16 Dec: "why didn't the live app pick up tonight's cloud change?"): after taking the cloud copy the page reloads; a redraw in that moment
 // (food library loaded, a meal card folding, a message) saved the OLD diary back over it, while the browser already marked the new copy as seen. TAKING stops that.
 var TAKING = false;
-function saveState() { if (SAVEHOLD || DRAWFAIL || TAKING) return false;   /* rev503; rev508: TAKING */
+function saveState() { if (SAVEHOLD || DRAWFAIL || TAKING) return false;   /* rev503; rev508: TAKING */ lockGuard();   /* rev513 */
   const put = () => localStorage.setItem(KEY, JSON.stringify(stateObj()));
   try { put(); if (STOREFAIL) { STOREFAIL = false; noticesDraw(); } markUnsaved(); diaryNoteSave(); return true; }
   catch (e) { if (backupsDrop()) { try { put(); markUnsaved(); diaryNoteSave(); return true; } catch (e2) {} }
@@ -1507,9 +1568,10 @@ function renderInner() {
     if (below) { const r2 = SH[below.id].html(below.args);
       under = '<div class="sheet show" data-screen="' + below.id + '" style="pointer-events:none" aria-hidden="true"><div class="grab"></div><div class="st' + (r2.tight ? ' tight' : '') + '"><span class="grow">' + r2.title + '</span>' + (r2.titleBtn || '') + '<button class="ib rnd" tabindex="-1">' + ic(607, 18) + '</button></div><div class="sbody">' + r2.body.replace(/ id="[^"]*"/g, '') + '</div>' +
         (r2.foot ? '<div class="sfoot">' + r2.foot + '</div>' : '') + '</div><div class="dim show" id="dim2" style="z-index:22"></div>'; }
-    $('sheets').innerHTML = under + '<div class="sheet' + (below ? ' over' : '') + ((sh.args && sh.args.full) || sh.id === 'L4' ? ' full' : '')   /* rev114: Edit / New ingredient is always a complete page, wherever it is opened from (Walter, 4 Dec) */ + '" id="sheet" data-screen="' + sh.id + '"><div class="grab" id="grab" data-id="' + sh.id + '.grab"></div>' +
+    const ro = sheetRO(sh);   /* rev513 */
+    $('sheets').innerHTML = under + '<div class="sheet' + (below ? ' over' : '') + (ro ? ' ro' : '') + ((sh.args && sh.args.full) || sh.id === 'L4' ? ' full' : '')   /* rev114: Edit / New ingredient is always a complete page, wherever it is opened from (Walter, 4 Dec) */ + '" id="sheet" data-screen="' + sh.id + '"><div class="grab" id="grab" data-id="' + sh.id + '.grab"></div>' +
       '<div class="st' + (r.tight ? ' tight' : '') + '"><span class="grow">' + r.title + '</span>' + (r.titleBtn || '') + '<button class="ib rnd" id="shX" data-id="' + sh.id + '.X" title="Close">' + ic(607, 18) + '</button></div>' +
-      '<div class="sbody" id="sbody">' + r.body + '</div>' + (r.foot ? '<div class="sfoot">' + r.foot + '</div>' : '') + (r.nav ? '<div class="snav">' + r.nav + '</div>' : '') /* rev290 */ + '</div>';
+      '<div class="sbody" id="sbody">' + (ro ? lockNoteHtml(sheetOff(sh)) : '') + r.body + '</div>' + (r.foot ? '<div class="sfoot">' + r.foot + '</div>' : '') + (r.nav ? '<div class="snav">' + r.nav + '</div>' : '') /* rev290 */ + '</div>';
     // rev122 (Walter, 4 Dec): closing the sort window (a pick, X or a tap outside) does not slide Add food up again - it was
     // there all along behind the sort window, so it just stops being dimmed
     const back = $('sheets').dataset.under === sh.id + N.stack.length;
@@ -1521,6 +1583,7 @@ function renderInner() {
     if ($('dim2')) $('dim2').onclick = () => { act('Tapped outside ' + sh.id); pop(); };   // rev122: a tap above the sort window closes it
     dragDown($('grab'), $('sheet'));
     if (d.bind) d.bind(sh.args);
+    if (ro) $('sheet').querySelectorAll('.sbody input,.sbody select,.sbody textarea,.sfoot button').forEach(x => { x.disabled = true; x.tabIndex = -1; });   /* rev513 */
   } else { $('sheets').innerHTML = ''; $('sheets').dataset.sid = ''; }
   fitMetrics();
   $('pa').dataset.day = N.day; if (flip) playMetrics(flip);
@@ -1670,7 +1733,7 @@ function jPlace(L, items, beforeId) { const set = new Set(items);
   if (beforeId != null) { let k = L.findIndex(x => x.id === beforeId); while (k >= 0 && k < L.length && set.has(L[k])) k++; beforeId = k >= 0 && k < L.length ? L[k].id : null; }
   for (let i = L.length - 1; i >= 0; i--) if (set.has(L[i])) L.splice(i, 1);
   let at = beforeId == null ? -1 : L.findIndex(x => x.id === beforeId); if (at < 0) at = L.length; L.splice(at, 0, ...items); }
-document.addEventListener('pointerdown', ev => { const h = ev.target.closest('#pa [data-drag]'); if (!h || N.tab !== 'D' || N.sort || N.stack.length) return; jEnd();
+document.addEventListener('pointerdown', ev => { const h = ev.target.closest('#pa [data-drag]'); if (!h || N.tab !== 'D' || N.sort || N.stack.length || dayLocked(N.day)) return;   /* rev513: not on a locked day */ jEnd();
   J = { ids:h.dataset.drag.split(',').map(Number), h, x:ev.clientX, y:ev.clientY, on:false }; const hr = h.closest('.row, .ingr'); if (hr) hr.classList.add('jhold');   /* rev275 */
   J.t = setTimeout(() => { if (!J) return; J.on = true; N.joinDrag = true; try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
     const src = h.closest('.row, .ingr'), r = src.getBoundingClientRect(); src.classList.remove('jhold'); src.classList.add('jsrc');
@@ -1900,6 +1963,7 @@ P.D1 = {
       const span = hid.length && (shown.length % 2 === 0 || hid.length > 2);
       return shown.map((k, i) => cell(k, i === shown.length - 1 && shown.length % 2 === 1 && (!hid.length || span))).join('') +
         (hid.length ? '<div class="ncell icons" data-id="D1.nhidden" style="cursor:default;gap:4px' + (span ? ';grid-column:1 / -1;justify-self:start' : '') + '">' + hid.map(k => '<span class="hicon' + (N.sort === k ? ' on' : '') + '" data-id="D1.n' + NB[k][0] + '" data-on="sort:' + k + '" style="display:inline-flex;cursor:pointer;border-radius:8px;padding:2px' + (N.sort === k ? ';background:var(--pt)' : '') + '">' + nbIcon(k, 28) + '</span>').join('') + '</div>' : ''); })() + '</div></div>';   // rev138: shown metrics first, hidden ones (icons only) last; a shown metric alone on the last row stretches across   // rev136: a Water cell (Walter, 4 Dec)
+    h += lockNoteHtml(off);   /* rev513: under the heading, full width */
     if (N.sort) {
       const gs = foodGroups(N.sort === 'w' ? list : list.filter(e => e.f !== 99)).filter(g => N.sort === 'w' ? g.val('w') > 0 : N.sort === 'caf' ? g.val('caf') >= 1 : Math.round(g.val(N.sort)) > 0).sort(   /* rev410 (Walter, 6 Dec: "When I sort by caffeine, if there is under 1 milligram inside it, I don't want to see the items." / "Same for carbs. If it's 0, I don't want to see it." / fats, protein the same) */(a, b) => b.val(N.sort) - a.val(N.sort));   // rev136: the Water sort lists only what has the Drinks label   // rev108: recipes split into their foods, same foods combined
       h += '<div class="card' + (N.sort === 'w' ? ' wsort' : '') + '" data-id="D1.10"><div class="hdr"><span class="' + (anim ? 'pop' : '') + '" style="display:inline-flex">' + nbIcon(N.sort, 24) + '</span>'   /* rev110: the sort header's nutrient icon 20% bigger, 20 to 24 (Walter, 4 Dec) */ +
@@ -1954,7 +2018,7 @@ P.D1 = {
         const h1 = hat(), pa = $('pa'); if (y0 == null || !h1) return; let d = h1.getBoundingClientRect().top - y0; if (Math.abs(d) < 1) return;
         const need = pa.scrollTop + d - (pa.scrollHeight - pa.clientHeight); if (need > 0) { const pg = pa.firstElementChild; pg.style.paddingBottom = (parseFloat(getComputedStyle(pg).paddingBottom) || 0) + need + 'px'; }
         pa.scrollTop += d; },
-      add(m) { act('Meal + ' + MEALS[m]); go('sheet', 'C2', { meal:m, mode:'log' }); },
+      add(m) { if (lockStop()) return; act('Meal + ' + MEALS[m]); go('sheet', 'C2', { meal:m, mode:'log' }); },   /* rev513 */
       fold(m) { mealFold(m); },   /* rev343 */
       showk() { const k0 = showK(), k = SHOWK[(SHOWK.indexOf(k0) + 1) % SHOWK.length]; S.showK = k; saveState(); act('Rows show ' + NB[k][2]); N.figAnim = true; N.figN = 0; N.figFrom = k0; try { render(); } finally { N.figAnim = false; } },   /* rev420 */
       editw(ids) { ids = ids.split(',').map(Number); if (!findEntry(ids[0])) return; act('Water drink opened'); go('sheet', 'D3', { id:ids[0], ids }); },   // rev149; rev245: Edit water (was the old C2 water window)
@@ -1963,7 +2027,7 @@ P.D1 = {
       // rev239 (Walter, 4 Dec: "when clicking on the water button, it would have a delete all like all of the others do" ... "You would have to
       // go through the instances of it first"): the row and its + always open the list of drinks, even for one drink
       wrow(ids) { const ns = ids.split(',').map(Number); act('Water row: ' + ns.length + ' drinks'); go('sheet', 'D3', { id:ns[0], ids:ns }); },   /* rev244: Edit water with one row per drink (was the D8 list, rev239) */
-      addw(m) { openWater(m); },   // rev141; rev148: direct - the X closes it; rev245: Edit water
+      addw(m) { if (lockStop()) return; openWater(m); },   /* rev513 */   // rev141; rev148: direct - the X closes it; rev245: Edit water
       frow(fid) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.f === +fid); if (!g) return; act('Opened combined ' + food(+fid).n + ' (' + g.ps.length + ')');
         g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:+fid }); },   // rev108
       ingE(s) { const [ids, n] = s.split('|'); act('Opened ingredient ' + n); go('sheet', 'D6', { ids:ids.split(',').map(Number), n:+n }); },
@@ -1997,6 +2061,7 @@ P.D1 = {
           N.dTip = cur === bar ? null : { k:N.sort, d:N.day, o:bar }; act((N.dTip ? 'Today chart: selected ' : 'Today chart: cleared ') + dLong(bar)); keep(); });
     });
     swipePage($('pa'));
+    if (dayLocked(N.day) && $('pa').firstElementChild) $('pa').firstElementChild.classList.add('lockd');   /* rev513 */
   }
 };
 // Page swipe on Today: drag sideways anywhere (rows included). Left = next day, right = previous day, as in the app.
@@ -2026,7 +2091,7 @@ function swipePage(el) {
 function dayGhost(step) {
   const p = $('pa'), d = N.day, s = N.sort, a = N.sortAnim;
   N.day = d + step; N.sort = null; N.ghosting = true; const html = P.D1.html({}); N.ghosting = false; N.day = d; N.sort = s; N.sortAnim = a;
-  const g = document.createElement('div'); g.className = 'pg ghost'; g.setAttribute('aria-hidden', 'true');
+  const g = document.createElement('div'); g.className = 'pg ghost' + (dayLocked(N.day + step) ? ' lockd' : '');   /* rev513 */ g.setAttribute('aria-hidden', 'true');
   g.innerHTML = html.replace(/ id="[^"]*"/g, '');
   g.style.cssText = 'position:absolute;top:0;left:0;width:100%;box-sizing:border-box;pointer-events:none;transform:translateX(' + (step > 0 ? p.clientWidth : -p.clientWidth) + 'px)';
   p.appendChild(g); fitMetrics(g.querySelector('.nside')); return g;
@@ -2200,7 +2265,7 @@ function aqDragWire(a, rows, u, sv, pre) { pre = pre || 'd3g';   /* rev265: Add 
 // rev249 (Walter, 4 Dec: "This is me adding water from a add food library. The problem is that it automatically combines into an edit when it
 // really should be saying add water every time and only have that one singular entry. In the event that you click on the name, then it is an
 // edit."): adding always starts a new drink; the Water row on Today (wrow) is the edit
-function openWater(m) { const nw = new Date(); act('Add water ' + MEALS[m]);
+function openWater(m) { if (lockStop()) return;   /* rev513 */ const nw = new Date(); act('Add water ' + MEALS[m]);
   go('sheet', 'D3', { meal:m, draft:{ id:null, f:99, r:null, meal:m, g:250, u:true, t:stampAt(N.day, nw.getHours() * 60 + nw.getMinutes()) } }); }
 function d3Find(a) { if (a.draft) return { e:a.draft, k:'d' + N.day }; const f = findEntry(a.id); return f && a.grpE && a.grpE.id === a.id ? { e:a.grpE, k:f.k } : f; }   /* rev506: a batch xN row's joined copy (not in the diary) */
 // rev506: what the sheet's controls say - unchanged at Save = nothing written, nothing joined
@@ -2759,6 +2824,7 @@ SH.C2 = {
         const sel = a.sel, it = sel.isR ? recipe(sel.id) : food(sel.id);
         if (a.mode === 'recipe') { const ing = { f:sel.id, g:r1(aqTotal(a)) /* rev495 */, cooked:a.cooked, q:a.aq === 'each' ? a.aqn : 1, tot:a.aq === 'each' };   // rev47: a.edit = which ingredient is being changed
           if (a.edit != null) { a.target.ing[a.edit] = ing; act('Changed ingredient'); } else { a.target.ing.push(ing); act('Added to recipe'); } pop(); if (!sel.isR && nutMissing(it)) nutAlert(it); return; }   /* rev272 */
+        if (lockStop()) return;   /* rev513: never into a locked day */
         const t = aqTotal(a); if (!(t > 0)) { toast('Enter an amount'); return; }
         const ckF = a.cooked && hasCook(it) ? it : null, g = ckF ? r1(t * it.cook) : r1(t) /* rev495 */;   // the diary keeps the raw-equivalent weight; rev491: and the cooked grams typed (cg)
         // rev98: one entry of the whole weight (it used to add one entry per Quantity), remembering "2 x 30 g" for Edit entry
@@ -3870,7 +3936,7 @@ const sheetOpen = () => N.stack.some(x => x.type === 'sheet');
 async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryAgain = true; return; }   /* rev504: a save during a check runs straight after it */
   diaryChecking = true; let t = null; try { t = await cloudToken(); } catch (e) {}   /* rev504: marked as checking before the token, so two checks never run at once */
   if (!t) { diaryChecking = false; if (CS) syncFailed('no sign-in token (offline?)'); return; } let readOk = false;
-  try { const c = await diaryGet(t); diaryOk = true; readOk = true; if (CS && CS.uid) lsSet(DUID, CS.uid);   /* rev503: remembered on every read, not only on a change */
+  try { const c = await diaryGet(t); diaryOk = true; readOk = true; lockFetch(t);   /* rev513 */ if (CS && CS.uid) lsSet(DUID, CS.uid);   /* rev503: remembered on every read, not only on a change */
     // rev401: the sample caffeine just added counts as a change made here (once the cloud copy has been taken, if newer - that copy gets it on its own load)
     if (CAF2 && !(c && +c.changed_at > diaryT)) { CAF2 = false; diaryT = Date.now(); lsSet(DT, diaryT); diaryLast = diarySig(); if (c) diaryMark(c); return diarySend(t); }
     if (!c) { if (!diaryT) { diaryT = Date.now(); lsSet(DT, diaryT); } return diarySend(t); }
@@ -3899,13 +3965,27 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
     if (diaryUnsaved()) return await diarySend(t);   /* rev504: the check lasts until the save is answered, so a later save waits for it and an older save never lands after a newer one */
   } catch (e) { if (why === 'push') toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('cloud read failed: ' + (e && e.message || e)); }
   finally { diaryChecking = false; if (readOk && !diaryUnsaved() && !diaryAsk) syncOk(); if (diaryAgain) { diaryAgain = false; setTimeout(diaryPush, 0); } } }
-async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */
+async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */ const t0 = diaryT;   /* rev513 */
   try { const r = await fetch(CLOUD.url + '/rest/v1/user_data?on_conflict=user_id', { method:'POST', headers:Object.assign(diaryH(t), { Prefer:'resolution=merge-duplicates,return=representation' }),
       body:JSON.stringify({ user_id:CS.uid, data, changed_at:diaryT, device:navigator.userAgent.slice(0, 120) }) });
-    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } heldSet(data); act('Diary saved to the cloud'); syncOk(); }   /* rev511: held = what was sent */
+    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } heldSet(data); act('Diary saved to the cloud'); syncOk(); if (row) cloudFix(row, data, t0); }   /* rev513 */   /* rev511: held = what was sent */
     else { toast('Diary not saved to the cloud (' + r.status + ') - it is kept in this browser'); syncFailed('save refused ' + r.status); }
   } catch (e) { toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('save failed: ' + (e && e.message || e)); } }
 async function diarySync() { return diaryCheck('open'); }
+// rev513 (Walt, 19 Dec: "After every save, if the cloud copy the database sends back differs from what the app sent (cooked-weight fix, locked day put back,
+// device field stripped), show the cloud's copy straight away. No reload needed."): the database only ever changes the days, so the days are swapped in place
+// (after an open sheet closes). A newer edit made here while the save was out: nothing swapped - that edit goes next and its answer is shown. Anything else
+// different: the old quiet reload.
+function cloudFix(row, sent, t0) { if (!row || !row.data) return; const cd = Object.assign({}, row.data); delete cd.device; if (same(cd, sent)) return;
+  if (diaryT !== t0) { act('Cloud changed this save - a newer edit here is sent next'); return; }
+  const other = [...new Set(Object.keys(cd).concat(Object.keys(sent)))].filter(k => k !== 'days' && !same(cd[k], sent[k]));
+  if (other.length || cd.anchor !== ANCHOR || !cd.days) { act('Cloud changed more than the days (' + other.join(', ') + ') - taking its copy'); if (sheetOpen()) { diaryWait(); return; } return diaryTake(row, 'other'); }
+  const apply = () => { if (diaryT !== t0) { act('Cloud copy not shown: a newer edit here'); return; }
+    const ch = Object.keys(Object.assign({}, cd.days, S.days)).filter(k => !same(cd.days[k] || [], S.days[k] || [])), dts = ch.map(k => ymd(dayDate(+k.slice(1))));
+    S.days = JSON.parse(JSON.stringify(cd.days)); nid = Math.max(nid, +cd.nid || 0); LK.snap = {};
+    diaryLast = diarySig(); try { localStorage.setItem(KEY, JSON.stringify(cd)); } catch (e) {} heldSet(cd);
+    act('Cloud copy shown after save (' + (dts.join(', ') || 'no day') + ')'); if (dts.some(dateLocked)) toast(LOCKMSG); render(); };
+  if (sheetOpen()) { const iv = setInterval(() => { if (sheetOpen()) return; clearInterval(iv); apply(); }, 1000); } else apply(); }
 async function diaryPush() { clearTimeout(diaryPushT); if (!CS || diaryAsk) return; if (!diaryOk) return diaryCheck('open');   /* rev504: was ignored until a reload */ return diaryCheck('push'); }
 // a sheet is open: take the cloud copy once it is closed
 function diaryWait() { clearInterval(diaryWaitT); diaryWaitT = setInterval(() => { if (sheetOpen()) return; clearInterval(diaryWaitT); diaryCheck('front'); }, 2000); }
@@ -4052,6 +4132,7 @@ let syncFrontT = 0;
 function syncFront() { if (document.visibilityState === 'hidden' || Date.now() - syncFrontT < 30000) return; syncFrontT = Date.now(); if (FDB.ok) foodsCheck(); else loadFoodDb(); if (CS && !diaryAsk) diaryCheck(diaryOk ? 'front' : 'open'); }   /* rev504: also before the first good read */
 window.addEventListener('online', () => { act('Back online'); syncFrontT = 0; syncFront(); });
 setInterval(() => { if (CS && diaryUnsaved()) noticesDraw(); }, 30000);
+setInterval(lockTick, 30000);   /* rev513 */
 // rev504 (Walt, 14 Dec about 11:15 pm: the computer tab showed fewer entries than the phone and the cloud): a page that stays on screen never looked at the cloud again
 // (only on open, back to the front, or its own edit). Now, while it is on screen and signed in, it looks at the cloud's save time once a minute (a few bytes) and takes
 // the newer copy the usual way: quietly when nothing here is unsaved, the "keep which" bar when there is, after the sheet closes when one is open. A failed look shows Not synced.
