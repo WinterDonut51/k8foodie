@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev509</title>
+<title>K8Foodie - Prototype rev511</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -3785,7 +3785,7 @@ const diarySig = () => JSON.stringify([S.days, S.needsFix || [], S.recipes, S.pr
   S.foods.filter(f => !f.real), S.foods.filter(f => f.real).map(f => [f.id, f.icon, String(f.photoUrl || '').startsWith('data:') ? f.photoUrl.length : 0])]);
 function diaryNoteSave() { const s = diarySig(); if (diaryLast === null) { diaryLast = s; return; } if (s === diaryLast) return; diaryLast = s;
   diaryT = Date.now(); try { localStorage.setItem(DT, String(diaryT)); } catch (e) {} clearTimeout(diaryPushT); diaryPushT = setTimeout(diaryPush, 3000); }
-function diaryMine() { if (!STOREFAIL) { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} } return JSON.parse(JSON.stringify(stateObj())); }   /* rev503 */
+function diaryMine() { if (!STOREFAIL) { try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && typeof d === 'object') delete d.device; return d; } } catch (e) {} } return JSON.parse(JSON.stringify(stateObj())); }   /* rev503; rev511: a stray data.device (19 Dec direct edit) is never sent - the device has its own column */
 const diaryH = t => ({ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':'application/json' });
 // the cloud's copy into this page (this page's own copy is kept aside as KEY-before-cloud), then the page opens again with it
 // ===== rev499 (Walter, 13 Dec: "diary goes stale after edits made straight in Supabase") =====
@@ -3799,10 +3799,31 @@ const diaryH = t => ({ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-T
 //  - Cloud changed AND unsaved changes here: nothing is overwritten - a bar asks "Reload" (take the cloud copy) or "Keep mine" (send this copy, newer).
 //  - Cloud not changed, unsaved changes here: this copy is sent (changed_at = now).
 // Checked when the page opens, before every send, and each time the page comes back to the front (at most every 30 s).
-const DSEEN = 'k8-diary-seen', DSIG = 'k8-diary-sig', DBASE = 'k8-diary-base', DUID = 'k8-diary-uid';   /* rev502: DUID = the account the sync state belongs to */   /* the cloud copy last read or written - the base of the Keep mine merge */
+const DSEEN = 'k8-diary-seen', DSIG = 'k8-diary-sig', DBASE = 'k8-diary-base', DUID = 'k8-diary-uid', DHELD = 'k8-diary-held';   /* rev502: DUID = the account the sync state belongs to */   /* the cloud copy last read or written - the base of the Keep mine merge */
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
 function dataSig(d) { const s = JSON.stringify(d == null ? null : d); let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return s.length + ':' + h.toString(36); }
 diarySeen = +lsGet(DSEEN) || 0; let diarySigC = lsGet(DSIG) || '', diaryAsk = null, diaryAskFirst = false, diaryWaitT = 0, diaryChecking = false;
+// ----- rev511 (Walt, 19 Dec: "a browser that is stuck on an old diary and gets an edit before its next self-check (e.g. offline) must never send its old copy
+// over the cloud ... if the cloud has entries this browser never had and did not delete, show Reload / Keep mine (with merge) instead") -----
+// k8-diary-base is the cloud copy this browser last read or wrote - a stuck browser marked a copy it never loaded, so it can't tell "deleted here" from "never
+// had". k8-diary-held is this browser's OWN diary the last time it was truly clean: opened with nothing waiting, after a send, after taking the cloud copy.
+// It is never changed while an edit waits. Before a send: a cloud entry, recipe or meal prep batch that is neither in this browser's diary nor in that copy
+// was never here (so not deleted here) - nothing is sent and the bar asks; Keep mine then merges against that copy. No copy kept (storage full) = play safe:
+// any cloud item missing here asks.
+let diaryAskGap = '', diaryGapSafe = false;
+function heldSet(d) { try { if (d && typeof d === 'object') { const x = Object.assign({}, d); delete x.device; localStorage.setItem(DHELD, JSON.stringify(x)); } } catch (e) { try { localStorage.removeItem(DHELD); } catch (e2) {} } }
+const heldGet = () => { try { return JSON.parse(localStorage.getItem(DHELD) || 'null'); } catch (e) { return null; } };
+if (!(diaryT > diarySeen)) { try { const s = localStorage.getItem(KEY); if (s) heldSet(JSON.parse(s)); } catch (e) {} }   // opened with nothing waiting: this is what it has
+function diaryKeys(d) { const M = new Map(); if (!d || typeof d !== 'object') return M;
+  for (const k in (d.days || {})) (Array.isArray(d.days[k]) ? d.days[k] : []).forEach(e => { if (e && !e.demo && e.id != null) M.set('e:' + e.id, 1); });
+  (d.recipes || []).forEach(r => { if (r && !r.demo && r.id != null) M.set('r:' + r.id, 1); });
+  (d.prepStore || []).forEach(p => { if (p && !p.demo && p.id != null) M.set('p:' + p.id, 1); }); return M; }
+// '' = safe to send; otherwise what the cloud has that this browser never had
+function diaryGap(c) { if (!c || !c.data) return ''; const mine = (() => { try { return diaryMine(); } catch (e) { return null; } })(); if (!mine) return '';
+  const M = diaryKeys(mine), held = heldGet(), H = held ? diaryKeys(held) : null, n = { e:0, r:0, p:0 };
+  diaryKeys(c.data).forEach((v, k) => { if (!M.has(k) && !(H && H.has(k))) n[k[0]]++; });
+  const out = []; if (n.e) out.push(n.e + ' entr' + (n.e > 1 ? 'ies' : 'y')); if (n.r) out.push(n.r + ' recipe' + (n.r > 1 ? 's' : '')); if (n.p) out.push(n.p + ' meal prep batch' + (n.p > 1 ? 'es' : ''));
+  diaryGapSafe = out.length > 0 && !H; return out.join(', '); }
 function diaryMark(c) { if (CS && CS.uid) lsSet(DUID, CS.uid); diarySeen = +c.changed_at || 0; diarySigC = dataSig(c.data); lsSet(DSEEN, diarySeen); lsSet(DSIG, diarySigC); try { localStorage.setItem(DBASE, JSON.stringify(c.data)); } catch (e) { try { localStorage.removeItem(DBASE); } catch (e2) {} } }
 const diaryCloudChanged = c => !!c && (+c.changed_at > diarySeen || (!!diarySigC && dataSig(c.data) !== diarySigC));
 const diaryUnsaved = () => diaryT > diarySeen;
@@ -3815,7 +3836,7 @@ function syncRetry() { if (!CS) return; clearTimeout(syncRetryT); const d = [30e
 function syncWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), tm = d.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' }).toLowerCase();
   return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) + ' ' + tm; }
 function diaryTake(c, why) { if (SAVEHOLD && why !== 'bad') { act('Cloud copy not taken: the diary here did not load properly - waiting for Walter'); return; } try { const mine = localStorage.getItem(KEY); if (mine) localStorage.setItem(KEY + '-before-cloud', mine);
-    localStorage.setItem(KEY, JSON.stringify(c.data)); localStorage.setItem(DT, String(c.changed_at)); diaryMark(c); sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
+    { const cd = Object.assign({}, c.data); delete cd.device; localStorage.setItem(KEY, JSON.stringify(cd)); heldSet(cd); } localStorage.setItem(DT, String(c.changed_at)); diaryMark(c);   /* rev511: held = what it now has */ sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
   act('Diary from the cloud'); diaryReload(); }
 // rev508: from here until the page has opened again nothing is saved in this browser (window.__noReload: the test browser carries on; 'hold' keeps the guard on)
 function diaryReload() { TAKING = true; if (!window.__noReload) location.reload(); else if (window.__noReload !== 'hold') TAKING = false; }
@@ -3864,7 +3885,9 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
       { const own = diarySelfOwn(c); if (own) { act('This browser has changes the cloud does not have (' + own + ') - asking'); return diaryAskShow(c, false); } }   /* rev508: never quietly over them */
       if (sheetOpen()) { diaryWait(); return; }
       return diaryTake(c, why === 'open' ? 'open' : 'other'); }
-    if (diaryUnsaved()) { if (diarySelfOwn(c)) act('Not sent yet: this browser has changes the cloud does not have'); return await diarySend(t); }   /* rev508 note */
+    if (diaryUnsaved()) { if (diarySelfOwn(c)) act('Not sent yet: this browser has changes the cloud does not have');   /* rev508 note */
+      { const gap = diaryGap(c); if (gap) { act('Not sent: the cloud has ' + gap + ' this browser never had - asking'); return diaryAskShow(c, false, 'The cloud has ' + gap + ' this browser never had' + (diaryGapSafe ? ' (no record kept of what it had - playing safe)' : '')); } }   /* rev511 */
+      return await diarySend(t); }
     // rev508 SELF-CHECK (Walt, 16 Dec): the cloud has not changed and nothing is marked unsaved, but this browser's diary must still BE that cloud copy.
     // If it is not (an old copy saved back over it, another tab of the app): take the cloud copy quietly - unless this browser has anything the cloud
     // does not have (an entry, recipe or meal prep batch missing there or different), then the Reload / Keep mine bar; never quietly over a change of its own.
@@ -3879,7 +3902,7 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
 async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */
   try { const r = await fetch(CLOUD.url + '/rest/v1/user_data?on_conflict=user_id', { method:'POST', headers:Object.assign(diaryH(t), { Prefer:'resolution=merge-duplicates,return=representation' }),
       body:JSON.stringify({ user_id:CS.uid, data, changed_at:diaryT, device:navigator.userAgent.slice(0, 120) }) });
-    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } act('Diary saved to the cloud'); syncOk(); }
+    if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } heldSet(data); act('Diary saved to the cloud'); syncOk(); }   /* rev511: held = what was sent */
     else { toast('Diary not saved to the cloud (' + r.status + ') - it is kept in this browser'); syncFailed('save refused ' + r.status); }
   } catch (e) { toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('save failed: ' + (e && e.message || e)); } }
 async function diarySync() { return diaryCheck('open'); }
@@ -3892,10 +3915,10 @@ function barsPad() { const pa = document.getElementById('pa'), b = document.getE
   if (pa.style.paddingBottom !== v) pa.style.paddingBottom = v; }
 new MutationObserver(barsPad).observe(document.body, { childList:true, subtree:true }); window.addEventListener('resize', barsPad);
 const SYNCBAR_CSS = 'position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:calc(14px * var(--fs))';
-function diaryAskShow(c, first) { diaryAsk = c; if (first !== undefined) diaryAskFirst = !!first; let b = $('syncBar'); if (!b) { b = document.createElement('div'); b.id = 'syncBar'; document.body.appendChild(b); }
+function diaryAskShow(c, first, gap) { diaryAsk = c; if (first !== undefined) { diaryAskFirst = !!first; diaryAskGap = gap || ''; }   /* rev511: gap = why a stuck browser was not sent */ let b = $('syncBar'); if (!b) { b = document.createElement('div'); b.id = 'syncBar'; document.body.appendChild(b); }
   b.setAttribute('data-id', 'SYNC.bar');
   b.style.cssText = SYNCBAR_CSS;
-  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">' + (diaryAskFirst ? 'This browser has changes the cloud doesn\'t' : 'Newer diary in the cloud') + '</div><button class="btn sec" data-id="SYNC.reload" style="min-height:34px;padding:0 12px">Reload</button><button class="btn pri" data-id="SYNC.keep" style="min-height:34px;padding:0 12px">Keep mine</button>';
+  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">' + esc(diaryAskGap || (diaryAskFirst ? 'This browser has changes the cloud doesn\'t' : 'Newer diary in the cloud')) + '</div><button class="btn sec" data-id="SYNC.reload" style="min-height:34px;padding:0 12px">Reload</button><button class="btn pri" data-id="SYNC.keep" style="min-height:34px;padding:0 12px">Keep mine</button>';
   b.querySelector('[data-id="SYNC.reload"]').onclick = () => diaryReloadAsk(b);
   b.querySelector('[data-id="SYNC.keep"]').onclick = () => diaryKeepMine(b); }
 // ----- rev499 (Walter, 13 Dec: "It must keep my local edit AND still take the cloud's newer change ... never save my whole stale diary over the cloud") -----
@@ -3934,6 +3957,7 @@ async function diaryMerge(base, mine, cloud, ask) { const out = Object.assign({}
     if (k === 'nid') { out.nid = Math.max(+m || 0, +c || 0, maxId(mine) + 1, maxId(cloud) + 1); continue; }
     if (k === 'realSeen') { out.realSeen = [...new Set([].concat(m || [], c || []))]; continue; }
     out[k] = same(m, b) ? c : m; if (out[k] === undefined) delete out[k]; }
+  delete out.device;   /* rev511 */
   return out; }
 // one question for one entry, on the same bar
 function syncPick(q) { return new Promise(res => { let b = $('syncBar'); if (!b) { b = document.createElement('div'); b.id = 'syncBar'; document.body.appendChild(b); }
@@ -3981,8 +4005,8 @@ function diaryDatesAsk(b, mine, cloud, al) { const at = Date.now(); let kept = t
   b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">The dates in your copy and the cloud\'s don\'t line up - <b>nothing merged</b>. ' + (kept ? 'Both copies are kept aside.' : 'They could not be kept aside - this browser won\'t store more (it may be full).') + '</div><button class="btn sec" data-id="SYNC.datesLater" style="min-height:34px;padding:0 12px">Leave both</button><button class="btn pri" data-id="SYNC.datesCloud" style="min-height:34px;padding:0 12px">Use the cloud\'s</button>';
   b.querySelector('[data-id="SYNC.datesLater"]').onclick = () => { b.remove(); toast(kept ? 'Nothing changed - both copies are kept aside' : 'Nothing changed'); };   /* diaryAsk stays set: nothing is sent until Walter decides */
   b.querySelector('[data-id="SYNC.datesCloud"]').onclick = () => { const x = diaryAsk; diaryAsk = null; b.remove(); diaryTake(x, 'other'); }; }
-async function diaryKeepMine(b) { act('Sync: keep mine (merge)'); const x = diaryAsk; let base = null, mine = null;
-  try { base = JSON.parse(localStorage.getItem(DBASE) || 'null'); mine = diaryMine(); } catch (e) {}
+async function diaryKeepMine(b) { act('Sync: keep mine (merge' + (diaryAskGap ? ', against what this browser really had' : '') + ')'); const x = diaryAsk; let base = null, mine = null;
+  try { base = JSON.parse(localStorage.getItem(diaryAskGap ? DHELD : DBASE) || 'null'); mine = diaryMine(); } catch (e) {}   /* rev511 */
   if (!mine) return;
   const cloud = JSON.parse(JSON.stringify(x.data)), al = diaryAlign(base, mine, cloud);
   if (!al.ok) return diaryDatesAsk(b, diaryMine(), x.data, al);
@@ -3995,7 +4019,8 @@ async function diaryKeepMine(b) { act('Sync: keep mine (merge)'); const x = diar
   const t = await cloudToken(); if (t) await diarySend(t);
   sessionStorage.setItem('k8-diary-pulled', 'merged'); diaryReload(); }   /* rev508 */
 // what would be lost by Reload: the entries changed here since the base
-function diaryLocalChanges() { let base = null, mine = null; try { base = JSON.parse(localStorage.getItem(DBASE) || 'null'); mine = diaryMine(); } catch (e) {}
+function diaryLocalChanges() { let base = null, mine = null; try { base = JSON.parse(localStorage.getItem(diaryAskGap ? DHELD : DBASE) || 'null'); mine = diaryMine(); } catch (e) {}   /* rev511 */
+  if (diaryAskGap && base && mine && isYmd(base.anchor) && isYmd(mine.anchor)) rekey(base, mine.anchor);   /* rev511: the kept copy may predate the morning move of the days */
   if (!base && diaryAsk && mine) return diaryChangesVs(diaryAsk.data, mine);   /* rev502: first check after sign-in - no earlier cloud copy */
   if (!base || !mine) return ['your changes made here'];
   const out = [], bd = base.days || {}, md = mine.days || {};
