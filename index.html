@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev518</title>
+<title>K8Foodie - Prototype rev519</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1910,19 +1910,21 @@ function rowHtml(g, i, key, past, anim, kids) {
 function foodGroups(list) {
   const parts = [];
   list.forEach(e => {
-    if (!e.r) { parts.push({ f:e.f, g:e.g, q:e.q, tot:e.tot, val:k => entryVal(e, k), src:{ e:e.id }, meal:e.meal }); return; }
+    if (!e.r) { const f0 = food(e.f), ck = !!(e.cooked && e.cg != null && f0 && hasCook(f0));   /* rev519 (Walt: "every entry shows its weight the way it was logged: cooked entries as '350 g cooked'") */
+      parts.push({ f:e.f, g:e.g, q:e.q, tot:e.tot, cooked:ck, cg:ck ? e.cg : null, val:k => entryVal(e, k), src:{ e:e.id }, meal:e.meal }); return; }
     const rn = recipe(e.r) ? recipe(e.r).n : 'Recipe';
     entryIngs(e).forEach((i, n) => { const f = food(i.f); if (!f) return; const raw = i.cooked && hasCook(f) ? i.g * f.cook : i.g;
-      parts.push({ f:i.f, g:i.g, q:i.q, tot:i.tot, val:k => (f.v[k] || 0) * raw / 100, src:{ e:e.id, n }, rn, meal:e.meal }); });
+      const ck = !!(i.cooked && hasCook(f));   /* rev519: a recipe's cooked ingredient - its grams are the cooked grams */
+      parts.push({ f:i.f, g:i.g, q:i.q, tot:i.tot, cooked:ck, cg:ck ? i.g : null, val:k => (f.v[k] || 0) * raw / 100, src:{ e:e.id, n }, rn, meal:e.meal }); });
   });
-  const gs = []; parts.forEach(p => { const g = gs.find(x => x.f === p.f); g ? g.ps.push(p) : gs.push({ f:p.f, ps:[p] }); });
+  const gs = []; parts.forEach(p => { p.key = p.f + (p.cooked ? 'c' : ''); const g = gs.find(x => x.key === p.key); g ? g.ps.push(p) : gs.push({ f:p.f, key:p.key, ck:p.cooked, ps:[p] }); });   /* rev519: cooked and raw lines apart */
   gs.forEach(g => { g.val = k => g.ps.reduce((s, p) => s + p.val(k), 0); g.grams = g.ps.reduce((s, p) => s + p.g, 0); g.inR = g.ps.some(p => p.rn); });
   return gs;
 }
 function flatRowHtml(g, i, key, past, anim) {
   const f = food(g.f), k = key || 'kj', plain = g.ps.every(p => p.src.n == null), ids = g.ps.map(p => p.src.e).join(',');
   const qw = g.f !== 99 ? qtyOf(g.ps, f, f.ml) : waterQty(g.ps), n = qw.n;   /* rev297; rev487: water counts its serves */
-  return '<div class="row' + (i ? '' : ' first') + (anim ? ' slide' : '') + '"' + (anim ? ' style="animation-delay:' + (i * 30) + 'ms"' : '') + ' data-id="D1.frow" data-on="frow:' + g.f + '">' + fic(f.icon, 30, fv(f)) +
+  return '<div class="row' + (i ? '' : ' first') + (anim ? ' slide' : '') + '"' + (anim ? ' style="animation-delay:' + (i * 30) + 'ms"' : '') + ' data-id="D1.frow" data-on="frow:' + g.key + '">' + fic(f.icon, 30, fv(f)) +
     '<div class="grow"><div class="nm">' + esc(todayName(f)) + '</div>' +   /* rev303, rev304 */
     '<div class="g nm2"><span class="nm">' + esc(f.b) + '</span><span class="wt">' + (bHas(f.b) ? '&nbsp;&middot; ' : '') + qw.wt + '</span>' + (n > 1 ? '<span class="cnt">x' + n + '</span>' : '') +
     (g.inR ? '<span style="display:inline-flex;margin-left:6px" title="Part of it is in a recipe">' + ric(14) + '</span>' : '') + '</div></div>' +
@@ -2042,8 +2044,8 @@ P.D1 = {
       // go through the instances of it first"): the row and its + always open the list of drinks, even for one drink
       wrow(ids) { const ns = ids.split(',').map(Number); act('Water row: ' + ns.length + ' drinks'); go('sheet', 'D3', { id:ns[0], ids:ns }); },   /* rev244: Edit water with one row per drink (was the D8 list, rev239) */
       addw(m) { if (lockStop()) return; openWater(m); },   /* rev513 */   // rev141; rev148: direct - the X closes it; rev245: Edit water
-      frow(fid) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.f === +fid); if (!g) return; act('Opened combined ' + food(+fid).n + ' (' + g.ps.length + ')');
-        g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:+fid }); },   // rev108
+      frow(key) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === key), fid = parseInt(key, 10); if (!g) return; act('Opened combined ' + food(fid).n + (g.ck ? ' cooked' : '') + ' (' + g.ps.length + ')');
+        g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:fid, key }); },   /* rev519: the key says cooked or raw */   // rev108
       ingE(s) { const [ids, n] = s.split('|'); act('Opened ingredient ' + n); go('sheet', 'D6', { ids:ids.split(',').map(Number), n:+n }); },
       row(ids) { ids = ids.split(',').map(Number); act('Opened ' + (ids.length > 1 ? 'x' + ids.length + ' row' : 'row')); const f0 = findEntry(ids[0]);
         if (ids.length > 1 && f0 && !itemOf(f0.e).isR) { go('sheet', 'D3', { id:ids[0], ids }); return; }   /* rev240: a food's x4 row opens Edit entry with one row per entry (recipes keep the list) */
@@ -2542,15 +2544,15 @@ SH.D4 = {
 function waterEdit(ids) { ids = String(ids).split(',').map(Number); if (!findEntry(ids[0])) return; act('Water row opened'); go('sheet', 'D3', { id:ids[0], ids }); }   /* rev245: Edit water */
 SH.D7 = {
   html(a) {
-    const g = foodGroups(S.days['d' + N.day] || []).find(x => x.f === a.f), f = food(a.f), u = f && f.ml ? 'mL' : 'g';
+    const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === (a.key || String(a.f))), f = food(a.f), u = f && f.ml ? 'mL' : 'g';   /* rev519 */
     if (!g) return { title:'Nothing left', body:'<div class="g">All removed.</div>' };
     return { title:esc(f.n) + '<span class="cnt">x' + g.ps.length + '</span>',
       body:'<div class="g">Where it came from today. Tap one to edit it.</div>' + g.ps.map((p, i) => '<div class="row' + (i ? '' : ' first') + '" data-id="D7.' + (i + 1) + '" data-on="open:' + i + '">' +
-        (p.rn ? ric(22) : fic(f.icon, 22, fv(f))) + '<div class="grow">' + fmt(p.g) + ' ' + u + ' &middot; ' + (p.rn ? 'in ' + esc(p.rn) : MEALS[p.meal]) + '</div><div>' + fmtI(p.val('kj')) + ' kJ</div>' + ic(609, 16) + '</div>').join(''),
+        (p.rn ? ric(22) : fic(f.icon, 22, fv(f))) + '<div class="grow">' + (p.cooked ? fmt(p.cg) + ' ' + u + ' cooked' : fmt(p.g) + ' ' + u) /* rev519 */ + ' &middot; ' + (p.rn ? 'in ' + esc(p.rn) : MEALS[p.meal]) + '</div><div>' + fmtI(p.val('kj')) + ' kJ</div>' + ic(609, 16) + '</div>').join(''),
       foot:'<span class="grow"></span><button class="btn sec" data-on="close">Close</button>' };
   },
   bind(a) { wire($('sheet'), {
-    open(i) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.f === a.f); if (g && g.ps[+i]) openPart(g.ps[+i]); }, close() { pop(); } }); }
+    open(i) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === (a.key || String(a.f))); if (g && g.ps[+i]) openPart(g.ps[+i]); }, close() { pop(); } }); }
 };
 // rev498: the old Nutrition page (L3S, rev113) is gone; the "No nutrition yet" prompt below now asks from Edit entry and Add food
 // rev266 (Walter, 5 Dec: "Foods missing nutrition get a pop-up asking for the values"): a real food with no energy yet asks once a visit
