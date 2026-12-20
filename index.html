@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev529</title>
+<title>K8Foodie - Prototype rev530</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1783,7 +1783,10 @@ function joinDrop(ids, t) { const L = S.days['d' + N.day] || [], src = L.filter(
   const nm = itemOf(src[0]).n;
   // rev275 (Walter, 5 Dec: "If moving water to another water in lunch, for example, they would combine, of course."): Water, a recipe, or a row
   // that has foods joined to it is MOVED to the meal it is dropped on (its joined foods go with it); Water on Water combines (one Water row per meal)
-  const kidsOf = L.filter(x => x.in != null && ids.includes(x.in)), moveOnly = src.every(x => x.f === 99) || src.some(x => x.r) || kidsOf.length;
+  // rev530 (Walt, 14 Dec: "Water dropped on a food row joins under it, any meal, any day"): water on a FOOD row joins under it; water on water or a recipe, or in a gap, moves as before
+  const tp = t.ids ? L.find(x => x.id === t.ids[0]) : null, allW = src.every(x => x.f === 99);
+  const kidsOf = L.filter(x => x.in != null && ids.includes(x.in)), wJoin = allW && !kidsOf.length && !!tp && tp.f !== 99 && !tp.r,
+    moveOnly = (allW && !wJoin) || src.some(x => x.r) || kidsOf.length;
   if (moveOnly) { const m = t.ids ? (L.find(x => x.id === t.ids[0]) || {}).meal : t.m; if (!m) return;
     const all = src.concat(kidsOf), back2 = () => { L.splice(0, L.length, ...ord); was.forEach(b => { b.x.meal = b.meal; if (b.in == null) delete b.x.in; else b.x.in = b.in; }); }, was = all.map(x => ({ x, meal:x.meal, in:x.in }));
     all.forEach(x => { x.meal = m; }); src.forEach(x => { delete x.in; }); if (!t.ids) jPlace(L, all, t.before);   /* rev380: a line = that place */
