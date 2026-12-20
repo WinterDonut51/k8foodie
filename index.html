@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev513</title>
+<title>K8Foodie - Prototype rev514</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -525,7 +525,7 @@ body.ol [data-id]::before { content:attr(data-id); position:absolute; top:0; lef
 .cday .mk { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:1; }
 .cday .mk:empty { display:none; }
 .cday .dn { width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:50%; position:relative; z-index:2; }   /* rev223: the number sits above the filled marks */
-.cday.today .dn { background:var(--p); color:#fff; }
+.cday.today .dn { background:var(--p); color:#fff; width:36px; height:36px; }   /* rev514 (Walt 20 Dec): solid purple dot, same diameter as the red and green circles; today has no score mark */
 .cday.view .dn { box-shadow:inset 0 0 0 2px var(--p); }
 .cday.fut { color:#3A3A3C; }   /* rev223 (Walter, 4 Dec): the month's later days darker (was var(--mut)) */
 .cday.oth { color:#C9C9C9; cursor:default; }
@@ -1326,8 +1326,15 @@ const WDL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturd
 const dName = off => off === 0 ? 'Today' : off === -1 ? 'Yesterday' : off === 1 ? 'Tomorrow' : WDL[dayDate(off).getDay()];
 const dLong = off => { const d = dayDate(off); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]; };
 function dayTotals(off) { const t = { kj:0, p:0, f:0, c:0, caf:0, w:0 };   /* rev394: caf = caffeine mg */   /* rev133: w = water mL */ (S.days['d' + off] || []).forEach(e => { for (const k in t) t[k] += entryVal(e, k); }); return t; }
-function dayState(off) { const t = dayTotals(off); const over = t.kj > S.targets.kj || t.f > S.targets.f || t.c > S.targets.c;
-  return { t, over, star: !over && t.p >= S.targets.p, circle: !over && t.p < S.targets.p && t.p >= 0.8 * S.targets.p, empty: !(S.days['d' + off] || []).length }; }
+// rev514 (Walt, improvement doc Part 2, 19-20 Dec, replaces the 17 Dec rules): gold star = energy, carbs and fat each at or under target and
+// protein at or over target; green circle = energy, carbs and fat each no more than 20% over, and protein at least 75% of its target (rounded to
+// a whole gram, from the current target: 150 g of 200 g; Walt 20 Dec, never a fixed 150 g); red circle = any other day
+// with food. Water and caffeine don't count. Today, future and empty days get no mark (the calendar decides that).
+const proteinMin = () => Math.round(0.75 * S.targets.p);   // rev514: the green / red protein limit
+function dayState(off) { const t = dayTotals(off), T = S.targets;
+  const gold = t.kj <= T.kj && t.c <= T.c && t.f <= T.f && t.p >= T.p;
+  const green = !gold && t.kj <= 1.2 * T.kj && t.c <= 1.2 * T.c && t.f <= 1.2 * T.f && t.p >= proteinMin();
+  return { t, gold, green, red: !gold && !green, empty: !(S.days['d' + off] || []).length }; }
 // ===== Navigation: one stack. Page entries replace the tab page; sheet entries slide up over it. =====
 const N = { tab:'D', day:0, sort:null, stack:[], libSeg:'foods', libQ:'', libLab:null, libUnver:false, histEnd:0, histSel:null, out:null, recSort:'az' };
 // rev395: the remembered sorts from the saved copy (moved here from loadState)
@@ -2106,15 +2113,14 @@ function slideDay(step, g) {
   setTimeout(() => { N.sliding = false; N.day += step; N.sort = null; N.noFlip = true; act('Swiped page: ' + dName(N.day)); render(); }, 270);
 }
 // ===== D2 Calendar (shared with History) =====
-// Calendar marks (Rev166 rule): cross = energy, fat or carbs over; star = protein goal met and nothing over;
-// circle = all under and protein within 20% of its goal; nothing logged or a future day = no mark.
+// Calendar marks (rev514 rule, see dayState): red circle, green circle, gold star; nothing logged or a future day = no mark.
 const MARK = {
-  cross:'<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="#E5484D" stroke-width="2" stroke-linecap="round"/></svg>',
+  red:'<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" stroke="#E5484D" fill="#E5484D" fill-opacity=".2" stroke-width="2"/></svg>',   // rev514: the red circle replaces the X
   star:'<svg width="13" height="13" viewBox="0 0 24 24"><path d="M12.00 3.00L15.35 7.79L20.94 9.50L17.42 14.16L17.53 20.00L12.00 18.10L6.47 20.00L6.58 14.16L3.06 9.50L8.65 7.79z" fill="#FDE9A9" stroke="#F0A81C" stroke-width="2.4" stroke-linejoin="round"/></svg>',
   circle:'<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" style="stroke:var(--v);fill:var(--v);fill-opacity:.2" stroke-width="2"/></svg>' };   // rev223: the star and circle filled lighter (Walter, 4 Dec)
 // rev22 (Walter 4 Dec): the same marks drawn large, over the day number
 const MARKB = {
-  cross:'<svg width="40" height="40" viewBox="0 0 40 40"><path d="M9 9l22 22M31 9 9 31" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></svg>',
+  red:'<svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" stroke="#E5484D" fill="#E5484D" fill-opacity=".2" stroke-width="2"/></svg>',   // rev514: same size and fill as the green circle
   star:'<svg width="44" height="44" viewBox="0 0 24 24"><path d="M12.00 1.60L15.94 7.18L22.46 9.20L18.37 14.67L18.47 21.50L12.00 19.30L5.53 21.50L5.63 14.67L1.54 9.20L8.06 7.18z" fill="#FDE9A9" stroke="#F0A81C" stroke-width="1.1" stroke-linejoin="round"/></svg>',
   circle:'<svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" style="stroke:var(--v);fill:var(--v);fill-opacity:.2" stroke-width="2"/></svg>' };   // rev223 (Walter, 4 Dec: "infill the star with a lighter yellow, and the same with the green")
 SH.D2 = {
@@ -2126,12 +2132,12 @@ SH.D2 = {
     const prevDays = new Date(y, mo, 0).getDate();   // rev23: the month before, in light grey
     // rev227 (Walter, 4 Dec: "clicking any of these dates ... would automatically snap to that month. But if there was a star, cross, or green
     // on the 30th of the November, that should become visible in this view."): the other month's days show their marks, and a tap goes to that month
-    const othDay = (dt, dir) => { const off = Math.round((dt - today) / 864e5), st = dayState(off), mk = off > 0 || st.empty ? '' : st.over ? MARKB.cross : st.star ? MARKB.star : st.circle ? MARKB.circle : '';
+    const othDay = (dt, dir) => { const off = Math.round((dt - today) / 864e5), st = dayState(off), mk = off >= 0 || st.empty ? '' : st.gold ? MARKB.star : st.green ? MARKB.circle : MARKB.red;
       return '<div class="cday oth" style="cursor:pointer" data-id="D2.oth" data-on="mo:' + dir + '"><span class="mk" style="opacity:.6">' + mk + '</span><span class="dn">' + dt.getDate() + '</span></div>'; };
     for (let i = 0; i < first; i++) g += othDay(new Date(y, mo - 1, prevDays - first + 1 + i), -1);
     for (let d = 1; d <= days; d++) {
       const off = Math.round((new Date(y, mo, d) - today) / 864e5), st = dayState(off);
-      const mk = off > 0 || st.empty ? '' : st.over ? MARKB.cross : st.star ? MARKB.star : st.circle ? MARKB.circle : '';
+      const mk = off >= 0 || st.empty ? '' : st.gold ? MARKB.star : st.green ? MARKB.circle : MARKB.red;   /* rev514: no mark until the day has ended (4 am) */
       g += '<div class="cday' + (off === 0 ? ' today' : '') + (off === viewed && off !== 0 ? ' view' : '') + (off > 0 ? ' fut' : '') + '" data-id="D2.day.' + d + '" data-on="pick:' + off + '">' +
         '<span class="mk">' + mk + '</span><span class="dn">' + d + '</span></div>';
     }
@@ -2142,7 +2148,7 @@ SH.D2 = {
       body:'<div class="hdr"><button class="ib" data-id="D2.1" data-on="mo:-1">' + ic(608, 18) + '</button><div class="grow sb" style="text-align:center">' + MN[mo] + ' ' + y +
         '</div><button class="ib" data-id="D2.2" data-on="mo:1">' + ic(609, 18) + '</button></div>' + g +
         '<div class="g" style="margin-top:8px;display:flex;flex-direction:column;gap:2px">' +
-        '<span>' + MARK.cross + ' energy, fat or carbs over</span><span>' + MARK.star + ' protein goal met, nothing over</span><span>' + MARK.circle + ' all under, protein within 20% of its goal</span></div>' +
+        '<span>' + MARK.red + ' Over 20%, or protein under ' + proteinMin() + ' g</span><span>' + MARK.circle + ' Within 20%, protein at least ' + proteinMin() + ' g</span><span>' + MARK.star + ' All goals met, protein at least ' + Math.round(S.targets.p) + ' g</span></div>' +
         '<div class="chips" style="margin-top:10px"><span class="chip" data-id="D2.4" data-on="pick:0">Today</span><span class="chip" data-id="D2.5" data-on="week">This week</span></div>',
       foot:'<button class="btn pri full" data-id="D2.6" data-on="done">Done</button>' };
   },
