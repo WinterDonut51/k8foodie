@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev530</title>
+<title>K8Foodie - Prototype rev531</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -884,6 +884,17 @@ Object.assign(FI, {
   913:['Lasagne','<rect x="4" y="6.5" width="16" height="13" rx="1.5"/>','<path d="M4 10.5c1.3-.9 2.7-.9 4 0s2.7.9 4 0 2.7-.9 4 0 2.7.9 4 0M4 14.5c1.3-.9 2.7-.9 4 0s2.7.9 4 0 2.7-.9 4 0 2.7.9 4 0M7 6.5v1.6M12 6.5v2M17 6.5v1.4"/>'],
   914:['Quesadilla','<path d="M3.5 18.5 12 4.5l8.5 14z"/>','<path d="M6 15h12M7.4 15c.5 1 1.5 1 2 0s1.5-1 2 0 1.5 1 2 0 1.5-1 2 0M10.5 11.5l1.6-2.6M12.6 12.2l1.4-2.4"/>'],
   915:['Leg of lamb','<path d="M3.5 13.5c0-3.6 3.8-6.5 8.2-6.5 3 0 4.8 1 6 2.6l1.2 1.6c.6.8.3 1.9-.6 2.3l-6.3 2.6c-4 1.6-8.5 1.2-8.5-2.6z"/>','<path d="M18.5 12.8 21 14.3M7 11c2-1.2 5-1.4 7.5-.3"/><circle cx="21.6" cy="13.4" r="1"/><circle cx="21.2" cy="15.4" r="1"/>'],
+  // rev531 (Walt, 20 Dec call: "a little glass of beer ... more sauce bottles ... they need to match very much the same thing with what we've got"; a plain 1.25 L soft drink bottle, no branding)
+  916:['Beer glass','<path d="M7.2 7h9.6l-1.3 13a1 1 0 0 1-1 1H9.5a1 1 0 0 1-1-1z"/>','<path d="M7.2 7C6.6 5 8 3.6 9.6 4.2 10.3 2.8 12.6 2.6 13.5 4c1.4-.9 3.6 0 3.3 3M7.6 10.5h8.8M11 13.5v4M13.2 15v2"/>'],
+  917:['Wine glass','<path d="M7.6 3h8.8c.7 3.2.4 5.6-1.1 7a4.6 4.6 0 0 1-6.6 0C7.2 8.6 6.9 6.2 7.6 3z"/>','<path d="M12 11.6V20.5M8.5 21h7M7.5 7h9"/>'],
+  918:['Spirits glass','<path d="M6 7h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5z"/>','<path d="M6.6 13h10.8M9.3 9.4l3.4-.8.8 3.4"/>'],
+  919:['Soft drink bottle','<path d="M10.7 3.8h2.6v1.8c0 1.6 2.5 2.6 2.5 5.4v8.6c0 .8-.5 1.4-1.1 1.5-.5.1-.9-.1-1.3-.4-.4.4-.9.6-1.4.6s-1-.2-1.4-.6c-.4.3-.8.5-1.3.4-.6-.1-1.1-.7-1.1-1.5v-8.6c0-2.8 2.5-3.8 2.5-5.4z"/>','<path d="M10.3 1.6h3.4v2.2h-3.4zM10.1 4.6h3.8M8.2 12.8h7.6M8.2 16.6h7.6"/>'],   /* Walt 20 Dec: Coke bottle shape, option A (neck ring, long shoulders, 3 feet) */
+  920:['Soy sauce','<path d="M8 21h8v-8.6c0-2.1-1.5-3.2-2.4-4.4V6.4h-3.2V8c-.9 1.2-2.4 2.3-2.4 4.4z"/>','<path d="M10.2 6.4V4.2h3.6v2.2M12 4.2 13.6 2.6M8 15.5h8"/>'],
+  921:['Hot sauce','<path d="M9.6 21h4.8a1 1 0 0 0 1-1v-8.8c0-1.3-1.5-1.9-1.9-3.1V6.4h-3v1.7c-.4 1.2-1.9 1.8-1.9 3.1V20a1 1 0 0 0 1 1z"/>','<path d="M10.6 6.4V3h2.8v3.4M10 15.6c1.6.3 3-.4 3.6-1.9M13.6 13.7l.5-.6"/>'],
+  922:['Squeeze bottle','<path d="M8 8.4h8v11.1a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5z"/>','<path d="M9 8.4 10 5.2h4l1 3.2M11.4 5.2l.2-2.4h.8l.2 2.4M8 12.4h8"/>'],
+  923:['Vinegar','<path d="M10.4 8.4c-1.4.9-2.4 2-2.4 3.6V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-8c0-1.6-1-2.7-2.4-3.6V5.4h-3.2z"/>','<path d="M10 2.6h4v2.8h-4zM8 15.4h8"/>'],
+  924:['Worcestershire','<path d="M10 21h4a.8.8 0 0 0 .8-.8v-6.6c0-1-.9-1.6-1.6-2.6V7.6h-2.4v3.4c-.7 1-1.6 1.6-1.6 2.6v6.6a.8.8 0 0 0 .8.8z"/>','<path d="M10.6 5.4h2.8v2.2h-2.8zM9.2 15h5.6M9.2 18.4h5.6"/>']   /* Walt 20 Dec: narrower, smaller bottle (W2) */
+,
 });
 // The headings food icons are shown under (icon picker, gallery): the original ten, with the new icons filed in, plus Animals, Pantry and Spices.
 const FGROUPS = (() => { const place = { 'Fruit':[801,802,803,804,805,806,809,810,859], 'Vegetables':[811,812,813,815,817,819,820,908,911],
