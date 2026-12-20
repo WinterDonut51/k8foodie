@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev525</title>
+<title>K8Foodie - Prototype rev526</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -2508,7 +2508,7 @@ SH.D3 = {
 // (an x2 row: both entries, split evenly), never the recipe itself. Delete takes the ingredient out of this entry, with Undo.
 SH.D6 = {
   html(a) {
-    const es = a.ids.map(id => findEntry(id)).filter(Boolean).map(x => x.e);
+    const es = a.rid != null ? (recipe(a.rid) ? [{ id:null, r:a.rid }] : []) /* rev526: from the recipe page - the recipe's own list */ : a.ids.map(id => findEntry(id)).filter(Boolean).map(x => x.e);
     if (!es.length) return { title:'Removed', body:'<div class="g">This entry was deleted.</div>' };
     const L = es.map(wholeIngs), ing = L[0][a.n], f = ing && food(ing.f);   // rev124: edit the day's whole-recipe amount
     if (!f) return { title:'Removed', body:'<div class="g">This ingredient was taken out.</div>' };
@@ -2525,7 +2525,7 @@ SH.D6 = {
       '<div class="g" data-id="D6.share" style="margin-top:2px">Ingredient weights shown for the entire recipe.<br>' + (() => { const raw = a.cooked && ck ? aqTotal(a) * f.cook : aqTotal(a);
         return fmtI((f.v.kj || 0) * raw / 100) + ' kJ / ' + fmtI((f.v.p || 0) * raw / 100) + ' g(P) of this ingredient in the whole recipe.'; })() + '</div>' +
       aqRow(a, 'D6', 'd6g', u, f.sv || 100, 'Amount in recipe') + (ck && a.cooked ? rawLine(aqTotal(a), f) : '') /* rev491 */ +
-      '<div class="g" data-id="D6.note" style="margin-top:6px">Changing it changes ' + esc(recipe(es[0].r).n) + ' for the next time you make it. This entry and the batches already made keep their amounts.</div>';   /* rev500 (Walter, 13 Dec: "Editing it changes the amount in the recipe (the box) ... Existing batches keep the amounts they were made with") */   /* rev125 (Walter, 4 Dec): it is the whole recipe's weight, which may not all be eaten that day */
+      '<div class="g" data-id="D6.note" style="margin-top:6px">Changing it changes ' + esc(recipe(es[0].r).n) + ' for the next time you make it. ' + (a.rid != null ? 'Batches already made' : 'This entry and the batches already made') + ' keep their amounts.</div>';   /* rev526 */   /* rev500 (Walter, 13 Dec: "Editing it changes the amount in the recipe (the box) ... Existing batches keep the amounts they were made with") */   /* rev125 (Walter, 4 Dec): it is the whole recipe's weight, which may not all be eaten that day */
     if (ck) b += '<div class="lbl">Weighed</div><div class="chips" data-id="D6.3"><span class="chip' + (a.cooked ? '' : ' on') + '" data-on="ck:0">' + ic(631, 14) + ' Raw</span><span class="chip' + (a.cooked ? ' on' : '') + '" data-on="ck:1">' + ic(632, 14) + ' Cooked</span></div>';
     // rev125: no energy card here - the Amount is the whole recipe's weight, not what was eaten (Walter, 4 Dec)
     b += foodNut(f, a.cooked && ck ? aqTotal(a) * f.cook : aqTotal(a), 'In the recipe', 'D6');   /* rev498: the table, its first column = this ingredient in the whole recipe */
@@ -2534,13 +2534,13 @@ SH.D6 = {
   },
   bind(a) {
     liveInput('d6g', v => aqTyped(a, +String(v).replace(/,/g, '') || 0, fd().sv || 100, true));
-    const es = () => a.ids.map(id => findEntry(id)).filter(Boolean).map(x => x.e);
-    const fd = () => food(entryIngs(es()[0])[a.n].f);
+    const es = () => a.rid != null ? [{ id:null, r:a.rid }] /* rev526 */ : a.ids.map(id => findEntry(id)).filter(Boolean).map(x => x.e);
+    const fd = () => food(a.rid != null ? recipe(a.rid).ing[a.n].f : entryIngs(es()[0])[a.n].f);
     const keep = () => es().map(e => ({ e, ings:e.ings, g:e.g }));
     const restore = old => old.forEach(o => { o.e.ings = o.ings; o.e.g = o.g; });
     wire($('sheet'), {
       aq(d) { aqStep(a, d, fd().sv || 100); refresh(); },
-      recipe() { const e = es()[0]; act('D6 opened recipe ' + e.r); closeSheets(); go('page', 'R1', { id:e.r, entry:e.id }); },
+      recipe() { const e = es()[0]; act('D6 opened recipe ' + e.r); closeSheets(); if (a.rid != null && top_() && top_().type === 'page' && top_().id === 'R1') return; go('page', 'R1', e.id != null ? { id:e.r, entry:e.id } : { id:e.r }); },   /* rev526: from the recipe page, back to it */
       ck(c) { const f = fd(), nc = c === '1'; if (nc !== a.cooked && hasCook(f)) ckConv([a], nc ? 1 / f.cook : f.cook); a.cooked = nc; refresh(); },   /* rev491 */
       edit() { act('D6 edit food ' + fd().id); go('sheet', 'L4', { id:fd().id, full:true }); },   // rev113
       // rev500: Save changes the amount in the RECIPE (the box). First every entry and batch of that recipe that still reads the recipe's list gets its own copy of
@@ -3429,7 +3429,7 @@ P.R1 = {
     h += '<div class="lbl">Ingredients</div><div class="card" data-id="R1.4" style="margin-top:0">' +
       (te ? '<div style="display:flex;gap:8px;padding-bottom:4px"><div class="grow"></div><div class="lbl" style="margin:0;width:74px;text-align:right">Recipe</div><div class="lbl" style="margin:0;width:74px;text-align:right;color:var(--p)">Today</div></div>' : '') +
       ingSeq(r).map((tk, k) => { if (tk.h != null) return '<div class="ighd1" data-id="R1.hd">' + esc(tk.h) + '</div>';   /* rev197: the ingredients under their headings */
-        const n = tk.n, i = r.ing[n]; const f = food(i.f), t = TI && TI[n]; return f ? '<div class="row' + (k || te ? '' : ' first') + '" data-on="ing:' + f.id + '">' + fic(f.icon, 28, fv(f)) +
+        const n = tk.n, i = r.ing[n]; const f = food(i.f), t = TI && TI[n]; return f ? '<div class="row' + (k || te ? '' : ' first') + '" data-id="R1.ing.' + n + '" data-on="ing:' + n + '">' /* rev526: its place in the recipe */ + fic(f.icon, 28, fv(f)) +
       '<div class="grow" style="min-width:0"><div class="nm">' + esc(f.n) + '</div>' + (f.b ? '<div class="g nm">' + esc(f.b) + '</div>' : '') + '</div>' +   // rev238 (Walter, 4 Dec: "In the recipe ingredients, can we please have the second line brand? Same style as other places.")
       cols(i.g + (f.ml ? ' mL' : ' g') /* rev416 */ + (hasCook(f) && !te ? ' &middot; ' + (i.cooked ? 'Cooked' : 'Raw') : ''), t ? fmt(t.g) + (f.ml ? ' mL' : ' g') + (t.q > 1 ? ' x' + t.q : '') : 'taken out') + '</div>' : ''; }).join('') +
       '<div style="display:flex;gap:8px;padding-top:6px"><div class="grow g">Total</div>' + cols(fmt(pr.total) + ' ' + u, te ? fmt(wholeIngs(te).reduce((s, i) => s + i.g, 0)) + ' ' + u : '') /* rev500: in the ingredients' unit */   /* rev124: the day's whole recipe */ + '</div></div>';
@@ -3443,7 +3443,8 @@ P.R1 = {
   bind(a) {
     bindDial(v => { const r = recipe(a.id); if (r) { r.rating = v; saveState(); } });   // rev38: the rating can be changed right here, any time (Walter, 4 Dec)
     wire($('pa'), { back() { pop(); }, edit() { go('page', 'R2', { id:a.id }); }, log() { go('sheet', 'R4', { id:a.id }); },
-    ing(id) { act('Recipe ingredient ' + id); go('sheet', 'C2', { mode:'log', sel:{ isR:false, id:+id }, direct:true, addThis:true }); },   /* rev498: Add food with this food picked and an Add this button (was the Nutrition sheet with Edit / Add this) */
+    // rev526 (Walt, 15 Dec, audit Q3: the recipe page's ingredient opens the shared Edit entry in recipe-ingredient mode; its pencil opens the one real Edit ingredient; was Add food with Add this, rev498)
+    ing(n) { const r = recipe(a.id), i = r && r.ing[+n]; if (!i) return; act('Recipe ingredient ' + i.f + ' (place ' + n + ')'); go('sheet', 'D6', a.entry != null && findEntry(a.entry) ? { ids:[a.entry], n:+n } : { rid:a.id, n:+n }); },   /* rev498: Add food with this food picked and an Add this button (was the Nutrition sheet with Edit / Add this) */
     pic() { go('sheet', 'R3', { d:recipe(a.id) }); }, cam() { go('sheet', 'R6', { d:recipe(a.id) }); },
     src() { const u = recipe(a.id).url; act('Opened ' + srcOf(u)[0] + ' in a new tab'); window.open(u, '_blank', 'noopener'); } }); }
 };
