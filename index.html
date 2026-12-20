@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev515</title>
+<title>K8Foodie - Prototype rev517</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -385,6 +385,10 @@ body.ol [data-id]::before { content:attr(data-id); position:absolute; top:0; lef
 .nblock { display:grid; grid-template-columns:repeat(2, max-content); gap:2px 16px; margin-top:10px; }
 .ncell { display:flex; align-items:center; gap:6px; color:var(--mut); font-size:calc(12.5px * var(--fs)); cursor:pointer; border-radius:8px; padding:3px 6px; margin-left:-6px; white-space:nowrap; }
 .ncell.on { background:var(--pt); }
+/* rev516 (Walt, 20 Dec call: "a tiny little rev detail in the top right hand corner ... super close to the top" / "the same size as like the protein or energy
+   numbers"): the running rev, top right, under the sheets and the dimmer; taps pass through it */
+.revtag { position:absolute; top:2px; right:12px; z-index:19; pointer-events:none; font-size:calc(11.5px * var(--fs)) /* the metric numbers' size (.nblock.nside .ncell) */; line-height:1.2; color:var(--mut); }
+body.fs .revtag { top:2px; }
 .nblock.nside { grid-template-columns:max-content; gap:0; margin-top:2px; flex:0 0 auto; }
 .nblock.nside .ncell { font-size:calc(11.5px * var(--fs)); padding:2px 4px; margin-left:-4px; gap:8px; }
 .nblock.nside { row-gap:4px; }
@@ -547,6 +551,7 @@ body.ol [data-id]::before { content:attr(data-id); position:absolute; top:0; lef
    <div class="phone" id="phone">
     <div class="sbar"><span id="clock">9:41</span><span>K8Foodie</span><span>100%</span><span class="fsgo" id="fsGo">Tap here for full screen</span><span class="sys"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 20 1.5 7.6C4.4 5.1 8 3.8 12 3.8s7.6 1.3 10.5 3.8z" fill="#1C1C1E"/></svg><svg viewBox="0 0 16 14" width="15" height="13" fill="#1C1C1E"><rect x="0" y="10" width="2.8" height="4" rx=".6"/><rect x="4.4" y="7" width="2.8" height="7" rx=".6"/><rect x="8.8" y="3.5" width="2.8" height="10.5" rx=".6"/><rect x="13.2" y="0" width="2.8" height="14" rx=".6"/></svg><span class="bat" id="bat">100</span></span></div>
     <div class="pagearea" id="pa"></div>
+    <div class="revtag" id="revtag" data-id="REV" aria-hidden="true"></div><script>document.getElementById('revtag').textContent = 'R' + ((document.title.match(/rev(\d+)/) || [0, ''])[1]);   /* Walt: "Even just says R 5 1 6" */</script>
     <div class="tabs" id="tabs"></div>
     <div class="swbar" id="swbar"><button id="dPrev" title="Same as swiping right">&lsaquo; Previous day</button><button id="dSave" title="Save everything: in this browser and as a file in the project folder">Save</button><button id="dNext" title="Same as swiping left">Next day &rsaquo;</button></div>
     <div class="dim" id="dim"></div>
@@ -1857,7 +1862,7 @@ function madeNet(e) { const b = (e.batch ? (prepFind(e.batch) || {}).e : null) |
 // rev492 (Walter, 13 Dec: "Tomorrow (14 Dec), Snacks: two CSR Coffee entries show '2 of 1 consumed'" / doc 10 Dec: "each one is a separately made recipe,
 // so each shows '1 of 1' consumed. The x2 after the name is fine and stays"): a row of several separate entries of one recipe (not a meal prep batch)
 // is worked out entry by entry, like a food row - all the same reads that one ("1 serving" x2), different ones "Various quantities"
-function recRowText(g, e) { if (g.es.length > 1 && g.k[0] === 'r') { const ls = g.es.map(x => consumedOf(x.r, x.g, x)); return ls.every(l => l === ls[0]) ? ls[0] : 'Various quantities'; }
+function recRowText(g, e) { if (g.es.length > 1 && g.k[0] === 'r') { const ls = g.es.map(x => consumedOf(x.r, x.g, x)); return ls.every(l => l === ls[0]) && g.es.every(x => Math.abs(x.g - g.es[0].g) < 0.05) /* rev517 (Walt: "If any copy's amount differs ... Various quantities x3") */ ? ls[0] : 'Various quantities'; }
   return consumedOf(e.r, g.grams, g.es.length === 1 ? e : g.k[0] === 'b' && e.made ? { id:e.id, batch:e.batch, frozen:e.frozen, made:e.made, tossed:e.tossed, eat:g.es.reduce((s, x) => s + (x.eat || 0), 0) } : null); }   /* rev475: a meal prep entry always says "N of M consumed" */   // rev208 (Walter, 4 Dec): the same number of the same (1 of 1, 4 of 4) reads "1 serving"
 // rev274 (Walter, 5 Dec: "be able to hover over the icon or even click the icon and drag it into the water ... and then it would appear like a
 // recipe" / "This would apply for all drinks ... It would work for things like butter on bread" / "I like your idea of having the half-second,
@@ -2050,6 +2055,8 @@ P.D1 = {
           if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], grpE = JSON.parse(JSON.stringify(keep));
             grpE.eat = es.reduce((s, e) => s + (e.eat || 0), 0); grpE.g = es.reduce((s, e) => s + (e.g || 0), 0); act('Opened x' + es.length + ' of batch ' + b0 + ' (joined only on Save)');
             go('sheet', 'D3', { id:keep.id, grp:es.map(e => e.id), grpE }); return; } }
+        if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e);   /* rev517: a single-serving recipe's xN row opens Edit entry with its Quantity */
+          if (es.length === ids.length && es.every(x => x.r === es[0].r && !x.batch && !(x.made > 1) && x.meal === es[0].meal)) { go('sheet', 'D3', { id:es.slice().sort((p, q) => (p.t || 0) - (q.t || 0) || p.id - q.id)[0].id }); return; } }
         ids.length > 1 ? go('sheet', 'D4', { ids }) : go('sheet', 'D3', { id:ids[0] }); },
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
         const bc = batchCopy(src), add = bc.add; if (!add.length) { toast('None left in that batch'); render(); return; } T.push(...add); act('Copied to today');   /* rev501: a meal prep row takes one serve from its batch */
@@ -2337,14 +2344,14 @@ function recChipB(pre, on) { return '<span class="chip" data-id="' + pre + '.rec
 function d3VerTag(e) { return foodVer(e && !e.r && e.f !== 99 ? food(e.f) : null); }
 function d3Unver(e) { return foodUnver(e && !e.r && e.f !== 99 ? food(e.f) : null, 'D3'); }
 function d3NutPart(f, rawG) { return foodNut(f, rawG, 'This entry', 'D3'); }
-function d3Sig(a) { return JSON.stringify([a.g, a.aq, a.aqn, a.meal, !!a.cooked, !!a.lbG, (a.more || []).map(r => [r.g, r.aq, r.aqn])]); }
+function d3Sig(a) { return JSON.stringify([a.g, a.aq, a.aqn, a.meal, !!a.cooked, !!a.lbG, a.qn /* rev517 */, (a.more || []).map(r => [r.g, r.aq, r.aqn])]); }
 // rev509 (Walt, 15 Dec: "No-change Save writes nothing"): what each control of Edit entry said when it opened. Save with nothing changed writes nothing and
 // sends nothing; after a change only the fields of the controls that changed are written (amount = g, q, tot and the cook fields; time = t; meal = meal;
 // QTY consumed = eat; QTY made = made; fresh / frozen = frozen; swap = f), so q, tot, made and anything the email bridge or Claude wrote stay as they are.
 // The amount counts as the same when the total and the "x N" are the same (typing the same grams again, or Grams / Each, is not a change).
 function amtKey(r, ck) { return [!!ck, r1(aqTotal(r)), r.aq === 'each' ? r.aqn : 1]; }
 function d3Keys(a, meal) { return { amt:amtKey(a, a.cooked), t:a.tmin == null ? null : a.tmin, meal:a.meal || meal || null, eat:a.eat == null ? null : a.eat, made:a.made == null ? null : a.made,
-  ice:a.ice == null ? null : !!a.ice, sw:a.swF == null ? null : a.swF, rows:(a.more || []).map(r => [r.id, amtKey(r, a.cooked)]) }; }
+  ice:a.ice == null ? null : !!a.ice, sw:a.swF == null ? null : a.swF, qn:a.qn == null ? null : a.qn /* rev517 */, rows:(a.more || []).map(r => [r.id, amtKey(r, a.cooked)]) }; }
 function d3Chg(a) { if (a.draft || !a.k0) return { amt:1, t:1, meal:1, eat:1, made:1, ice:1, sw:1, rows:1, r0:new Map() };   /* Add water, or opened before rev509: everything, as before */
   const k1 = d3Keys(a), c = {}; let any = false; Object.keys(k1).forEach(n => { c[n] = JSON.stringify(k1[n]) !== JSON.stringify(a.k0[n]); any = any || c[n]; });
   c.r0 = new Map(a.k0.rows.map(x => [x[0], JSON.stringify(x[1])])); return any ? c : null; }
@@ -2369,6 +2376,8 @@ SH.D3 = {
     if (it.isR && e.made && !e.batch && a.made == null) { if (e.locked || e.kept) a.fixMade = true; a.madeNet = madeNet(e);   /* rev500: its Made QTY (less any thrown), not the fresh count (a frozen batch's row showed 1) */   /* rev475: the batch row's own (fresh) total; rev464: shown less the thrown; Save still keeps e.made */   /* rev226 (Walter, 4 Dec): once a batch has been marked frozen (e.kept stays set) its QTY made is fixed too */ let used = e.tossed || 0; prepEach(x => { if (x.batch === e.id) used += x.eat || 0; }); a.minMade = (e.eat || 1) + used; }   /* rev225: a batch with meals thrown out has QTY made fixed; it never goes below what is eaten or thrown */ if (it.isR) recipeQty(a, e, it);   /* rev206 */ if (it.isR && a.maxEat == null) { const bo = e.batch ? (prepFind(e.batch) || {}).e : e.made > 1 ? e : null; if (bo && !!e.frozen !== !!bo.ice) a.maxEat = (e.eat || 1) + prepPartLeft(bo, true); }   /* rev453: a fresh row of a frozen batch can only take more from the fresh part */ if (a.tmin == null) a.tmin = entryTime(e, f.k ? S.days[f.k] || [] : []).sort;   // rev157
     if (!it.isR && a.more == null) a.more = (a.ids || []).filter(id => id !== a.id).map(id => { const x = findEntry(id), r = { id }; if (x) aqInit(r, a.cooked ? (x.e.cooked && x.e.cg != null ? x.e.cg : r1(x.e.g / it.cook)) : x.e.g, x.e.q || 1, sv, x.e.tot);   /* rev491 */ else aqInit(r, sv, 1, sv); return r; });   /* rev240: the other entries of an x4 row */
     if (a.lbG == null) { const all = [a].concat(a.more || []); a.lbG = !it.isR && e.f !== 99 && logByOf(it) === 'g' && all.every(r => !(r.aq === 'each' && r.aqn > 1)); if (a.lbG) lbSet(all, true, sv); }   /* rev494: a Grams food opens in grams, unless it was saved as 2 x or more */
+    if (it.isR && !e.batch && !(e.made > 1) && !a.grp && !a.draft && a.qn == null) { const L0 = (S.days[d3Find(a).k] || []).filter(x => x.r === e.r && !x.batch && !(x.made > 1) && x.meal === e.meal && x.in == null);
+      a.qids = L0.sort((p, q) => (p.t || 0) - (q.t || 0) || p.id - q.id).map(x => x.id); a.qn = a.qids.length || 1; }   /* rev517: this meal's copies of a single-serving recipe, oldest first */
     if (a.k0 == null) a.k0 = d3Keys(a, e.meal);   /* rev509: how it opened - before a new drink rolls in (that row is a change) */
     if (a.addOne) { a.addOne = false; if (a.more.length + 1 < AQMAX) { const r = { id:null }; aqInit(r, sv, 1, sv); a.more.push(r); a.rollIn = a.more.length; } }   /* rev245: from Add food - a new drink rolls in */
     const sumAll = () => aqTotal(a) + (it.isR ? 0 : (a.more || []).reduce((s, r) => s + aqTotal(r), 0));   /* rev240 */
@@ -2454,6 +2463,9 @@ SH.D3 = {
           const nw = new Date(), put = (x, r) => { const t = aqTotal(r); ckSet(x, t, a.cooked && hasCook(it) ? it : null) /* rev491 */; x.q = r.aq === 'each' ? r.aqn : undefined; x.tot = r.aq === 'each' || undefined; x.meal = a.meal; };
           rows.forEach(r => { const f = r.id != null && findEntry(r.id); if (f) { const w0 = f.e.g + '|' + f.e.q; if (c.r0.get(r.id) !== JSON.stringify(amtKey(r, a.cooked))) put(f.e, r); else if (c.meal) f.e.meal = a.meal;   /* rev509: a line not changed keeps its fields */ if (f.e.f === 99 && f.e.g + '|' + f.e.q !== w0) f.e.t = nowT(); }   /* rev411 */ else { const x = { id:nid++, f:e.f, r:null, u:true, t:stampAt(+k.slice(1), nw.getHours() * 60 + nw.getMinutes()) }; put(x, r); S.days[k].push(x); } }); }
         if (c.meal) (S.days[k] || []).forEach(x => { if (x.in != null && x.in === e.id) x.meal = e.meal; });   /* rev274: joined foods move with their row; rev509: only when the meal changed */
+        if (c.qn && a.qids) { const L = S.days[k] = S.days[k] || [], grp = a.qids.map(id => L.find(x => x.id === id)).filter(Boolean), have = Math.max(1, grp.length);   /* rev517 */
+          if (a.qn > have) { const add = []; for (let i = have; i < a.qn; i++) { const cp = JSON.parse(JSON.stringify(e)); cp.id = nid++; delete cp.in; add.push(cp); } L.push(...add); act('D3 quantity ' + have + ' -> ' + a.qn + ': added ' + add.map(x => x.id).join(', ')); }
+          else if (a.qn < have) { const cut = grp.filter(x => x !== e).sort((p, q) => (q.t || 0) - (p.t || 0) || q.id - p.id).slice(0, have - a.qn).map(x => x.id); dayCut(k, x => cut.includes(x.id)); act('D3 quantity ' + have + ' -> ' + a.qn + ': removed ' + cut.join(', ')); } }
         act('D3 saved'); closeSheets(); } }); }
 };
 // ===== D4 Grouped entries =====
@@ -3413,9 +3425,13 @@ function recipeSvSet(r) { const t = (r.ing || []).reduce((s, i) => s + (+i.g || 
 // (the day's own copy in Edit entry); + on consumed simply stops at made; lowering made brings consumed down
 function qtyRow(a, id) { const box = (lbl, k, v) => '<div class="amtcol"><div class="lbl">' + lbl + '</div><div class="inp qbox" data-id="' + id + '.' + k + '"><button class="ib sm" data-on="' + k + ':-1">' + ic(614, 14) + '</button><span class="sb">' + v + '</span><button class="ib sm" data-on="' + k + ':1">' + ic(613, 14) + '</button></div></div>';
   const madeBox = a.fixMade || a.ice != null ? '<div class="amtcol"><div class="lbl">Made QTY</div><div class="inp qbox" data-id="' + id + '.qmade" style="justify-content:center;color:var(--mut)"><span class="sb">' + (a.madeNet != null ? a.madeNet : a.made) + '</span></div></div>' : box('Made QTY', 'qmade', a.made);
+  // rev517 (Walt, 15 Dec: "QUANTITY ON SINGLE-SERVING RECIPES ... Edit entry shows a Quantity control with + / -"): a made-1 recipe (nothing goes to Meal Prep) shows
+  // Quantity = its copies in this meal; Save adds identical copies or removes the newest. Made QTY can't change while there is more than one copy.
+  if (a.qn != null && a.ice == null && !a.fixMade && a.made === 1) return '<div class="amtpair">' + box('Quantity', 'qn', a.qn) + (a.qn > 1 ? '<div class="amtcol"><div class="lbl">Made QTY</div><div class="inp qbox" data-id="' + id + '.qmade" style="justify-content:center;color:var(--mut)"><span class="sb">1</span></div></div>' : box('Made QTY', 'qmade', a.made)) + '</div>' +
+    (a.qids && a.qids.length > 1 ? '<div class="chips" style="margin-top:8px"><span class="chip" data-id="' + id + '.each" data-on="eachcopy" style="display:inline-flex;align-items:center;gap:2px;padding:6px 8px 6px 12px">Each copy' + ic(609, 14) + '</span></div>' : '');
   if (a.ice != null) return '<div class="amtpair">' + box('QTY consumed', 'qeat', a.eat) + madeBox + '</div><div class="amtpair" style="margin-top:8px">' + iceBox(a, id) + '<div class="amtcol"></div></div>';   /* rev500: Made QTY (locked) beside QTY consumed, Fresh or frozen under them */
   return '<div class="amtpair">' + box('QTY consumed', 'qeat', a.eat) + (a.ice != null ? '<div class="amtcol"><div class="lbl">Fresh or frozen</div><div class="inp qbox" data-id="' + id + '.ice" style="padding:4px;gap:4px">' + [[0, ric(24, a.rid), 'Fresh'], [1, snowIc(24), 'Frozen']].map(([v, icn, w]) => '<span data-on="ice:' + v + '" role="button" aria-label="' + w + '" title="' + w + '" style="flex:1;display:flex;align-items:center;justify-content:center;align-self:stretch;border-radius:10px;cursor:pointer;' + (!!v === a.ice ? 'background:var(--pt)' : '') + '">' + icn + '</span>').join('') /* rev462 (Walter, 6 Dec, picture of the switch with the words circled: "I like what you did with the toggle. Let's remove the text from the toggle itself and put the icon in the center.") */ + '</div></div>'   /* rev460 (Walter, 6 Dec, picture of Edit entry: "if a frozen meal is added to the day, that's fine. The icon stays frozen. But inside the edit entry, the quantity made, given that it is locked, changes to a fresh or frozen toggle. So the toggle is in place of the for, and the heading is where quantity made is. The toggle would then change the icon to a frozen or a fresh hat.") */ : a.fixMade ? '<div class="amtcol"><div class="lbl">Made QTY</div><div class="inp qbox" data-id="' + id + '.qmade" style="justify-content:center;color:var(--mut)"><span class="sb">' + (a.madeNet != null ? a.madeNet : a.made) /* rev464 */ + '</span></div></div>' /* rev222: a meal prep serving - the batch's */ : box('Made QTY', 'qmade', a.made)) + '</div>'; }
-const QTYH = a => ({ qeat(n) { a.eat = Math.max(1, Math.min(a.maxEat != null ? a.maxEat : a.made, a.eat + +n)); refresh(); },   /* rev209: from a meal prep batch, up to the servings left */ qmade(n) { a.made = Math.max(a.minMade || 1, a.made + +n); a.eat = Math.min(a.eat, a.made); refresh(); } });
+const QTYH = a => ({ qn(n) { a.qn = Math.max(1, Math.min(20, a.qn + +n)); refresh(); },   /* rev517 */ eachcopy() { if (a.qids) go('sheet', 'D4', { ids:a.qids.slice() }); },   /* rev517: one line per copy, to change one */ qeat(n) { a.eat = Math.max(1, Math.min(a.maxEat != null ? a.maxEat : a.made, a.eat + +n)); refresh(); },   /* rev209: from a meal prep batch, up to the servings left */ qmade(n) { a.made = Math.max(a.minMade || 1, a.made + +n); a.eat = Math.min(a.eat, a.made); refresh(); } });
 function recipeQty(a, e, it) { if (a.made == null) { a.made = e.made || (recipe(e.r) || {}).serves || 1; a.eat = e.eat || Math.max(1, Math.min(a.made, Math.round(e.g / (it.sv || e.g)))); }
   const w = wholeIngs(e).reduce((s, i) => s + i.g, 0); aqInit(a, Math.round(w * a.eat / a.made * 10) / 10, 1, it.sv || 100); }
 // rev209 (Walter, 4 Dec: "In the green box shown in Add Food, it would read 'Meal Prep.' This box is now a three-way toggle ... it's the
