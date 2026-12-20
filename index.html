@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev532</title>
+<title>K8Foodie - Prototype rev533</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1396,17 +1396,19 @@ function loadFoodDb() {
     let added = 0;
     j.foods.forEach(fd => {
       let f = S.foods.find(x => x.id === fd.id);
-      if (!f) { if (REALSEEN.includes(fd.id) && !fd.appFood) return; f = { id:fd.id, icon:0, ver:false, cook:1 }; S.foods.push(f); added++; }
+      if (!f) { f = { id:fd.id, icon:0, ver:false, cook:1 }; S.foods.push(f); added++; }   /* rev533 (improvement doc item 13): the library is the one home - every food in it comes back */
+      f.lib = true;   /* rev533: in the cloud library - not sent in the diary's copy */
       Object.assign(f, { desc:fd.desc || '', n:fd.n || fd.desc || '', b:fd.b || '', sv:+fd.sv || 100, ml:!!fd.ml, lab:(fd.lab || []).slice(), shops:(fd.shops || []).slice(),
         src:fd.src || '', v:Object.assign({}, fd.v || {}), real:true, row:fd.row, cook:+fd.cook || 1 /* rev491: the factor comes from public.foods only, never the copy in the diary */, logBy:fd.logBy || null /* rev494 */ });
       if (fd.dsOwn) f.dsOwn = fd.dsOwn; else delete f.dsOwn;
       f.ver = !!fd.ver; f.vd = fd.vd || null;   /* rev314 (Walter, 5 Dec: "Yes, add it"): Approved in the Food review = Verified here */   /* rev304: its own Today name, kept in the Food review */
-      if (!f.icon && fd.icon) f.icon = fd.icon;
+      if (fd.icon) f.icon = fd.icon;   /* rev533: the library's icon wins (was: only when the copy here had none, so the 20 Dec new icons never showed) */
       const mine = f.photoUrl && !String(f.photoUrl).startsWith('RP:') && !String(f.photoUrl).startsWith('/tools/') && !String(f.photoUrl).startsWith(CLOUD.url);   /* rev322: cloud photos are not 'mine' either */
       if (!mine) { if (fd.photo) { f.photo = true; f.photoUrl = fd.photo; } else { f.photo = false; delete f.photoUrl; } }
       if (!nutMissing(f)) delete f.quick;
       f.lab.forEach(l => { if (!S.labels.includes(l)) S.labels.push(l); });
     });
+    { const ids = new Set(j.foods.map(x => x.id)); S.foods.forEach(f => { if (f.lib && !ids.has(f.id)) delete f.lib; }); }   /* rev533: gone from the library = kept in the diary's copy again */
     FDB.ok = true; FDB.n = j.foods.length; FDB.note = '';
     // rev400 (6 Dec): foods read from the cloud are not a change made here - take them into the diary's baseline first, so saving them does not stamp this
     // device's diary as the newest (that sent it over the cloud's newer copy and lost the CSR Coffee recipe added a moment earlier)
@@ -3912,7 +3914,8 @@ const diarySig = () => JSON.stringify([S.days, S.needsFix || [], S.recipes, S.pr
   S.foods.filter(f => !f.real), S.foods.filter(f => f.real).map(f => [f.id, f.icon, String(f.photoUrl || '').startsWith('data:') ? f.photoUrl.length : 0])]);
 function diaryNoteSave() { const s = diarySig(); if (diaryLast === null) { diaryLast = s; return; } if (s === diaryLast) return; diaryLast = s;
   diaryT = Date.now(); try { localStorage.setItem(DT, String(diaryT)); } catch (e) {} clearTimeout(diaryPushT); diaryPushT = setTimeout(diaryPush, 3000); }
-function diaryMine() { if (!STOREFAIL) { try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && typeof d === 'object') delete d.device; return d; } } catch (e) {} } return JSON.parse(JSON.stringify(stateObj())); }   /* rev503; rev511: a stray data.device (19 Dec direct edit) is never sent - the device has its own column */
+function diaryMine() { const trim = d => { if (d && Array.isArray(d.foods)) d.foods = d.foods.filter(f => !(f && f.lib)); return d; };   /* rev533 (item 13): the diary's cloud copy keeps only foods the library has not got (Water, 7572 La Zuppa soup) */
+  if (!STOREFAIL) { try { const s = localStorage.getItem(KEY); if (s) { const d = JSON.parse(s); if (d && typeof d === 'object') delete d.device; return trim(d); } } catch (e) {} } return trim(JSON.parse(JSON.stringify(stateObj()))); }   /* rev503; rev511: a stray data.device (19 Dec direct edit) is never sent - the device has its own column */
 const diaryH = t => ({ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':'application/json' });
 // the cloud's copy into this page (this page's own copy is kept aside as KEY-before-cloud), then the page opens again with it
 // ===== rev499 (Walter, 13 Dec: "diary goes stale after edits made straight in Supabase") =====
@@ -3963,7 +3966,10 @@ function syncRetry() { if (!CS) return; clearTimeout(syncRetryT); const d = [30e
 function syncWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), tm = d.toLocaleTimeString('en-AU', { hour:'numeric', minute:'2-digit' }).toLowerCase();
   return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) + ' ' + tm; }
 function diaryTake(c, why) { if (SAVEHOLD && why !== 'bad') { act('Cloud copy not taken: the diary here did not load properly - waiting for Walter'); return; } try { const mine = localStorage.getItem(KEY); if (mine) localStorage.setItem(KEY + '-before-cloud', mine);
-    { const cd = Object.assign({}, c.data); delete cd.device; localStorage.setItem(KEY, JSON.stringify(cd)); heldSet(cd); } localStorage.setItem(DT, String(c.changed_at)); diaryMark(c);   /* rev511: held = what it now has */ sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
+    { const cd = Object.assign({}, c.data); delete cd.device; heldSet(cd);
+      try { const m = mine ? JSON.parse(mine) : null, have = new Set((cd.foods || []).map(f => f && f.id)), keep = m && Array.isArray(m.foods) ? m.foods.filter(f => f && f.lib && !have.has(f.id)) : [];
+        if (keep.length) cd.foods = (cd.foods || []).concat(keep); } catch (e) {}   /* rev533: library foods stay while the cloud copy is taken */
+      localStorage.setItem(KEY, JSON.stringify(cd)); } localStorage.setItem(DT, String(c.changed_at)); diaryMark(c);   /* rev511: held = what it now has */ sessionStorage.setItem('k8-diary-pulled', why); } catch (e) { act('Cloud copy not stored: browser storage refused it'); toast('Not reloaded - this browser won\'t store the diary (it may be full)'); if (why === 'other') { diaryAsk = c; diaryAskShow(c); } return; }   /* rev503 */
   act('Diary from the cloud'); diaryReload(); }
 // rev508: from here until the page has opened again nothing is saved in this browser (window.__noReload: the test browser carries on; 'hold' keeps the guard on)
 function diaryReload() { TAKING = true; if (!window.__noReload) location.reload(); else if (window.__noReload !== 'hold') TAKING = false; }
@@ -4071,7 +4077,7 @@ function diaryAskShow(c, first, gap) { diaryAsk = c; if (first !== undefined) { 
 // The merged diary is sent with changed_at = now (above the cloud's), then the page reloads with it.
 const stab = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
 const same = (a, b) => stab(a) === stab(b);
-function entLabel(e, d) { const fs = (d && d.foods) || S.foods, rs = (d && d.recipes) || S.recipes;
+function entLabel(e, d) { const fs = ((d && d.foods) || []).concat(S.foods) /* rev533: library foods are not in the diary's cloud copy - look them up here too */, rs = (d && d.recipes) || S.recipes;
   if (e && e.r != null) { const r = rs.find(x => x.id === e.r); return (r ? r.n : 'Recipe') + ' ' + fmtI(e.g) + ' ' + (r && r.ml ? 'mL' : 'g'); }
   const f = e && fs.find(x => x.id === e.f); return (f ? (f.dsOwn || f.desc || f.n) : 'Entry') + ' ' + fmtI(e && e.g) + ' ' + (f && f.ml ? 'mL' : 'g'); }
 // merge one list of {id} objects; ask(label, mine, cloud) settles a clash
