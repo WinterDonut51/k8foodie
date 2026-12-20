@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev528</title>
+<title>K8Foodie - Prototype rev529</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -71,7 +71,7 @@ section.doc.show { display:block; }
 .pg.lockd .card { background:#F2F1ED; }
 .pg.lockd .card .row, .pg.lockd .card .ingr { filter:grayscale(1); opacity:.7; }
 .pg.lockd .card .row, .pg.lockd .card .ingr { background:#F2F1ED; }   /* rev515 (Walt, Part 2 "Locked day: one background colour"): the rows take the card's grey, so the whole card is one colour */
-.pg.lockd [data-on^="add:"], .pg.lockd [data-on^="addw:"], .pg.lockd [data-on^="copyY:"] { display:none !important; }
+.pg.lockd [data-on^="add:"], .pg.lockd [data-on^="copyY:"] { display:none !important; }
 .sheet.ro .sbody * { pointer-events:none; }
 .sheet.ro .sbody > :not(.locknote) { opacity:.55; filter:grayscale(1); }
 .sheet.ro .sfoot button { opacity:.35; pointer-events:none; }
@@ -2051,7 +2051,6 @@ P.D1 = {
       // rev239 (Walter, 4 Dec: "when clicking on the water button, it would have a delete all like all of the others do" ... "You would have to
       // go through the instances of it first"): the row and its + always open the list of drinks, even for one drink
       wrow(ids) { const ns = ids.split(',').map(Number); act('Water row: ' + ns.length + ' drinks'); go('sheet', 'D3', { id:ns[0], ids:ns }); },   /* rev244: Edit water with one row per drink (was the D8 list, rev239) */
-      addw(m) { if (lockStop()) return; openWater(m); },   /* rev513 */   // rev141; rev148: direct - the X closes it; rev245: Edit water
       frow(key) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === key), fid = parseInt(key, 10); if (!g) return; act('Opened combined ' + food(fid).n + (g.ck ? ' cooked' : '') + ' (' + g.ps.length + ')');
         g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:fid, key }); },   /* rev519: the key says cooked or raw */   // rev108
       ingE(s) { const [ids, n] = s.split('|'); act('Opened ingredient ' + n); go('sheet', 'D6', { ids:ids.split(',').map(Number), n:+n }); },
@@ -2463,7 +2462,6 @@ SH.D3 = {
       rmrow(i) { const m = a.more || []; if (!m.length) return; if (+i === 0) { const r = m.shift(); a.g = r.g; a.aq = r.aq; a.aqn = r.aqn; } else m.splice(+i - 1, 1); act('D3 took row ' + (+i + 1) + ' away'); refresh(); },   /* rev241: the first row too - the next row's amounts move up (its entry goes at Save) */
       ck(c) { const it = itemOf(d3Find(a).e), nc = c === '1'; if (nc !== a.cooked && hasCook(it)) ckConv([a].concat(a.more || []), nc ? 1 / it.cook : it.cook); a.cooked = nc; refresh(); }, meal(m) { a.meal = m; refresh(); },   /* rev491 */
       recipe() { const e = d3Find(a).e; act('D3 opened recipe ' + e.r); closeSheets(); go('page', 'R1', { id:e.r, entry:e.id }); },   // rev78: entry = show its Today column
-      edit() { const e = d3Find(a).e; act('D3 edit food ' + e.f); go('sheet', 'L4', { id:e.f, full:true }); },   // rev113: a complete page
       ...QTYH(a),   // rev206
       fphoto() { const f = food(d3Find(a).e.f); if (!f) return; act('Food photo ' + f.n); go('sheet', 'R3', { d:f, food:true }); },   // rev194
       editr() { const e = d3Find(a).e; act('D3 edit recipe ' + e.r); closeSheets(); go('page', 'R2', { id:e.r }); },   /* rev498: the pencil on a recipe entry */
@@ -2536,8 +2534,6 @@ SH.D6 = {
     liveInput('d6g', v => aqTyped(a, +String(v).replace(/,/g, '') || 0, fd().sv || 100, true));
     const es = () => a.draft ? [{ id:null, r:null, ings:a.draft.ing }] : a.rid != null ? [{ id:null, r:a.rid }] /* rev526 */ : a.ids.map(id => findEntry(id)).filter(Boolean).map(x => x.e);
     const fd = () => food(a.draft ? a.draft.ing[a.n].f /* rev527 */ : a.rid != null ? recipe(a.rid).ing[a.n].f : entryIngs(es()[0])[a.n].f);
-    const keep = () => es().map(e => ({ e, ings:e.ings, g:e.g }));
-    const restore = old => old.forEach(o => { o.e.ings = o.ings; o.e.g = o.g; });
     wire($('sheet'), {
       aq(d) { aqStep(a, d, fd().sv || 100); refresh(); },
       recipe() { if (a.draft) { pop(); return; }   /* rev527: already in Edit recipe */ const e = es()[0]; act('D6 opened recipe ' + e.r); closeSheets(); if (a.rid != null && top_() && top_().type === 'page' && top_().id === 'R1') return; go('page', 'R1', e.id != null ? { id:e.r, entry:e.id } : { id:e.r }); },   /* rev526: from the recipe page, back to it */
@@ -2552,10 +2548,7 @@ SH.D6 = {
         r.ing[ri] = Object.assign({}, r.ing[ri], { g:aqTotal(a), cooked:a.cooked, q:a.aq === 'each' ? a.aqn : 1, tot:a.aq === 'each' || undefined }); recipeSvSet(r);
         act('D6 saved ' + fd().n + ' in recipe ' + r.n + ' (' + snap.length + ' made kept their amounts)');
         toast('Changed ' + fd().n + ' in ' + r.n, () => { r.ing = keepR; recipeSvSet(r); snap.forEach(x => { delete x.ings; delete x.whole; }); }); closeSheets(); },
-      del() { const list = es(); if (wholeIngs(list[0]).length < 2) { toast('A recipe needs at least one ingredient'); return; }
-        const old = keep(), nm = fd().n;
-        list.forEach(e => { const I = wholeIngs(e); I.splice(a.n, 1); e.ings = I; e.whole = true; });
-        act('D6 deleted ingredient ' + a.n); toast('Took out ' + nm, () => restore(old)); closeSheets(); } });
+    });   /* rev529 (audit Q20): no del() - D6 has had no Delete since rev500 */
   }
 };
 SH.D4 = {
@@ -2735,7 +2728,7 @@ const sortTop = (id, name, on, tip) => '<span class="g" data-id="' + id + '" sty
 SH.C2 = {
   html(a) {
     a.meal = a.meal || mealNow(); a.q = a.q || ''; a.seg = a.seg || 'foods'; a.qty = a.qty || 1;
-    const rmode = a.mode === 'recipe', T = rmode ? (a.edit != null ? 'Edit ingredient' : 'Add ingredient') : a.sel && !a.sel.isR && a.sel.id === 99 ? (a.editIds ? 'Water' : 'Add water') : 'Add food'   /* rev148: Water is special - "Add water" (Walter, 4 Dec) */, q = a.q.toLowerCase();
+    const rmode = a.mode === 'recipe', T = rmode ? (a.edit != null ? 'Edit ingredient' : 'Add ingredient') : a.sel && !a.sel.isR && a.sel.id === 99 ? 'Add water' : 'Add food'   /* rev148: Water is special - "Add water" (Walter, 4 Dec) */, q = a.q.toLowerCase();
     const all = pickList().filter(x => !rmode || !x.isR);
     const sel = a.sel ? all.find(x => x.isR === a.sel.isR && x.id === a.sel.id) : null;
     if (!sel) {
@@ -2812,9 +2805,7 @@ SH.C2 = {
     const raw = a.cooked && ck ? aqTotal(a) * sel.cook : aqTotal(a);
     if (!water) b += sel.isR ? (prepO ? recNutB(itemOf(prepO.e).v, wholeW(prepO.e), a.made, aqTotal(a), recipe(sel.id).ml, 'Picked', 'C2') : recNutB(recipePer100(recipe(sel.id)).v, recipePer100(recipe(sel.id)).total, a.made, aqTotal(a), recipe(sel.id).ml, 'Picked', 'C2')) /* rev500 */ : foodNut(food(sel.id), raw, rmode ? 'This ingredient' : 'This add', 'C2');   /* rev498: the table in place of the kJ strip, live */
     const isW = !rmode && !sel.isR && sel.id === 99; if (isW && a.tmin == null) { const nw = new Date(); a.tmin = nw.getHours() * 60 + nw.getMinutes(); }   // rev156: water's time, now unless set   // rev150 (Walter, 4 Dec): Water is special - no title, the pencil up beside the X, a tighter top bar
-    return { title:isW ? '' : T, tight:isW, titleBtn:!isW ? topBtns : clockB('ib rnd') /* rev157: a round clock button like the pencil; the time is in the line under Water */ + '<button class="ib rnd" data-id="C2.edit" data-on="edit" title="Edit Water in the Library">' + ic(615, 18) + '</button>', body:b, foot:a.editIds   // rev149 (Walter, 4 Dec): an existing Water row - Delete and Save, like Edit entry
-      ? '<button class="btn txt" data-id="C2.wdel" data-on="wdel">Delete</button><span class="grow"></span><button class="btn pri" data-id="C2.wsave" data-on="wsave" style="width:140px">Save</button>'
-      : a.prep ? '<button class="btn txt" data-id="C2.toss" data-on="toss">Throw</button><span class="grow"></span><button class="btn pri" data-id="C2.8" data-on="add" style="width:140px">Add</button>'   /* rev213 */
+    return { title:isW ? '' : T, tight:isW, titleBtn:!isW ? topBtns : clockB('ib rnd') /* rev157: a round clock button like the pencil; the time is in the line under Water */ + '<button class="ib rnd" data-id="C2.edit" data-on="edit" title="Edit Water in the Library">' + ic(615, 18) + '</button>', body:b, foot:a.prep ? '<button class="btn txt" data-id="C2.toss" data-on="toss">Throw</button><span class="grow"></span><button class="btn pri" data-id="C2.8" data-on="add" style="width:140px">Add</button>'   /* rev213 */
       : '<button class="btn pri full" data-id="C2.8" data-on="add">' + (rmode ? (a.edit != null ? 'Save' : 'Add to recipe') : a.addThis ? 'Add this' /* rev498: from a recipe page's ingredient */ : 'Add to ' + MEALS[a.meal]) + '</button>' };
   },
   bind(a) {
@@ -2867,11 +2858,6 @@ SH.C2 = {
       psort() { go('sheet', 'L7', { prep:true }); },   // rev210: Meal Prep's own sort
       clock() { go('sheet', 'D9', { p:a }); },   // rev156
       // rev149: change or delete the water on a Water row (all of a grouped x3 row together); Undo puts it back
-      wsave() { const k = 'd' + N.day, L = S.days[k] || [], old = L.filter(x => a.editIds.includes(x.id)), t = aqTotal(a); if (!(t > 0)) { toast('Enter an amount'); return; }
-        S.days[k] = L.filter(x => !a.editIds.includes(x.id)); const ne = { id:nid++, meal:a.meal, f:99, g:t, u:true, t:a.tmin != null ? stampAt(N.day, a.tmin) : (old[0] && old[0].t) || Date.now(), q:a.aq === 'each' ? a.aqn : undefined, tot:a.aq === 'each' || undefined }; S.days[k].push(ne); const kw = S.days[k].filter(x => x.in != null && a.editIds.includes(x.in)).map(x => [x, x.in]); kw.forEach(([x]) => { x.in = ne.id; });   /* rev505 */
-        act('Water saved ' + t + ' mL'); toast('Water changed', () => { S.days[k] = S.days[k].filter(x => x !== ne).concat(old); kw.forEach(([x, p]) => { x.in = p; }); }); closeSheets(); },
-      wdel() { const k = 'd' + N.day, cut = dayCut(k, x => a.editIds.includes(x.id));   /* rev505 */
-        act('Water deleted'); toast('Deleted water', () => { cut.back(); }); closeSheets(); },
       ...QTYH(a),   // rev206
       fphoto() { const f = food(a.sel.id); if (!f) return; act('Food photo ' + f.n); go('sheet', 'R3', { d:f, food:true }); },   // rev194
       editf() { act('C2 edit ingredient ' + a.sel.id); go('sheet', 'L4', { id:a.sel.id }); }, editr() { act('C2 edit recipe ' + a.sel.id); closeSheets(); go('page', 'R2', { id:a.sel.id }); },   /* rev498: the header pencil */
@@ -4243,7 +4229,7 @@ P.P1 = {
       '<div class="row" data-id="P1.3b" data-on="theme">' + ic(653, 18) + '<div class="grow">Theme colours</div><span style="width:18px;height:18px;border-radius:50%;background:var(--p)"></span><span style="width:18px;height:18px;border-radius:50%;background:var(--v)"></span>' + ic(609, 16) + '</div></div>';
     h += acctRow();
     h += '<div class="lbl">Data</div><div class="card" style="margin-top:0" data-id="P1.4"><div class="row first">' + ic(654, 18) + '<div class="grow">Sample data</div><span class="psw' + (S.sampleOff ? '' : ' on') + '" data-id="P1.4.sample" data-on="sample" title="Sample data on / off"><i></i></span></div>' +
-      '<div class="row" data-id="P1.5">' + ic(654, 18) + '<div class="grow">All data<div class="g" style="font-size:calc(12px * var(--fs))">Library, diary and settings as one file</div></div><button class="btn txt" data-on="download" style="height:36px">Download</button></div></div>';   // rev261 (Walter, 4 Dec)
+      '<div class="row" data-id="P1.4b">' /* rev529: own label (was P1.5, shared with Developer) */ + ic(654, 18) + '<div class="grow">All data<div class="g" style="font-size:calc(12px * var(--fs))">Library, diary and settings as one file</div></div><button class="btn txt" data-on="download" style="height:36px">Download</button></div></div>';   // rev261 (Walter, 4 Dec)
     h += '<div class="lbl">Developer</div><div class="card" style="margin-top:0" data-id="P1.5">' + row('P1.5a', 611, 'Icon gallery', '601-657, 701-800', 'gallery', 1) +
       row('P1.5c', 657, 'Play the loading screen', 'one round of bites', 'playLoad') +   /* rev83: Walter, 4 Dec - "add a link in the profile page to play that ... loading page" */ row('P1.5b', 617, 'Reset prototype data', 'back to the sample', 'resetData') + '</div>';
     h += '<div class="g" style="margin-top:12px">AI connection and Backup are on hold, so they are hidden until they exist. K8Foodie - prototype.</div>';
@@ -4365,11 +4351,6 @@ SH.P4 = {
       '<div class="g" style="margin-top:8px">' + (a.k === 'caf' ? 'Food Standards Australia New Zealand advises adults to have no more than 400 mg of caffeine a day from all sources, and no more than 200 mg at once. Going over this shows OVER on Today.' : a.k === 'w' ? 'The water you add each day counts towards this. About 2,000 to 2,600 mL suits most adults; more on hot or active days.' : a.k === 'p' ? 'Reaching this, with nothing else over, gives the day a star in the calendar.' : 'Going over this gives the day a red cross in the calendar.') + '</div>',
       foot:'<button class="btn pri full" data-on="save">Save</button>' }; },
   bind(a) { wire($('sheet'), { save() { const v = +$('p4v').value; if (v > 0) S.targets[a.k] = v; act('Target saved'); pop(); } }); }
-};
-SH.P5 = {
-  html(a) { return { title:(a.k === 'b' ? 'Breakfast' : 'Lunch') + ' ends', body:'<div class="chips">' + (a.k === 'b' ? ['8:30 am', '9:00 am', '9:35 am', '10:00 am', '10:30 am'] : ['1:00 pm', '1:30 pm', '2:00 pm', '2:29 pm', '3:00 pm'])
-    .map(t => '<span class="chip' + (S.ends[a.k] === t ? ' on' : '') + '" data-on="pick:' + t + '">' + t + '</span>').join('') + '</div>', foot:'<button class="btn pri full" data-on="done">Done</button>' }; },
-  bind(a) { wire($('sheet'), { pick(t) { S.ends[a.k] = t; refresh(); }, done() { pop(); } }); }
 };
 // rev135 (Walter, 4 Dec): P6 - the water alarm: on / off, the intake window (1 to 12 hours, 4 to start), and a button that shows
 // what the reminder looks like (in the real app it is a phone notification).
