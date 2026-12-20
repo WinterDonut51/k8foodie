@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev527</title>
+<title>K8Foodie - Prototype rev528</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -2156,13 +2156,12 @@ SH.D2 = {
         '</div><button class="ib" data-id="D2.2" data-on="mo:1">' + ic(609, 18) + '</button></div>' + g +
         '<div class="g" style="margin-top:8px;display:flex;flex-direction:column;gap:2px">' +
         '<span>' + MARK.red + ' Over 20%, or protein under ' + proteinMin() + ' g</span><span>' + MARK.circle + ' Within 20%, protein at least ' + proteinMin() + ' g</span><span>' + MARK.star + ' All goals met, protein at least ' + Math.round(S.targets.p) + ' g</span></div>' +
-        '<div class="chips" style="margin-top:10px"><span class="chip" data-id="D2.4" data-on="pick:0">Today</span><span class="chip" data-id="D2.5" data-on="week">This week</span></div>',
+        '<div class="chips" style="margin-top:10px"><span class="chip" data-id="D2.4" data-on="pick:0">Today</span></div>',   /* rev528 (audit Q12): no "This week" - Today does the same job */
       foot:'<button class="btn pri full" data-id="D2.6" data-on="done">Done</button>' };
   },
   bind(a) { wire($('sheet'), {
     mo(d) { a.m += +d; refresh(); },
     pick(off) { off = +off; if (a.from === 'H') { N.histEnd = Math.min(0, off + 3); N.histEnds = {}; N.histSel = off; } else { N.day = off; N.sort = null; } act('Picked ' + dLong(off)); pop(); },
-    week() { if (a.from === 'H') { N.histEnd = 0; N.histEnds = {}; N.histSel = null; } else N.day = 0; act('This week'); pop(); },
     done() { pop(); } }); }
 };
 // ===== D3 Edit entry =====
