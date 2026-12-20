@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>K8Foodie - Prototype rev519</title>
+<title>K8Foodie - Prototype rev525</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -105,6 +105,14 @@ section.doc.show { display:block; }
 .ib.rnd.bisc { background:transparent; overflow:visible; padding:0; }   /* rev342 (Walter, 5 Dec: "the icon looks too small when measured from the above plus"): the button padding (6 px each side) squeezed the biscuit to 24 px - now the full 36 px */
 /* rev340:    /* rev340 (Walter, 5 Dec: "The diameter of the cookie should be the same as the button of the plus that it replaced."): the biscuit, outline included, is the button's 36 px    /* rev339: the biscuit + has no grey circle behind it */
 .chips { display:flex; flex-wrap:wrap; gap:6px; }
+.lbwrow { display:grid; grid-template-columns:1fr 1fr; column-gap:8px; align-items:start; }   /* rev521: Log by (left) and Weighed (right) on one row; rev522 (Walt, 20 Dec: "Weighed should be a left aligned heading, not right aligned"): two columns lined up with Amount and Quantity, both headings left */
+.lbwrow .lbl { margin-top:4px; }   /* rev522 ("the space between ... the plus and that row should be reduced"): 14 to 4 px */
+.lbwrow .chips { flex-wrap:nowrap; }
+.inp.amt.ckin input { flex:none; }   /* rev523: the number only as wide as it is, so "(492g raw)" sits right behind it */
+.inp.amt .ckr { color:var(--mut); white-space:nowrap; margin-left:0; }   /* rev524 (Walt, 20 Dec: "the grayed out size ... is slightly less than the black ... can that be the same size"): same size as the amount */   /* a little smaller so a big weight still fits beside the arrows */
+.inp.amt.ckin .aqdrag { margin-left:auto; }
+.inp.amt .ckr.ckfit { font-size:.84em; letter-spacing:-.01em; }
+.aqr .inp.amt.ckin { gap:2px; padding-right:4px; }   /* rev523: a little more room so a 4-digit raw weight still fits */
 .chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:5px 12px; font-size:calc(12px * var(--fs)); cursor:pointer; }
 .chip.on { background:var(--pt); border-color:var(--pt); color:var(--p); -webkit-text-stroke:.5px currentColor; }   /* rev350 (Walter, 5 Dec: "3A"): a chosen chip takes the theme tint and theme-colour words */   /* rev268 (Walter, 5 Dec: "the location chips move around ... the size of the button when highlighted is larger"): bold by a thin outline, not a wider font, so a picked chip keeps its width */
 .seg { display:flex; background:var(--soft); border-radius:10px; padding:3px; }
@@ -2047,19 +2055,7 @@ P.D1 = {
       frow(key) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === key), fid = parseInt(key, 10); if (!g) return; act('Opened combined ' + food(fid).n + (g.ck ? ' cooked' : '') + ' (' + g.ps.length + ')');
         g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:fid, key }); },   /* rev519: the key says cooked or raw */   // rev108
       ingE(s) { const [ids, n] = s.split('|'); act('Opened ingredient ' + n); go('sheet', 'D6', { ids:ids.split(',').map(Number), n:+n }); },
-      row(ids) { ids = ids.split(',').map(Number); act('Opened ' + (ids.length > 1 ? 'x' + ids.length + ' row' : 'row')); const f0 = findEntry(ids[0]);
-        if (ids.length > 1 && f0 && !itemOf(f0.e).isR) { go('sheet', 'D3', { id:ids[0], ids }); return; }   /* rev240: a food's x4 row opens Edit entry with one row per entry (recipes keep the list) */
-        // rev447 (Walter, 6 Dec: "Rather than have the dialog box that comes up with the quantities shown Could we have it as the bacon edit entry and essentially make the amount non-adjustable, only adjusting the quantities?" - picked "Recipe style"):
-        // a batch's x2 row (its own entry and servings taken from it) becomes one entry - eaten and grams added up - and opens Edit entry, QTY consumed / Made QTY
-        if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e), bk = e => e.batch || (e.made > 1 ? e.id : null), b0 = bk(es[0]);
-          // rev506 (Walt, 15 Dec, audit Q15: "Opening a grouped row ... and closing it with X, back or a swipe away changes nothing in the saved diary. Entries are
-          // merged only when I press Save, and only if the merged result differs."): Edit entry opens on a joined copy only the sheet holds (grpE); grpJoin on Save
-          if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], grpE = JSON.parse(JSON.stringify(keep));
-            grpE.eat = es.reduce((s, e) => s + (e.eat || 0), 0); grpE.g = es.reduce((s, e) => s + (e.g || 0), 0); act('Opened x' + es.length + ' of batch ' + b0 + ' (joined only on Save)');
-            go('sheet', 'D3', { id:keep.id, grp:es.map(e => e.id), grpE }); return; } }
-        if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e);   /* rev517: a single-serving recipe's xN row opens Edit entry with its Quantity */
-          if (es.length === ids.length && es.every(x => x.r === es[0].r && !x.batch && !(x.made > 1) && x.meal === es[0].meal)) { go('sheet', 'D3', { id:es.slice().sort((p, q) => (p.t || 0) - (q.t || 0) || p.id - q.id)[0].id }); return; } }
-        ids.length > 1 ? go('sheet', 'D4', { ids }) : go('sheet', 'D3', { id:ids[0] }); },
+      row(ids) { dayRowOpen(ids.split(',').map(Number)); },   /* rev520: the same as a swipe to this row */
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
         const bc = batchCopy(src), add = bc.add; if (!add.length) { toast('None left in that batch'); render(); return; } T.push(...add); act('Copied to today');   /* rev501: a meal prep row takes one serve from its batch */
         toast('Copied to today', () => { S.days.d0 = S.days.d0.filter(x => !add.includes(x)); bc.undo(); }); render(); },
@@ -2237,6 +2233,15 @@ function aqRow(a, id, inputId, u, sv, label) {   // rev125: label - "Recipe weig
 // confines of our bubble ... Let's also add a maximum number of occurrences up to 10. After that, the plus disappears."): a bin at the left
 // of every row when there are two or more, the + inside the box at the right of the last row, at most 10 rows
 const AQMAX = 6;   /* rev244 (Walter, 4 Dec: "How about we limit it to 6 entries instead of 10.") */
+// rev521 (Walt, 20 Dec: "the equals raw is shown randomly ... put that directly under the amount dialog box in grey, so no equals, but it just says 492 raw, under it"): only when weighed cooked
+// rev522 (Walt, 20 Dec, on "= 609 g raw" under two rows: "is there a better way ... more intuitive"): each row's own raw weight
+// rev523 (Walt, 20 Dec: "in the same line as 420.2, it would have open brackets 492G with no space unless it was required, raw, and then closing brackets ... the unit of measure doesn't have to appear twice, so the one on the chevrons ... would disappear"):
+// inside each row's Amount box, "420.2 (492g raw)", in place of the "g" beside the up / down arrows
+function ckUnder(rows, txts) { if (!txts) return rows; let out = '', rest = rows;
+  txts.forEach((txt, i) => { const m = rest.match(/<div class="inp amt" data-id="([^"]*)"><input id="([^"]*)" type="text" inputmode="decimal" value="([^"]*)"><span class="u">[^<]*<\/span>/); if (!m) return;
+    const nd = (m[3].match(/[.,]/g) || []).length, n = Math.max(1, m[3].length - nd) + nd * 0.45, box =   /* rev525 (Walt, 20 Dec: "there's a double space after ... 420.2"): a "." is about half a digit wide, so it counts as half */ '<div class="inp amt ckin" data-id="' + m[1] + '"><input id="' + m[2] + '" type="text" inputmode="decimal" value="' + m[3] + '" style="width:calc(' + n + 'ch + 2px)"><span class="ckr' + (m[3].length + txt.length >= 14 ? ' ckfit' : '') /* rev524: only a 4-digit weight shrinks a little to fit beside the arrows */ + '" data-id="ckraw' + (i ? i : '') + '">/ ' + txt + '</span>' /* rev524 (Walt: "get rid of the brackets ... 420.2 / 492G raw", the slash in the same grey) */;
+    out += rest.slice(0, m.index) + box; rest = rest.slice(m.index + m[0].length); });
+  return out + rest; }
 function aqRows(a, u, sv) {
   // rev250 (Walter, 4 Dec: "We're going to have to remove the cross on the left-hand side for the edit quantities, because this screen doesn't
   // show the actual milliliter amount. So what we'd like to do is, when you press the negative button, that button turns into a bin, similar to
@@ -2303,20 +2308,45 @@ function liveInput(id, set) { const el = $(id); if (!el) return; el.oninput = ev
 // selected and I'm going left to right through that list."): the foods under the location chip last picked in Add food (all foods when none),
 // in Add food's order (most logged first, then A-Z). Swipe the top part (photo and name) left = next, right = previous; the amount starts at the
 // food's last amount or 1 serve; Save keeps the new food, X leaves the entry as it was.
+// rev520: what tapping a Today row opens (was the row tap itself)
+function dayRowOpen(ids) { act('Opened ' + (ids.length > 1 ? 'x' + ids.length + ' row' : 'row')); const f0 = findEntry(ids[0]);
+        if (ids.length > 1 && f0 && !itemOf(f0.e).isR) { go('sheet', 'D3', { id:ids[0], ids }); return; }   /* rev240: a food's x4 row opens Edit entry with one row per entry (recipes keep the list) */
+        // rev447 (Walter, 6 Dec: "Rather than have the dialog box that comes up with the quantities shown Could we have it as the bacon edit entry and essentially make the amount non-adjustable, only adjusting the quantities?" - picked "Recipe style"):
+        // a batch's x2 row (its own entry and servings taken from it) becomes one entry - eaten and grams added up - and opens Edit entry, QTY consumed / Made QTY
+        if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e), bk = e => e.batch || (e.made > 1 ? e.id : null), b0 = bk(es[0]);
+          // rev506 (Walt, 15 Dec, audit Q15: "Opening a grouped row ... and closing it with X, back or a swipe away changes nothing in the saved diary. Entries are
+          // merged only when I press Save, and only if the merged result differs."): Edit entry opens on a joined copy only the sheet holds (grpE); grpJoin on Save
+          if (b0 && es.length === ids.length && es.every(e => bk(e) === b0)) { const keep = es.find(e => e.id === b0) || es[0], grpE = JSON.parse(JSON.stringify(keep));
+            grpE.eat = es.reduce((s, e) => s + (e.eat || 0), 0); grpE.g = es.reduce((s, e) => s + (e.g || 0), 0); act('Opened x' + es.length + ' of batch ' + b0 + ' (joined only on Save)');
+            go('sheet', 'D3', { id:keep.id, grp:es.map(e => e.id), grpE }); return; } }
+        if (ids.length > 1 && f0 && itemOf(f0.e).isR) { const es = ids.map(i => findEntry(i)).filter(Boolean).map(x => x.e);   /* rev517: a single-serving recipe's xN row opens Edit entry with its Quantity */
+          if (es.length === ids.length && es.every(x => x.r === es[0].r && !x.batch && !(x.made > 1) && x.meal === es[0].meal)) { go('sheet', 'D3', { id:es.slice().sort((p, q) => (p.t || 0) - (q.t || 0) || p.id - q.id)[0].id }); return; } }
+        ids.length > 1 ? go('sheet', 'D4', { ids }) : go('sheet', 'D3', { id:ids[0] }); }
 function d3SwipeList() { const lab = N.addLab && S.labels.includes(N.addLab) ? N.addLab : null;
   return S.foods.filter(f => f.id !== 99 && (!lab || (f.lab || []).includes(lab))).map(f => ({ f, t:timesLogged({ ...f, isR:false }) }))
     .sort((p, r) => r.t - p.t || p.f.n.localeCompare(r.f.n)).map(x => x.f); }
-function d3CanSwipe(a, e) { return !a.draft && e && !e.r && e.f !== 99 && !(a.more || []).length; }
-function d3SwipeHint(a, e) { if (!d3CanSwipe(a, e)) return ''; const L = d3SwipeList(), i = L.findIndex(f => f.id === e.f);
+// rev520 (Walt, 15 Dec, audit Q23: "Previous / Next and swipe step through the open day's entries top to bottom, parents then their joined children"; was the library, rev264 / rev501):
+// meals in order, each meal's rows top to bottom (a grouped row is one step), each row's joined foods after it; water rows are left out (Edit water has no Previous / Next)
+function dayStepList() { const list = S.days['d' + N.day] || [], L = [];
+  MEALK.forEach(m => { const rows = list.filter(e => e.meal === m), isKid = e => e.in != null && rows.some(x => x.id === e.in && x.in == null);
+    groupsOf(rows.filter(e => !isKid(e))).forEach(g => { if (g.es[0].f !== 99) L.push({ ids:g.es.map(e => e.id), meal:m });
+      rows.filter(e => isKid(e) && g.es.some(x => x.id === e.in)).forEach(k => { if (k.f !== 99) L.push({ ids:[k.id], meal:m }); }); }); });
+  return L; }
+function dayStepAt(a, L) { const mine = [a.id].concat(a.ids || [], a.grp || []); return L.findIndex(s => s.ids.some(id => mine.includes(id))); }
+function d3CanSwipe(a, e) { return !a.draft && !!e && e.f !== 99 && dayStepAt(a, dayStepList()) >= 0; }
+function d3SwipeHint(a, e) { if (!d3CanSwipe(a, e)) return ''; const L = dayStepList(), i = dayStepAt(a, L);   /* rev520 */
   return '<div class="g d3hint" data-id="D3.swipe" style="margin-top:6px;font-size:calc(12px * var(--fs));white-space:nowrap">' + d3Where(i, L) + '</div>'; }   /* rev290: no chevrons - the whole page swipes; with a mouse the bar at the bottom has the buttons */
-function d3Where(i, L) { return esc(N.addLab && S.labels.includes(N.addLab) ? N.addLab : 'All foods') + ' &middot; ' + (i >= 0 ? (i + 1) + ' of ' + L.length : L.length + ' foods'); }
-function d3Nav(a, e) { if (!d3CanSwipe(a, e)) return ''; const L = d3SwipeList(), i = L.findIndex(f => f.id === e.f);
-  return '<button data-id="D3.prev" data-on="swp:-1" title="Same as swiping right">&lsaquo; Previous</button><span class="g" data-id="D3.where">' + d3Where(i, L) + '</span><button data-id="D3.next" data-on="swp:1" title="Same as swiping left">Next &rsaquo;</button>'; }
-function d3SwipeGo(a, dir) { const f0 = d3Find(a); if (!f0) return; const cur = a.swF != null ? a.swF : f0.e.f; if (!d3CanSwipe(a, f0.e)) return;
+function d3Where(i, L) { return (i >= 0 ? MEALS[L[i].meal] + ' &middot; ' + (i + 1) + ' of ' + L.length : L.length + ' entries'); }   /* rev520: where it is in the day */
+function d3Nav(a, e) { if (!d3CanSwipe(a, e)) return ''; const L = dayStepList(), i = dayStepAt(a, L), dis = ' disabled style="opacity:.35;pointer-events:none"';   /* rev520: stops at the first and last entry */
+  return '<button data-id="D3.prev" data-on="swp:-1" title="Same as swiping right"' + (i <= 0 ? dis : '') + '>&lsaquo; Previous</button><span class="g" data-id="D3.where">' + d3Where(i, L) + '</span><button data-id="D3.next" data-on="swp:1" title="Same as swiping left"' + (i >= L.length - 1 ? dis : '') + '>Next &rsaquo;</button>'; }
+function d3SwipeGo(a, dir) { const f0 = d3Find(a); if (!f0 || !d3CanSwipe(a, f0.e)) return; const L = dayStepList(), i = dayStepAt(a, L), j = i + dir;   /* rev520: the day's next / previous entry, no wrap */
+  if (j < 0 || j >= L.length) { act('D3 swipe: ' + (dir > 0 ? 'last' : 'first') + ' entry'); return; } act('D3 swipe ' + (dir > 0 ? 'next' : 'previous') + ': entry ' + L[j].ids.join(','));
+  if (top_() && top_().type === 'sheet') N.stack.pop(); dayRowOpen(L[j].ids.slice()); }
+function d3SwipeFood(a, dir) { const f0 = d3Find(a); if (!f0) return; const cur = a.swF != null ? a.swF : f0.e.f;   /* rev264's food swap, no longer called (rev520) */
   const L = d3SwipeList(); if (!L.length) return; let i = L.findIndex(f => f.id === cur); i = i < 0 ? (dir > 0 ? 0 : L.length - 1) : (i + dir + L.length) % L.length;
   const nf = L[i]; a.swF = nf.id === f0.e.f ? null : nf.id; const it = itemOf({ ...f0.e, f:nf.id }), last = lastAmount({ ...nf, isR:false });
   aqInit(a, last || it.sv || 100, 1, it.sv || 100); a.cooked = false; act('D3 swipe ' + (dir > 0 ? 'next' : 'previous') + ': ' + nf.n); refresh(); }
-function d3SwipeWire(a) { const h = $('sheet'); if (!h || !document.querySelector('#sheet [data-id="D3.head"]')) return; let x0 = null, y0 = 0;   /* rev290 (Walter, 5 Dec: "this whole entire window can be scrolled across"): the whole sheet, not just the top part */
+function d3SwipeWire(a) { const h = $('sheet'); if (!h || !document.querySelector('#sheet [data-id="D3.6"]')) return;   /* rev520: recipe entries swipe too */ let x0 = null, y0 = 0;   /* rev290 (Walter, 5 Dec: "this whole entire window can be scrolled across"): the whole sheet, not just the top part */
   h.style.touchAction = 'pan-y';
   h.addEventListener('pointerdown', ev => { if (ev.target.closest('input, textarea, .aqdrag, .qbox') || d3SideScroll(ev.target, h)) { x0 = null; return; } x0 = ev.clientX; y0 = ev.clientY; });   /* rev496: not from the stepper or a part that scrolls sideways */
   h.addEventListener('pointerup', ev => { if (x0 == null) return; const dx = ev.clientX - x0, dy = ev.clientY - y0; x0 = null;
@@ -2359,7 +2389,7 @@ function d3Chg(a) { if (a.draft || !a.k0) return { amt:1, t:1, meal:1, eat:1, ma
   c.r0 = new Map(a.k0.rows.map(x => [x[0], JSON.stringify(x[1])])); return any ? c : null; }
 function d3SideScroll(el, stop) { for (let n = el; n && n !== stop; n = n.parentElement) { const ox = getComputedStyle(n).overflowX; if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 1) return true; } return false; }
 // moving to another food: ask first when the amount, meal or Raw / Cooked was changed since the entry opened (nothing is saved until Save)
-function d3SwipeTry(a, dir) { const f0 = d3Find(a); if (!f0 || !d3CanSwipe(a, f0.e)) return;
+function d3SwipeTry(a, dir) { const f0 = d3Find(a); if (!f0 || !d3CanSwipe(a, f0.e)) return; { const L = dayStepList(), j = dayStepAt(a, L) + dir; if (j < 0 || j >= L.length) return; }   /* rev520: nothing past the first / last entry */
   if (a.open0 != null && d3Sig(a) !== a.open0) { go('sheet', 'D3ASK', { go:() => d3SwipeAnim(a, dir) }); return; }
   d3SwipeAnim(a, dir); }
 function d3SwipeAnim(a, dir) { const bd = $('sheet') && $('sheet').querySelector('.sbody'), done = () => { d3SwipeGo(a, dir); a.open0 = d3Sig(a); };
@@ -2367,7 +2397,7 @@ function d3SwipeAnim(a, dir) { const bd = $('sheet') && $('sheet').querySelector
   bd.animate([{ transform:'translateX(0)', opacity:1 }, { transform:'translateX(' + (-dir * 30) + '%)', opacity:0 }], { duration:120, easing:'ease-in' }).onfinish = () => { done();
     const nb = $('sheet') && $('sheet').querySelector('.sbody'); if (nb && nb.animate) nb.animate([{ transform:'translateX(' + (dir * 30) + '%)', opacity:0 }, { transform:'translateX(0)', opacity:1 }], { duration:180, easing:'ease-out' }); }; }
 SH.D3ASK = {
-  html(a) { return { title:'Move to another food?', body:'<div data-id="D3ASK.1" style="line-height:1.4">You changed this entry but have not saved it. Moving shows the next food instead, and the change is not kept.</div>',
+  html(a) { return { title:'Move to another entry?', body:'<div data-id="D3ASK.1" style="line-height:1.4">You changed this entry but have not saved it. Moving opens the next entry instead, and the change is not kept.</div>' /* rev520 */,
     foot:'<button class="btn txt" data-id="D3ASK.stay" data-on="stay">Stay</button><span class="grow"></span><button class="btn pri" data-id="D3ASK.move" data-on="move" style="width:140px">Move</button>' }; },
   bind(a) { wire($('sheet'), { stay() { pop(); }, move() { pop(); setTimeout(() => a.go(), 0); } }); }
 };
@@ -2399,13 +2429,14 @@ SH.D3 = {
       '<div class="g">' + bDot(it.b) + timeTap('D3', a) /* rev498 */ + '</div></div>' +   /* rev157: the time instead of kJ per 100 g */
       // rev41: no editing a food from an entry; a recipe entry gets a Recipe button that opens the recipe's page (Walter, 4 Dec)
       (it.isR ? '<span class="chip" data-id="D3.recipe" data-on="recipe" style="display:inline-flex;align-items:center;gap:2px;padding:6px 8px 6px 12px">Recipe' + ic(609, 14) + '</span>' : '') + '</div>') + (it.isR ? recipeShare(e, aqTotal(a), a.eat, a.made, e.batch ? (a.ice != null ? a.ice : !!e.frozen) : false) : '') /* rev201 */ +
-      (it.isR ? qtyRow(a, 'D3') /* rev206 */ : aqRows(a, u, sv) + (ck && a.cooked ? rawLine(sumAll(), it) : '') /* rev491 */);   // rev79: total / each (Walter, 4 Dec); rev240: rows in a box with +
+      (it.isR ? qtyRow(a, 'D3') /* rev206 */ : ckUnder(aqRows(a, u, sv), ck && a.cooked ? [a].concat(a.more || []).map(r => String(Math.round(aqTotal(r) * it.cook)) + (it.ml ? 'mL' : 'g') + ' raw') : null) /* rev491; rev521; rev522: one per row; rev523: "492g raw", no space */);   // rev79: total / each (Walter, 4 Dec); rev240: rows in a box with +
     // rev160 (Walter, 4 Dec): as in Add food - the clock, pencil and nutrition are round buttons up in the title bar beside the X (rev157 clock, rev73 pencil, rev113 nutrition)
     const clk = '<button class="ib rnd" data-id="D3.clock" data-on="clock" title="Time added: ' + hm(a.tmin) + '">' + ic(652, 18) + '</button>';
     // rev310 (Walter, 5 Dec: "Can we please move the edit ingredient button into the nutrition panel next to the cross, as the edit entry has got the same icon. It will just be the edit in the cross in the nutrition page."): no pencil here - it is in the Nutrition panel's title bar
     const topBtns = it.isR ? penBtn('D3', 'editr', 'Edit recipe') /* rev498: no clock - the time under the name */ : '<button class="ib rnd" data-id="D3.edit" data-on="editf" title="Edit ingredient">' + ic(615, 18) + '</button>';   /* rev496 (Walter, 13 Dec: "REMOVE the time (clock) icon ... REPLACE the nutrition link (second icon) with the Edit (pencil) button") */
-    if (ck) b += '<div class="lbl">Weighed</div><div class="chips" data-id="D3.3"><span class="chip' + (a.cooked ? '' : ' on') + '" data-on="ck:0">' + ic(631, 14) + ' Raw</span><span class="chip' + (a.cooked ? ' on' : '') + '" data-on="ck:1">' + ic(632, 14) + ' Cooked</span></div>';
-    if (!it.isR && !isW) b += lbChips(a.lbG, 'D3.lb');   /* rev494 */
+    const wHtml = !ck ? '' : '<div class="lbl">Weighed</div><div class="chips" data-id="D3.3"><span class="chip' + (a.cooked ? '' : ' on') + '" data-on="ck:0">' + ic(631, 14) + ' Raw</span><span class="chip' + (a.cooked ? ' on' : '') + '" data-on="ck:1">' + ic(632, 14) + ' Cooked</span></div>';
+    const lbHtml = !it.isR && !isW ? lbChips(a.lbG, 'D3.lb') : '';   /* rev494 */
+    b += lbHtml && wHtml ? '<div class="lbwrow" data-id="D3.lbw"><div>' + lbHtml + '</div><div>' + wHtml + '</div></div>' : lbHtml + wHtml;   /* rev521 (Walt, 20 Dec: "put Weighed on the right hand side ... and then Logged By on the left hand side ... in the same row") */
     b += '<div class="lbl">Meal</div><div class="chips" data-id="D3.4">' + MEALK.map((m, i) => '<span class="chip' + (a.meal === m ? ' on' : '') + '" data-id="D3.meal.' + i + '" data-on="meal:' + m + '">' + MEALS[m] + '</span>').join('') + '</div>' + (isW ? '' : it.isR ? recNutB(itemOf(e).v, wholeW(e), a.made, aqTotal(a), recipe(e.r).ml, 'This entry', 'D3') /* rev500 */ /* rev498 */ : d3NutPart(food(e.f), sumAll() * (a.cooked && hasCook(it) ? it.cook : 1)));   /* rev496: a food's own nutrition, not the strip */
     if (a.draft) return { title:'Add water', titleBtn:clk, body:b, foot:'<button class="btn pri full" data-id="D3.6" data-on="save">Add to ' + MEALS[a.meal] + '</button>' };   /* rev245 */
     return { title:isW ? 'Edit water' : 'Edit entry', titleBtn:isW ? clk /* rev244: the clock only */ : topBtns, body:b,
@@ -2422,6 +2453,7 @@ SH.D3 = {
     { const it0 = itemOf(d3Find(a).e); if (!it0.isR) aqDragWire(a, () => [a].concat(a.more || []), it0.ml ? 'mL' : 'g', svOf()); }   /* rev245 */
     a.rollIn = null;   /* rev243: the roll and spin play once, not on every later change */
     d3SwipeWire(a);   /* rev264 */
+    document.querySelectorAll('#sheet .ckin input').forEach(i => { const cs = getComputedStyle(i), sp = document.createElement('span'); sp.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:' + cs.font + ';letter-spacing:' + cs.letterSpacing; sp.textContent = i.value; document.body.appendChild(sp); i.style.width = Math.ceil(sp.getBoundingClientRect().width + 3) + 'px'; sp.remove(); });   /* rev525: the number exactly as wide as it draws, so one space sits before the slash */
     wire($('sheet'), {
       swp(d) { d3SwipeTry(a, +d); }, editf() { const e = d3Find(a).e; act('D3 edit ingredient ' + e.f); go('sheet', 'L4', { id:a.swF != null ? a.swF : e.f }); },   /* rev496 */   /* rev290: the bottom bar's Previous / Next */
       ice(v) { const was0 = a.ice, { e } = d3Find(a), bo = e.batch ? prepFind(e.batch) : null; a.ice = v === '1'; if (bo) { a.maxEat = (e.eat || 1) + prepPartLeft(bo.e, a.ice !== !!bo.e.ice); if (a.eat > a.maxEat) a.eat = a.maxEat; } act('D3 serving ' + (a.ice ? 'frozen' : 'fresh')); refresh(); if (was0 !== a.ice) icFlip(document.querySelector('#sheet .hdr'), a.ice); },   /* rev467: the icon spins into its new state */   /* rev460: more can only come from the part in that state */
