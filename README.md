@@ -1,5 +1,5 @@
-# K8Foodie prototype
+# Foodie prototype
 
-The K8Foodie phone prototype (one HTML page). Foods come from the K8Foodie cloud library; only a signed-in editor can change them.
+The Foodie phone prototype (one HTML page). Foods come from the Foodie cloud library; only a signed-in editor can change them.
 
-Current: rev533.
+Current: rev534.

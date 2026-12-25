@@ -1,4 +1,10 @@
-# K8Foodie: notes for Claude
+# Foodie: notes for Claude
+
+**The app is called Foodie (Walt, 24 Dec 2026, rev534): "I just want to chase out the K8 foodie. It's just called foodie."** Every screen, the page `<title>` ("Foodie - Prototype revNNN"), the README and commit messages say Foodie; build files are `Foodie-revNNN.html`. Never write "K8Foodie" in anything Walt sees. Kept on purpose: the web address `/k8foodie/`, the Supabase project name K8Foodie, the `k8` schema, the localStorage keys (`k8foodie-prototype-data-v1`, `k8-...`) and the export marker `app:'K8Foodie'` - renaming those loses saved data.
+
+**Three names only (rev534):** Short description, Brand, Full description. Short text is not shown or searched any more (the `short_text` column still exists; leave it alone).
+
+**Blank versus dash (Walt, 24 Dec, not built yet):** a blank figure = not known yet and wanted (it will prompt him); a dash = checked, nothing to find (never prompts).
 
 ## Open items: raise these with Walt at the start of a code session
 
