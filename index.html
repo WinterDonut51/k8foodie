@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev587</title>
+<title>Foodie - Prototype rev588</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -817,7 +817,6 @@ const FI = {
 722:['Chicken breast','<path d="M5 6c4-2 12 0 14 5 1.5 4-2 8-7 8S3 15 3 11c0-2 .8-4 2-5z"/>','<path d="M8 10c2 0 4 1 5 3"/>'],
 723:['Drumstick','<path d="M16 3a5 5 0 0 1 0 8l-4 3-3-3 3-4a5 5 0 0 1 4-4z"/>','<path d="m9 11-3 3a1.8 1.8 0 1 0 1 3 1.8 1.8 0 1 0 3 1l3-3"/>'],
 724:['Mince','<path d="M3 15h18l-2 5H5z"/>','<path d="M6 15c0-3 2-5 6-5s6 2 6 5M9 12.5h.5M13 11.5h.5M11 13.5h.5M15 13h.5"/>'],
-725:['Sausage','<path d="M5 15c4 2 10 2 14-3 1.5-2 0-4-2-3-3 3-7 4-11 3-2-.5-3 2-1 3z"/>','<path d="M4 15l-1.5 1M20 9.5l1-1.5"/>'],
 726:['Bacon','<path d="M4 7c3-2 5 2 8 0s5-2 8 0v10c-3-2-5-2-8 0s-5-2-8 0z"/>','<path d="M4 12c3-2 5 2 8 0s5-2 8 0"/>'],
 727:['Lamb chop','<path d="M10 8c-4 0-6 3-6 6s3 5 6 5 6-2 6-5-2-6-6-6z"/>','<path d="M14 10l6-6M18 3l3 3"/>'],
 728:['Ham','<path d="M14 4c4 1 7 5 6 9-1 5-6 8-11 7-4-1-6-5-5-8 1-4 6-9 10-8z"/>','<circle cx="7" cy="16" r="2"/>'],
@@ -1071,13 +1070,15 @@ Object.assign(FI, {
   995:['Sliced beans','<g transform="rotate(-40 12 12)"><path d="M8 9.2H3.8C2 9.2 1.8 14.8 3.8 14.8H6z"/><path d="M11 9.2h5l-2 5.6H9z"/><path d="M19 9.2c3.5 0 3.5 5.6 0 5.6h-2z"/></g>','<path d="M19.5 5.7l1.7-2.2"/>']   /* rev574 (Walter, 26 Dec: "45 new icons. I like them all, apart from the salmon fillet"; eggs, penne, corned beef, dates, flatbread and pistachio left out): drawn to the first set's line, size and infill */   /* Walt 20 Dec: narrower, smaller bottle (W2) */
 ,
 });
+// rev588 (Walter: "remove that one that looks like a banana ... we've got the two sausage links and chorizo, two separate"): 725, the single sausage, is gone from every list; an old copy that still says 725 draws the links
+Object.defineProperty(FI, 725, { value:FI[975], enumerable:false });
 // The headings food icons are shown under (icon picker, gallery): the original ten, with the new icons filed in, plus Animals, Pantry and Spices.
 const FGROUPS = (() => { const place = { 'Fruit':[801,802,803,804,805,806,809,810,859,982,936], 'Vegetables':[995,811,812,813,815,817,819,820,908,911,944],
     'Meat and poultry':[994,947,973,975,976,822,823,824,825,826,827,828,829,830,841,848,849,915], 'Animals':[831,832,833,834,836], 'Dairy and eggs':[851,860,904,970,978,985,940],
     'Bread, grains and cereal':[993,935,980,986,846,853,854,912,930,948,949,950,955], 'Meals and takeaway':[856,905,909,913,914], 'Snacks and sweets':[844,847,902,926,927,928], 'Legumes, nuts and seeds':[891,910,929,931,962,964] /* rev404: Coffee beans moved here; rev409 Cashew */,
     'Drinks and extras':[984,989,898,899,907,900,901,906,946,956,959,960,965,943,966,967,968,969] /* rev404, rev408 */, 'Pantry':[983,987,988,861,862,863,864,865,866,867,868,869,870,881,882,883,884,885,886,887,888,903,925,932,933,934,941,945,952,953,957,958,963], 'Spices':[871,872,873,874,875,876,877,878,879,880,892,893,894,895,896,897,937,938,939,942,961] /* rev404 */ };
   const heads = ['Fruit','Vegetables','Meat and poultry','Animals','Fish and seafood','Dairy and eggs','Bread, grains and cereal','Legumes, nuts and seeds','Meals and takeaway','Snacks and sweets','Drinks and extras','Pantry','Spices'];
-  return heads.map(h => { const ci = FC.indexOf(h), old = ci < 0 ? [] : Array.from({ length:10 }, (_, k) => 701 + ci * 10 + k); return [h, old.concat(place[h] || [])]; }); })();
+  return heads.map(h => { const ci = FC.indexOf(h), old = ci < 0 ? [] : Array.from({ length:10 }, (_, k) => 701 + ci * 10 + k).filter(n => n !== 725); return [h, old.concat(place[h] || [])]; }); })();
 // Plate shown for foods with no icon chosen (id 0).
 const PLATE = ['No icon','<circle cx="12" cy="12" r="8"/>','<circle cx="12" cy="12" r="5"/>'];
 // rev19: the recipe icon (Walter 4 Dec) - chef hat filled blue inside black lines, used for every recipe
@@ -3343,7 +3344,7 @@ function nutCard(id, v, sv, u, svText, col) {   /* rev496: col = the first colum
 }
 // ===== L4 Ingredient form (new and edit). Type per serve OR per 100; the other column is worked out. =====
 const SUGGEST = { bread:751, sourdough:751, toast:752, wrap:753, rice:754, pasta:755, noodle:756, oat:757, porridge:757, cereal:758, apple:701, banana:702,
-  avocado:710, carrot:711, potato:713, tomato:714, chicken:722, beef:721, steak:721, mince:724, sausage:725, bacon:726, ham:728, salmon:733, tuna:734,
+  avocado:710, carrot:711, potato:713, tomato:714, chicken:722, beef:721, steak:721, mince:724, sausage:975, bacon:726, ham:728, salmon:733, tuna:734,
   prawn:735, milk:741, cheese:742, yoghurt:743, yogurt:743, butter:744, egg:745, cottage:749, cream:747, bar:783, chocolate:781, biscuit:782, chip:776,
   mayo:799, sauce:799, oil:800, coffee:792, tea:793, juice:794, protein:797, whey:797, water:791, nut:767, peanut:765, almond:766, tofu:764, bean:761 };
 // rev68: more words for the new icons, and the longest word found wins (so "chicken wing" gets the wing, not chicken breast).
