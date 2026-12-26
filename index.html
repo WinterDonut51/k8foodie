@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev585</title>
+<title>Foodie - Prototype rev586</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1388,11 +1388,16 @@ function dayTotals(off) { const t = { kj:0, p:0, f:0, c:0, caf:0, w:0 };   /* re
 // a whole gram, from the current target: 150 g of 200 g; Walt 20 Dec, never a fixed 150 g); red circle = any other day
 // with food. Water and caffeine don't count. Today, future and empty days get no mark (the calendar decides that).
 // rev575 (Walter, 26 Dec: "160.5 ... would round to 161. That's when it goes over. Not when it's 160 over 160 ... that applies to all"): a goal is judged on the whole number shown, never the hidden decimals
-const isOver = (k, v) => Math.round(v) > Math.round(S.targets[k]);
-const proteinMin = () => Math.round(0.75 * S.targets.p);   // rev514: the green / red protein limit
-function dayState(off) { const all = dayTotals(off), t = {}, T = {}; for (const k in all) { t[k] = Math.round(all[k]); T[k] = Math.round(S.targets[k]); }   /* rev575 */
+// rev586 (Walter: "it remembers what the old setting was" / "if you selected six different limits on one day, it would just take the last ... a minute prior to the end of the day"): S.targets[k] is the
+// setting now (today and days ahead); S.targets.past[k] = [['', first], ['2026-12-27', next], ...], each from its date on, one a day - the last one that day. Days before the first change have the first one
+const tgtOn = (k, off) => { const L = off < 0 && S.targets.past && S.targets.past[k]; if (!Array.isArray(L) || !L.length) return S.targets[k]; const d = ymd(dayDate(off)); return L.reduce((v, x) => x[0] <= d ? x[1] : v, L[0][1]); };
+function tgtSet(k, v) { const T = S.targets, old = T[k]; if (!(v > 0) || v === old) return; const A = T.past || (T.past = {}), L = Array.isArray(A[k]) && A[k].length ? A[k] : (A[k] = [['', old]]), d = ymd(new Date()), z = L[L.length - 1];
+  T[k] = v; if (z[0] === d) z[1] = v; else L.push([d, v]); if (L.length > 1 && L[L.length - 1][1] === L[L.length - 2][1]) L.pop(); if (L.length === 1) delete A[k]; if (!Object.keys(A).length) delete T.past; }
+const isOver = (k, v, off) => Math.round(v) > Math.round(tgtOn(k, off || 0));
+const proteinMin = off => Math.round(0.75 * tgtOn('p', off || 0));   // rev514: the green / red protein limit
+function dayState(off) { const all = dayTotals(off), t = {}, T = {}; for (const k in all) { t[k] = Math.round(all[k]); T[k] = Math.round(tgtOn(k, off)); }   /* rev575 */
   const gold = t.kj <= T.kj && t.c <= T.c && t.f <= T.f && t.p >= T.p;
-  const green = !gold && t.kj <= 1.2 * T.kj && t.c <= 1.2 * T.c && t.f <= 1.2 * T.f && t.p >= proteinMin();
+  const green = !gold && t.kj <= 1.2 * T.kj && t.c <= 1.2 * T.c && t.f <= 1.2 * T.f && t.p >= proteinMin(off);
   return { t: all, gold, green, red: !gold && !green, empty: !(S.days['d' + off] || []).length }; }
 // ===== Navigation: one stack. Page entries replace the tab page; sheet entries slide up over it. =====
 const N = { tab:'D', day:0, sort:null, stack:[], libSeg:'foods', libQ:'', libLab:null, histEnd:0, histSel:null, out:null, recSort:'az' };
@@ -1510,8 +1515,8 @@ const tapOff = () => { if (TAPE) { TAPE.classList.remove('hz'); TAPE = null; } }
 document.addEventListener('pointerdown', ev => { tapOff(); const t = ev.target.closest && !ev.target.closest('.gback') && ev.target.closest('#pa .ghit, #pa .dcal'); if (!t || !ev.isPrimary || N.stack.length) return; TAPE = t; TAPX = ev.clientX; TAPY = ev.clientY; t.classList.add('hz'); }, true);
 document.addEventListener('pointermove', ev => { if (TAPE && Math.hypot(ev.clientX - TAPX, ev.clientY - TAPY) > 10) tapOff(); }, true);   // a swipe or a scroll is not a tap
 document.addEventListener('pointercancel', tapOff, true); document.addEventListener('pointerup', () => { const t = TAPE; if (t) setTimeout(() => { if (TAPE === t) tapOff(); }, 80); }, true);
-function goalOpen() { act('Goal strip: goal details'); setTab('P', true); const pa = $('pa'), h = pa.querySelector('[data-id="P1.goalh"]'); if (h) pa.scrollTop += h.getBoundingClientRect().top - pa.getBoundingClientRect().top - 12; }
-function setTab(t, gs) { N.gsOpen = !!gs; if (N.tab === 'H') N.histY = $('pa').scrollTop; N.tab = t; N.stack = []; if (t === 'D') N.sort = null; render(); $('pa').scrollTop = t === 'H' ? (N.histY || 0) : 0; act('Tab ' + t); }   /* rev422: History comes back where it was left */
+function goalOpen() { act('Goal strip: goal details'); setTab('P'); const pa = $('pa'), h = pa.querySelector('[data-id="P1.goalh"]'); if (h) pa.scrollTop += h.getBoundingClientRect().top - pa.getBoundingClientRect().top - 12; }
+function setTab(t) { N.gsOpen = false; /* rev586 (Walter: "I got the goal icons expanded. But can we have it collapsed, please"): Goal icons always starts rolled up, from the goal strip too */ if (N.tab === 'H') N.histY = $('pa').scrollTop; N.tab = t; N.stack = []; if (t === 'D') N.sort = null; render(); $('pa').scrollTop = t === 'H' ? (N.histY || 0) : 0; act('Tab ' + t); }   /* rev422: History comes back where it was left */
 function back() {
   if (N.out) return;
   if (askOpen()) { askShut(); return; }
@@ -2148,7 +2153,7 @@ P.D1 = {
       '<div class="sub" data-id="D1.date" data-on="cal" style="cursor:pointer">' + dLong(off) + ' ' + dayDate(off).getFullYear() + ' ' + ic(610, 14) + '</div>' + '</div>' +
       '<div class="gbar" data-id="D1.goal" data-off="' + off + '" style="display:none"></div>';   /* rev577: the goal bar, drawn by goalFit */   /* rev396: .grow closes after the caffeine line (below) */
     const cell = (k, wide) => '<div class="ncell' + (N.sort === k ? ' on' + (anim ? ' hit' : '') : '') + (wide ? ' wide' : '') + '" data-id="D1.n' + NB[k][0] + '" data-on="sort:' + k + '">' + '<b class="mring' + (!N.sort && showK() === k ? ' on' + (N.figAnim ? ' hit' : '') : '') + '" role="button" data-id="D1.fig.' + k + '" data-on="figs:' + k + '" title="Show ' + NB[k][2] + ' beside the foods">' + nbIcon(k, 28) + '</b>' /* rev581 (Walter: "that icon would drop away until you clicked either the actual icon or you toggled the number again ... it basically gives you 12 choices in the one table"): one of the 12 is lit - no circle while a list is open */ + (S.show[k] === false ? '</div>' :   /* rev137: hidden in Profile - just the icon */
-      '<span><span class="nv">' + ((k === 'kj' || k === 'f' || k === 'c' || k === 'caf') && isOver(k, t[k]) ? '<b class="novr">OVER</b>' : fmtI(t[k]) + ' ' + NB[k][1]) + '</span><span class="nbar"><i style="width:' + Math.round(Math.min(1, t[k] / S.targets[k]) * 100) + '%;background:' + (k === 'w' ? '#3D8FEA' : 'var(' + { kj:'--en', p:'--pr', f:'--fa', c:'--ca', caf:'--cf' }[k] + ')') + '"></i></span></span></div>');
+      '<span><span class="nv">' + ((k === 'kj' || k === 'f' || k === 'c' || k === 'caf') && isOver(k, t[k], off) ? '<b class="novr">OVER</b>' : fmtI(t[k]) + ' ' + NB[k][1]) + '</span><span class="nbar"><i style="width:' + Math.round(Math.min(1, t[k] / tgtOn(k, off)) * 100) + '%;background:' + (k === 'w' ? '#3D8FEA' : 'var(' + { kj:'--en', p:'--pr', f:'--fa', c:'--ca', caf:'--cf' }[k] + ')') + '"></i></span></span></div>');
     // rev396 (Walter, 6 Dec: "could we put the coffee under here and make it a longer bar, hopefully as long as the water bar?" / "make sure that the space between
     // the energy and protein is the same proportional space between the caffeine and water"): Caffeine on its own line under the date (when shown)
     // rev397 (Walter, 6 Dec: "caffeine as a long bar looks a little silly. Can we please put it... next to the water as a normal bar? So under carbs, please."): back in the block
@@ -2167,10 +2172,10 @@ P.D1 = {
         // rev30: the X sits right after the title, the + at the far right (Walter, 4 Dec)
         '<div class="sb">' + NB[N.sort][2] + '</div>' +
         '<div class="grow"></div>' +   /* rev423 (Walter, 6 Dec: "For the metric exit buttons, can we put it in the same position as the new cycling through button we've just created?"): the X moves from after the title to beside the +, 8 px apart, lined up with it */
-        '<button class="ib rnd" data-id="D1.10.add" data-on="add:' + mealNow() + '" title="Add food" style="align-self:flex-start;position:relative;top:2px">'   /* rev348: 2 px lower, the same place as on the meal headings */   /* rev301 */ + ic(613, 18) + '</button>' +
+        /* rev586 (Walter, 26 Dec: "energy protein, the whole lot, this plus doesn't need to ... exist. It should just be a cross"): no + here any more */
         '<button class="ib rnd' + (anim ? ' pop' : '') + '" data-id="D1.sort.X" data-on="unsort" title="End the sort" style="align-self:flex-start;position:relative;top:2px;color:#505052">' + ic(607, 16) + '</button>' /* rev426: the X at the top right, where the metric button is */ /* rev428 (Walter, 6 Dec: "Make the X grey to match as well"): #505052, as the metric button */ + '</div>' +
         // rev181 (Walter, 4 Dec): the day's amount over its goal / limit under the title, e.g. "91.7 / 200 g" - every metric
-        '<div class="sub" data-id="D1.10.goal" style="padding-left:32px;margin:-6px 0 6px">' + fmtI(t[N.sort]) + ' / ' + fmtI(S.targets[N.sort]) + ' ' + NB[N.sort][1] + '</div>' +
+        '<div class="sub" data-id="D1.10.goal" style="padding-left:32px;margin:-6px 0 6px">' + fmtI(t[N.sort]) + ' / ' + fmtI(tgtOn(N.sort, off)) + ' ' + NB[N.sort][1] + '</div>' +
         (N.sort === 'w' ? drinkRows(list, past, anim) : gs.length ? gs.map((g, i) => flatRowHtml(g, i, N.sort, past, anim)).join('') : '<div class="g">' + (N.sort !== 'w' && list.some(e => e.f !== 99) ? 'None logged' : 'Nothing logged') + '</div>') + '</div>';
       const tipD = N.dTip && N.dTip.k === N.sort && N.dTip.d === N.day ? N.dTip.o : null;   // rev165: a tapped bar belongs to this sort and day only
       const endD = N.dEnd && N.dEnd.k === N.sort && N.dEnd.d === N.day ? N.dEnd.e : Math.min(0, N.day);   /* rev167: never a future day */   // rev166: dragged sideways, as in History
@@ -4147,9 +4152,9 @@ function chartSwipe(svg, onStep, onTap) {
 const histE = i => N.histEnds && N.histEnds[i] != null ? N.histEnds[i] : N.histEnd;
 function chart(k, i, o) {   // rev161: o = { end, hi } draws it on Today - the 7 days up to the day shown, that day outlined, no tooltip
   const [key, nm, u] = HC[i], days = [], E = o ? o.end : histE(i), hs = o ? o.hi : N.histSel; for (let d = E - 6; d <= E; d++) days.push(d);
-  const vals = days.map(o => dayTotals(o)[key]), tgt = S.targets[key], logged = vals.filter((v, j) => (S.days['d' + days[j]] || []).length);
+  const vals = days.map(o => dayTotals(o)[key]), tAt = o => tgtOn(key, o), tgt = tAt(days[0]), steps = days.some(o => tAt(o) !== tgt), logged = vals.filter((v, j) => (S.days['d' + days[j]] || []).length);
   const avg = logged.length ? logged.reduce((s, v) => s + v, 0) / logged.length : 0;
-  const W = 300, Hh = 140, TOP = 16, max = Math.max(tgt * 1.12, ...vals, 1) * 1.08, y = v => TOP + (Hh - TOP) - v / max * (Hh - TOP);
+  const W = 300, Hh = 140, TOP = 16, max = Math.max(...days.map(o => tAt(o) * 1.12), ...vals, 1) * 1.08, y = v => TOP + (Hh - TOP) - v / max * (Hh - TOP);
   const bw = 28, gap = (W - 7 * bw) / 7, xs = days.map((o, j) => gap / 2 + j * (bw + gap)), pal = SUNRISE[key];
   const short = v => key === 'kj' ? (v / 1000).toFixed(1) + 'k' : fmtI(v);
   const col = (m, light) => light ? lighten(pal[m], .24) : pal[m];
@@ -4160,10 +4165,11 @@ function chart(k, i, o) {   // rev161: o = { end, hi } draws it on Today - the 7
   for (let d = E - 13; d <= Math.min(newest, E + 7); d++) more.push(d);
   let s = '<svg viewBox="0 0 ' + W + ' ' + (Hh + 32) + '" style="width:100%;display:block;touch-action:pan-y;-webkit-tap-highlight-color:transparent" data-chart="1" data-end="' + E + '" data-slot="' + slot + '" data-newest="' + newest + '">';
   // Lines behind the bars.
-  s += '<line x1="0" x2="' + W + '" y1="' + y(tgt) + '" y2="' + y(tgt) + '" stroke="#E5484D" stroke-width="1" opacity=".8"/>';
   if (avg > 0) s += '<line x1="0" x2="' + W + '" y1="' + y(avg) + '" y2="' + y(avg) + '" stroke="#9A9A9A" stroke-width="1" stroke-dasharray="2 3"/>';
   s += '<defs><clipPath id="' + cid + '"><rect x="0" y="0" width="' + W + '" height="' + (Hh + 32) + '"/></clipPath></defs><g clip-path="url(#' + cid + ')"><g class="cslide">';
-  more.forEach(o => { const j = o - (E - 6), v = j >= 0 && j < 7 ? vals[j] : dayTotals(o)[key], today = o === 0, sel = hs === o, x = gap / 2 + j * slot, over = key !== 'p' && key !== 'w' && isOver(key, v), hl = days.includes(hs) ? sel : today, light = !hl;   // rev63: a tapped day takes the highlight from today
+  // rev586: the red line goes through the middle of each day's bar at that day's own limit, sloping between two days that differ, behind the bars; it slides with them
+  { const p = more.map(o => [gap / 2 + (o - (E - 6)) * slot + bw / 2, y(tAt(o))]), z = p[p.length - 1]; s += '<polyline class="tline" points="' + [[p[0][0] - W, p[0][1]], ...p, [z[0] + W, z[1]]].map(a => a[0].toFixed(1) + ',' + a[1].toFixed(2)).join(' ') + '" fill="none" stroke="#E5484D" stroke-width="1" stroke-linejoin="round" opacity=".8" pointer-events="none"/>'; }
+  more.forEach(o => { const j = o - (E - 6), v = j >= 0 && j < 7 ? vals[j] : dayTotals(o)[key], today = o === 0, sel = hs === o, x = gap / 2 + j * slot, over = key !== 'p' && key !== 'w' && isOver(key, v, o), hl = days.includes(hs) ? sel : today, light = !hl;   // rev63: a tapped day takes the highlight from today
     // rev65: no white lines - the bar is one shape whose colour blends from meal to meal over a short stretch (Walter, 4 Dec)
     let g = '';
     if (v > 0) { const gid = 'hg' + cid + '_' + (j + 20), BL = 2.2; let base = y(0), stops = '';
@@ -4193,7 +4199,7 @@ function chart(k, i, o) {   // rev161: o = { end, hi } draws it on Today - the 7
     const side = cx > 50 ? 'right:calc(' + (100 - xs[j] / W * 100) + '% + 8px)' : 'left:calc(' + ((xs[j] + bw) / W * 100) + '% + 8px)';
     bub = '<div class="htip ' + (cx > 50 ? 'onl' : 'onr') + '" data-id="' + (o ? 'D1.chart' : 'H1') + '.bubble" style="' + side + ';top:' + Math.max(0, y(vals[j]) / (Hh + 32) * 100 - 4) + '%">' +
       '<div style="display:flex;gap:10px;margin-bottom:4px"><b style="flex:1">' + WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + '</b><b>' + fmtI(vals[j]) + ' ' + u + '</b></div>' +
-      [3, 2, 1, 0].filter(m => Math.round(parts[m]) > 0 /* rev387 (Walter, 6 Dec: "If there is a 0 in any of these lines, they just wouldn't appear.") */).map(m => '<div class="r"><i style="background:' + pal[m] + '"></i><span>' + MEALS[MEALK[m]] + '</span>' + fmtI(parts[m]) + '</div>').join('') + '<b class="open" data-on="open:' + tp + '" data-id="' + (o ? 'D1.chart' : 'H1') + '.open">Open this day &rsaquo;</b></div>'; }
+      [3, 2, 1, 0].filter(m => Math.round(parts[m]) > 0 /* rev387 (Walter, 6 Dec: "If there is a 0 in any of these lines, they just wouldn't appear.") */).map(m => '<div class="r"><i style="background:' + pal[m] + '"></i><span>' + MEALS[MEALK[m]] + '</span>' + fmtI(parts[m]) + '</div>').join('') + (steps ? '<div class="r"><i style="background:#E5484D"></i><span>' + (key === 'p' || key === 'w' ? 'Goal' : 'Limit') + '</span>' + fmtI(tAt(tp)) + '</div>' : '') /* rev586: that day's own limit, in a week where it changed */ + '<b class="open" data-on="open:' + tp + '" data-id="' + (o ? 'D1.chart' : 'H1') + '.open">Open this day &rsaquo;</b></div>'; }
   return '<div class="card" data-id="' + (o ? 'D1.chart' : 'H1.' + (i + 2)) + '"><div class="hdr"><div class="sb grow" style="display:flex;align-items:center;gap:8px">' + (key === 'w' ? fic(890, 32) : ic({ kj:642, p:643, f:644, c:645, caf:646 }[key], 32)) + ' ' + nm + ' (' + u + ')</div>' +
     '<div class="avgpill" data-id="' + (o ? 'D1.chart' : 'H1.' + (i + 2)) + '.avg">7 day avg <b>' + fmtI(avg) + ' ' + u + '</b></div></div>' +
     '<div style="position:relative">' + bub + s + '</div>' +
@@ -5007,7 +5013,7 @@ SH.P4 = {
     return { title:L[0], body:'<div class="inp"><input id="p4v" inputmode="numeric" value="' + S.targets[a.k] + '"><span class="u">' + L[1] + '</span></div>' +
       '<div class="g" style="margin-top:8px">' + (a.k === 'caf' ? 'Food Standards Australia New Zealand advises adults to have no more than 400 mg of caffeine a day from all sources, and no more than 200 mg at once. Going over this shows OVER on Today.' : a.k === 'w' ? 'The water you add each day counts towards this. About 2,000 to 2,600 mL suits most adults; more on hot or active days.' : a.k === 'p' ? 'Reaching this, with nothing else over, gives the day a star in the calendar.' : 'Going over this gives the day a red cross in the calendar.') + '</div>',
       foot:'<button class="btn pri full" data-on="save">Save</button>' }; },
-  bind(a) { wire($('sheet'), { save() { const v = +$('p4v').value; if (v > 0) S.targets[a.k] = v; act('Target saved'); pop(); } }); }
+  bind(a) { wire($('sheet'), { save() { const v = +$('p4v').value; tgtSet(a.k, v); act('Target saved'); pop(); } }); }
 };
 // rev135 (Walter, 4 Dec): P6 - the water alarm: on / off, the intake window (1 to 12 hours, 4 to start), and a button that shows
 // what the reminder looks like (in the real app it is a phone notification).
