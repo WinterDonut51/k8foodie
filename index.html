@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev597</title>
+<title>Foodie - Prototype rev598</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -278,6 +278,8 @@ section.doc.show { display:block; }
 .slfold { overflow:hidden; animation:slFold .35s ease forwards; } .slopen { overflow:hidden; animation:slOpen .35s ease; }
 @keyframes slFold { from { max-height:120px; opacity:1; } to { max-height:0; opacity:0; margin-top:0; padding-top:0; padding-bottom:0; border-width:0; } }
 @keyframes slOpen { from { max-height:0; opacity:0; margin-top:0; padding-top:0; padding-bottom:0; } to { max-height:120px; opacity:1; } }
+/* rev598: his own shopping lines, in handwriting: the phone's own handwriting letters (Android "casual"), Ink Free on Windows */
+.hwn, .inp input.hwn { font-family:'Ink Free',casual,'Segoe Print','Comic Sans MS',cursive; color:#1F5FBF; font-size:calc(20px * var(--fs)); line-height:1.25; font-weight:700; overflow-wrap:anywhere; } .hwq { flex:none; max-width:38%; margin-right:6px; text-align:right; } input.hwn { border:0; outline:none; background:none; min-width:0; width:100%; padding:6px 0; } input.hwn::placeholder { color:#8FA9CF; font-weight:400; opacity:1; }
 .btn.txt.slclr { width:52px; height:42px; padding:0; font-size:calc(12px * var(--fs)); line-height:1.15; flex:none; }
 .slpop { animation:slPop .35s ease .15s both; } @keyframes slPop { from { transform:scale(.4); opacity:0; } to { transform:none; opacity:1; } }
 /* rev229: a small wheel (3 rows of 32 px) for the shopping list's days */
@@ -1263,7 +1265,7 @@ function saveState() { if (SAVEHOLD || DRAWFAIL || TAKING) return false;   /* re
     if (!STOREFAIL) { STOREFAIL = true; act('Browser storage refused the diary'); setTimeout(noticesDraw, 0); } diaryNoteSave(); return false; }   /* rev503: the cloud still gets it, from memory */
 }
 function stateObj() {
-  return ({ v:2, hasDemo:true, hasRealPh:true, realSeen:[...new Set(REALSEEN.concat(S.foods.filter(f => f.real).map(f => f.id)))], has53:true, has54:true, has32:true, has32p:true, hasGrp:true, hasArt50:true, hasArt50b:true, hasPrep:true, recSort:N.recSort, foodSort:N.foodSort || 'az', prepSort:N.prepSort || 'made', hasPrepMade:true, recShow:N.recShow || 'kj', prepShow:N.prepShow || 'kj', hasFrozen:true, hasWater:true, hasCafSample:true, hasCafSample2:true, hasCafSample3:true, has266:true, kinds:N.kinds || null, nid, anchor:ANCHOR, rtypes:S.rtypes, prepStore:S.prepStore || [], shop:S.shop || null, days:S.days, foods:S.foods, recipes:S.recipes, labels:S.labels, targets:S.targets, alarms:S.alarms, show:S.show, ends:S.ends, weekStart:S.weekStart, theme:S.theme, sampleOff:true /* rev556: kept so an older copy of the app does not bring its samples back */, showK:S.showK || null /* rev422 */, prepSeen:S.prepSeen || null /* rev430 */, needsFix:S.needsFix || [] /* rev503 */ });   /* rev270: saveState is true when the browser stored it */
+  return ({ v:2, hasDemo:true, hasRealPh:true, realSeen:[...new Set(REALSEEN.concat(S.foods.filter(f => f.real).map(f => f.id)))], has53:true, has54:true, has32:true, has32p:true, hasGrp:true, hasArt50:true, hasArt50b:true, hasPrep:true, recSort:N.recSort, foodSort:N.foodSort || 'az', prepSort:N.prepSort || 'made', hasPrepMade:true, recShow:N.recShow || 'kj', prepShow:N.prepShow || 'kj', hasFrozen:true, hasWater:true, hasCafSample:true, hasCafSample2:true, hasCafSample3:true, has266:true, kinds:N.kinds || null, nid, anchor:ANCHOR, rtypes:S.rtypes, prepStore:S.prepStore || [], shop:S.shop || null, shopNotes:S.shopNotes || [], days:S.days, foods:S.foods, recipes:S.recipes, labels:S.labels, targets:S.targets, alarms:S.alarms, show:S.show, ends:S.ends, weekStart:S.weekStart, theme:S.theme, sampleOff:true /* rev556: kept so an older copy of the app does not bring its samples back */, showK:S.showK || null /* rev422 */, prepSeen:S.prepSeen || null /* rev430 */, needsFix:S.needsFix || [] /* rev503 */ });   /* rev270: saveState is true when the browser stored it */
 }
 // rev503 (Walter, 14 Dec: "only genuinely broken entries go to Needs fixing"): checked read-only against the real diary first - all 327 entries pass.
 // Broken = not an entry, no whole id, no amount (g a number 0 or more), no food and no recipe, or a recipe that is gone with no ingredient copy of its own.
@@ -1281,7 +1283,7 @@ let LOADBAD = null, LOADRAW = null, SAVEHOLD = false, STOREFAIL = false, DRAWFAI
 function loadState() {
   LOADBAD = null; LOADRAW = null; try { LOADRAW = localStorage.getItem(KEY); } catch (e) {}   /* rev503 */
   try { const d = JSON.parse(LOADRAW || 'null'); if (!d || d.v !== 2) return; ANCHOR = d.anchor || '2026-12-05';   /* rev378: a copy saved before rev377 was last used on Sat 5 Dec - its d0 is that day (rev377 wrongly took 2 Dec) */   // rev377   // rev25: v2 = the six-week sample; older saved data is not loaded
-    ['needsFix', 'prepStore', 'shop', 'days', 'foods', 'recipes', 'labels', 'rtypes', 'targets', 'alarms', 'show', 'ends', 'weekStart', 'theme', 'sampleOff', 'sampleAside', 'showK', 'prepSeen'].forEach(k => { if (d[k] != null) S[k] = d[k]; });
+    ['needsFix', 'prepStore', 'shop', 'shopNotes', 'days', 'foods', 'recipes', 'labels', 'rtypes', 'targets', 'alarms', 'show', 'ends', 'weekStart', 'theme', 'sampleOff', 'sampleAside', 'showK', 'prepSeen'].forEach(k => { if (d[k] != null) S[k] = d[k]; });
     nid = Math.max(nid, d.nid || 0); DEMO0 = !d.hasDemo; REALSEEN = d.realSeen || []; REALPH0 = !d.hasRealPh; HAS266 = !!d.has266; KINDS0 = d.kinds || null;   /* rev268: Sample / Current / Past remembered (put into N once N exists) */
     S.foods.forEach(f => { if (!f.cook) f.cook = 1; });
     // rev124: entries changed before rev124 kept the eaten amounts - turn them into whole-recipe amounts (what was eaten stays the same)
@@ -1417,13 +1419,16 @@ function dayTotals(off) { const t = { kj:0, p:0, f:0, c:0, caf:0, w:0 };   /* re
 // rev586 (Walter: "it remembers what the old setting was" / "if you selected six different limits on one day, it would just take the last ... a minute prior to the end of the day"): S.targets[k] is the
 // setting now (today and days ahead); S.targets.past[k] = [['', first], ['2026-12-27', next], ...], each from its date on, one a day - the last one that day. Days before the first change have the first one
 const tgtOn = (k, off) => { const L = off < 0 && S.targets.past && S.targets.past[k]; if (!Array.isArray(L) || !L.length) return S.targets[k]; const d = ymd(dayDate(off)); return L.reduce((v, x) => x[0] <= d ? x[1] : v, L[0][1]); };
-function tgtSet(k, v) { const T = S.targets, old = T[k]; if (!(v > 0) || v === old) return; const A = T.past || (T.past = {}), L = Array.isArray(A[k]) && A[k].length ? A[k] : (A[k] = [['', old]]), d = ymd(new Date()), z = L[L.length - 1];
+// rev598 (Walter, 31 Dec 2026: "we really need to have the targets for the red circle, the green circle, and the star"): S.targets.so / sp = the star's % over a limit and % of the protein goal, go / gp = the green circle's; red = the rest. Not set = MK0, as it always was. Kept per date like the targets, so days gone by keep their marks
+const MK0 = { so:0, sp:100, go:20, gp:75 }, mkOn = (k, off) => { const v = tgtOn(k, off || 0); return v == null ? MK0[k] : v; };
+const overMax = (k, pct, off) => Math.floor((1 + pct / 100) * Math.round(tgtOn(k, off || 0)) + 1e-6), protMin = (pct, off) => Math.round(pct / 100 * tgtOn('p', off || 0));
+function tgtSet(k, v) { const T = S.targets, old = T[k] == null ? MK0[k] : T[k]; if (!(v > 0 || v === 0 && k in MK0) || v === old) return; const A = T.past || (T.past = {}), L = Array.isArray(A[k]) && A[k].length ? A[k] : (A[k] = [['', old]]), d = ymd(new Date()), z = L[L.length - 1];
   T[k] = v; if (z[0] === d) z[1] = v; else L.push([d, v]); if (L.length > 1 && L[L.length - 1][1] === L[L.length - 2][1]) L.pop(); if (L.length === 1) delete A[k]; if (!Object.keys(A).length) delete T.past; }
 const isOver = (k, v, off) => Math.round(v) > Math.round(tgtOn(k, off || 0));
-const proteinMin = off => Math.round(0.75 * tgtOn('p', off || 0));   // rev514: the green / red protein limit
+const proteinMin = off => protMin(mkOn('gp', off), off);   // rev514: the green / red protein limit
 function dayState(off) { const all = dayTotals(off), t = {}, T = {}; for (const k in all) { t[k] = Math.round(all[k]); T[k] = Math.round(tgtOn(k, off)); }   /* rev575 */
-  const gold = t.kj <= T.kj && t.c <= T.c && t.f <= T.f && t.p >= T.p;
-  const green = !gold && t.kj <= 1.2 * T.kj && t.c <= 1.2 * T.c && t.f <= 1.2 * T.f && t.p >= proteinMin(off);
+  const fits = (o, p) => ['kj', 'c', 'f'].every(k => t[k] <= overMax(k, mkOn(o, off), off)) && t.p >= protMin(mkOn(p, off), off);   /* rev598 */
+  const gold = fits('so', 'sp'), green = !gold && fits('go', 'gp');
   return { t: all, gold, green, red: !gold && !green, empty: !(S.days['d' + off] || []).length }; }
 // ===== Navigation: one stack. Page entries replace the tab page; sheet entries slide up over it. =====
 const N = { tab:'D', day:0, sort:null, stack:[], libSeg:'foods', libQ:'', libLab:null, histEnd:0, histSel:null, out:null, recSort:'az' };
@@ -2483,7 +2488,7 @@ SH.D2 = {
       body:'<div class="hdr"><button class="ib" data-id="D2.1" data-on="mo:-1">' + ic(608, 18) + '</button><div class="grow sb" style="text-align:center">' + MN[mo] + ' ' + y +
         '</div><button class="ib" data-id="D2.2" data-on="mo:1">' + ic(609, 18) + '</button></div>' + g +
         '<div class="g" style="margin-top:8px;display:flex;flex-direction:column;gap:2px">' +
-        [[MARK.red, 'Over 20%, or protein under ' + proteinMin() + ' g'], [MARK.circle, 'Within 20%, protein at least ' + proteinMin() + ' g'], [MARK.star, 'All goals met, protein at least ' + Math.round(S.targets.p) + ' g'], ...(S.targets.goalOff ? [] : [[gFlagLeg, '<span data-id="D2.goal.days">' + goalLeftText(G) + '</span>']])].map(([m, t]) => '<span class="d2leg">' + m + '<span>' + t + '</span></span>').join('') + '</div>',   /* rev585: the line "Done keeps the move, X cancels it" is gone (Walter: "It doesn't need that") */   /* rev578 (Walter: "let's get rid of the today tab as well at the bottom"): the back arrow beside the day name goes to today */
+        [[MARK.red, 'Over ' + (mkOn('go') ? mkOn('go') + '%' : 'a limit') + ', or protein under ' + proteinMin() + ' g'], [MARK.circle, (mkOn('go') ? 'Within ' + mkOn('go') + '%' : 'Limits kept') + ', protein at least ' + proteinMin() + ' g'], [MARK.star, (mkOn('so') ? 'Within ' + mkOn('so') + '%' : mkOn('sp') < 100 ? 'Limits kept' : 'All goals met') + ', protein at least ' + protMin(mkOn('sp')) + ' g'], ...(S.targets.goalOff ? [] : [[gFlagLeg, '<span data-id="D2.goal.days">' + goalLeftText(G) + '</span>']])].map(([m, t]) => '<span class="d2leg">' + m + '<span>' + t + '</span></span>').join('') + '</div>',   /* rev585: the line "Done keeps the move, X cancels it" is gone (Walter: "It doesn't need that") */   /* rev578 (Walter: "let's get rid of the today tab as well at the bottom"): the back arrow beside the day name goes to today */
       foot:'<button class="btn pri full" data-id="D2.6" data-on="done">Done</button>' };
   },
   bind(a) { monthSwipe(); wire($('sheet'), {
@@ -4454,7 +4459,7 @@ const acctRow = () => '<div class="lbl">Account</div><div class="card" style="ma
 const DT = 'k8-diary-t';
 let diaryT = (() => { try { return +localStorage.getItem(DT) || 0; } catch (e) { return 0; } })(), diarySeen = 0, diaryOk = false, diaryPushT = 0, diaryLast = null;
 // what counts as a change of your own (the shared foods and their labels are left out - they come from the cloud library)
-const diarySig = () => JSON.stringify([S.days, S.needsFix || [], S.recipes, S.prepStore || [], S.shop || null, S.targets, S.alarms, S.show, S.ends, S.weekStart, S.theme, S.rtypes, !!S.sampleOff, S.showK || null, S.prepSeen || null,
+const diarySig = () => JSON.stringify([S.days, S.needsFix || [], S.recipes, S.prepStore || [], S.shop || null, S.shopNotes || [], S.targets, S.alarms, S.show, S.ends, S.weekStart, S.theme, S.rtypes, !!S.sampleOff, S.showK || null, S.prepSeen || null,
   S.foods.filter(f => !f.real), S.foods.filter(f => f.real).map(f => [f.id, f.icon, String(f.photoUrl || '').startsWith('data:') ? f.photoUrl.length : 0])]);
 function diaryNoteSave() { const s = diarySig(); if (diaryLast === null) { diaryLast = s; return; } if (s === diaryLast) return; diaryLast = s;
   diaryT = Date.now(); try { localStorage.setItem(DT, String(diaryT)); } catch (e) {} clearTimeout(diaryPushT); diaryPushT = setTimeout(diaryPush, 3000); }
@@ -4786,7 +4791,7 @@ P.P1 = {
     let h = '<div class="h1">Profile</div>';   /* rev368 (Walter, 5 Dec: "move the account down ... between preferences and data"): Account comes after Preferences */
     // rev228 (Walter, 4 Dec): the shopping list is the first thing in Profile
     h += '<div class="lbl">Shopping list</div><div class="card" style="margin-top:0" data-id="P1.shop"><div class="row first" data-on="shop">'   /* rev233: titled like Daily targets */ + ic(658, 26) + '<div class="grow"><div>Shopping list</div><div class="g">' +
-      (S.shop ? S.shop.items.length + ' item' + (S.shop.items.length === 1 ? '' : 's') + ' left &middot; made ' + shopDate(S.shop.at) : 'Look ahead and make a list') + '</div></div>' + ic(609, 16) + '</div></div>';
+      (S.shop ? S.shop.items.length + ' item' + (S.shop.items.length === 1 ? '' : 's') + ' left' + (shopN().length ? ' &middot; ' + shopNSay() : '') + ' &middot; made ' + shopDate(S.shop.at) : shopN().length ? shopNSay() : 'Look ahead and make a list') + '</div></div>' + ic(609, 16) + '</div></div>';
     // rev503: entries the load check could not use - kept, never counted, until Walter deletes them
     if ((S.needsFix || []).length) h += '<div class="lbl">Needs fixing</div><div class="card" style="margin-top:0" data-id="P1.fix">' + S.needsFix.map((x, i) => { const e = x.e || {}, nm = e.r != null ? ((recipe(e.r) || {}).n || 'Recipe ' + e.r) : e.f != null ? todayName(food(e.f)) : 'Entry';
       return '<div class="row' + (i ? '' : ' first') + '" data-id="P1.fix.row"><div class="grow"><div>' + esc(nm) + '</div><div class="g">' + esc(x.date + (e.meal ? ' - ' + (MEALS[e.meal] || e.meal) : '') + ' - ' + x.why) + '</div></div><button class="btn sec" data-id="P1.fix.del" data-on="fixDel:' + i + '" style="min-height:32px;padding:0 12px">Delete</button></div>'; }).join('') + '</div>';
@@ -4802,7 +4807,9 @@ P.P1 = {
     h += '<div class="lbl" data-id="P1.goalh">Goal details</div><div class="card" style="margin-top:0" data-id="P1.goal">' +   /* rev583 (Walter: "between alarms and daily targets, it'll have its own entry point there") */
       // rev577 (Walter, 26 Dec: "when you put those dates in, it needs to pop up a little calendar in the profile page"): the goal's dates, above the targets
       // rev584 (Walter: "there should be a toggle off or on. So if someone doesn't want a goal, then they can switch that off and it switches off the whole element"): off hides it all; on again starts a new 60 days from today
-      '<div class="row first" data-id="P1.1go" data-on="goalsw"><span style="width:26px;display:flex;justify-content:center">' + gFlagCal.replace('width="15" height="17"', 'width="19" height="21"') + '</span><div class="grow"><div>Goal</div><div class="g">' + (S.targets.goalOff ? 'Off' : 'Shown on Today and in the calendar') + '</div></div><div class="sw' + (S.targets.goalOff ? '' : ' on') + '" role="switch" aria-checked="' + !S.targets.goalOff + '" aria-label="Goal"></div></div>' + (S.targets.goalOff ? '' :
+      // rev598 (Walter: "maybe they're on the top of that page. So goal details, then they appear, then it goes to goal, goal start" / "Just go star, green circle, red circle"): no small text under the names
+      [['s', 'Star', MARK.star, 24], ['g', 'Green circle', MARK.circle, 20], ['r', 'Red circle', MARK.red, 20]].map(([k, l, m, z], i) => '<div class="row' + (i ? '' : ' first') + '" data-id="P1.1m' + k + '"' + (k === 'r' ? ' style="cursor:default"' : ' data-on="mark:' + k + '"') + '><span style="width:26px;display:flex;justify-content:center;flex:none">' + m.replace(/width="\d+" height="\d+"/, 'width="' + z + '" height="' + z + '"') + '</span><div class="grow">' + l + '</div>' + (k === 'r' ? '' : '<div class="g" style="text-align:right">' + mkOn(k + 'o') + '% &middot; ' + mkOn(k + 'p') + '%</div>' + ic(609, 16)) + '</div>').join('') +
+      '<div class="row" data-id="P1.1go" data-on="goalsw"><span style="width:26px;display:flex;justify-content:center">' + gFlagCal.replace('width="15" height="17"', 'width="19" height="21"') + '</span><div class="grow"><div>Goal</div><div class="g">' + (S.targets.goalOff ? 'Off' : 'Shown on Today and in the calendar') + '</div></div><div class="sw' + (S.targets.goalOff ? '' : ' on') + '" role="switch" aria-checked="' + !S.targets.goalOff + '" aria-label="Goal"></div></div>' + (S.targets.goalOff ? '' :
       // rev584 (Walter: "there should be one in the middle there that says number of days")
       [['s', 'Goal start', gIc(0, 22)], ['n', 'Number of days', gIc(1, 22)], ['e', 'Goal end', gIc(3, 25)]].map(([k, l, i]) => { const G = goalNow(), d = G[k]; return '<div class="row" data-id="P1.1g' + k + '" data-on="' + (k === 'n' ? 'goaln' : 'goal:' + k) + '"><span style="width:26px;display:flex;justify-content:center">' + i + '</span><div class="grow">' + l + '</div><div class="g" style="text-align:right">' + (k === 'n' ? fmt(G.len + 1) + ' days' : gSh(d) + ' ' + d.getFullYear()) + '</div>' + ic(609, 16) + '</div>'; }).join('') +
       // rev579 (Walter: "a little window there which allows you to set the stars or the climb or the oak ... as a drop down to show you which ones they are")
@@ -4832,7 +4839,7 @@ P.P1 = {
     shop() { go('page', 'SL'); },   // rev228
     fixDel(i) { const x = S.needsFix.splice(+i, 1)[0]; act('Deleted a broken entry'); toast('Deleted', () => { S.needsFix.splice(+i, 0, x); render(); }); render(); },   // rev503
     acct() { go('sheet', 'P7'); },   // rev320
-    tgt(k) { go('sheet', 'P4', { k }); }, win(k) { go('sheet', 'D9', { p:{ tmin:Math.round(t2h(S.ends[k]) * 60) }, title:(k === 'b' ? 'Breakfast' : k === 'd' ? 'Dinner' : 'Lunch') + ' ends',   // rev232 (Walter, 4 Dec: "let's make both breakfast ends and lunch ends the same sort of timer that scrolls up in the clock editing window."): the time wheels, any minute (was 5 set times)
+    mark(k) { go('sheet', 'MK', { k }); }, tgt(k) { go('sheet', 'P4', { k }); }, win(k) { go('sheet', 'D9', { p:{ tmin:Math.round(t2h(S.ends[k]) * 60) }, title:(k === 'b' ? 'Breakfast' : k === 'd' ? 'Dinner' : 'Lunch') + ' ends',   // rev232 (Walter, 4 Dec: "let's make both breakfast ends and lunch ends the same sort of timer that scrolls up in the clock editing window."): the time wheels, any minute (was 5 set times)
       done:m => { S.ends[k] = hm(m); act('Meal window ' + k + ' ' + hm(m)); } }); },
     vis(k) { S.show[k] = S.show[k] === false; act((S.show[k] ? 'Showing ' : 'Hiding ') + k + ' on Today'); render(); },   // rev137
     alarm(k) { go('sheet', 'P6', { k }); },   // rev135
@@ -4843,7 +4850,7 @@ P.P1 = {
     // (foods, recipes, labels, recipe types), the diary, meal prep, the shopping list and the settings
     download() { const now = new Date(), p = n => String(n).padStart(2, '0'), day = now.getFullYear() + '-' + p(now.getMonth() + 1) + '-' + p(now.getDate());
       const data = { app:'K8Foodie', format:1, exported:now.toISOString(), build:document.title, foods:S.foods, recipes:S.recipes, labels:S.labels, rtypes:S.rtypes,
-        days:S.days, prepStore:S.prepStore || [], shop:S.shop || null, targets:S.targets, alarms:S.alarms, ends:S.ends, show:S.show, weekStart:S.weekStart, theme:S.theme };
+        days:S.days, prepStore:S.prepStore || [], shop:S.shop || null, shopNotes:S.shopNotes || [], targets:S.targets, alarms:S.alarms, ends:S.ends, show:S.show, weekStart:S.weekStart, theme:S.theme };
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type:'application/json' })), a = document.createElement('a');
       a.href = url; a.download = 'Foodie-data-' + day + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       const n = Object.values(S.days).reduce((s, L) => s + L.length, 0); act('Downloaded all data'); toast('Downloaded ' + S.foods.length + ' foods, ' + S.recipes.length + ' recipes, ' + n + ' diary entries'); },
@@ -5050,14 +5057,15 @@ function goalFit(n) {
   const line = box.querySelector('.gline'), m = nv[nv.length - 1], num = box.querySelector('.gnum');
   if (two) box.style.marginTop = (2 + Math.max(...nb.map(e => R(e).top)) - R(line).top) + 'px';
   if (num) { if (m) { const cs = getComputedStyle(m); num.style.fontSize = cs.fontSize; num.style.fontWeight = cs.fontWeight; num.style.lineHeight = cs.lineHeight; }
-    let w, right, room, gp = 3; const near = 10 * K, nl = end ? 0 : 3;   // rev579 (Walter: "can we bring it closer to the star", then "still pretty far away"): the raised number tucks in over the icon's shoulder
+    let w, right, room, tuck, gp = 3; const near = 10 * K, nl = end ? 0 : 3;   // rev579 (Walter: "can we bring it closer to the star", then "still pretty far away"): the raised number tucks in over the icon's shoulder
     const fg = box.querySelector('.gflag'), nr = document.createRange(); nr.selectNode(h1.firstChild); const lo = below ? Math.min(0, Math.max(R(nr).right + 6, k ? R(k).right + 4 : 0) - R(num.parentElement).left) : 0;   // how far left it may go: under 340 px over the date, up to the day name and the back arrow
     // rev592 (Walter, 31 Dec 2026: "I would like the finish line picture to be there all the time ... let that calendar icon float over the top of the finish line"; it hid on 2 Jan, came back on the 4th, hid on the 5th, came back on the 6th): right of the icon, over the flag if need be,
     // until the calendar reaches the end of the flag; then left of the icon, once and for good. Judged with the widest digits, so a narrow "11" cannot flip it back. Between the two (a narrow phone, no room left yet) it stays right, held at the end of the flag; last of all without the little calendar
     const W0 = Math.min(W, +n.dataset.gw || W), xr = Math.max(sz / 2 - 2, Math.min(W0 - sz / 2 + 2, p * W0)), lim = W + 1.5, wide = () => { const ts = [...num.querySelectorAll('.gfr > span')], was = ts.map(t => t.textContent), full = [day + 1, G.len + 1]; ts.forEach((t, i) => t.textContent = String(full[i]).replace(/\d/g, '0')); const v = R(num).width; ts.forEach((t, i) => t.textContent = was[i]); return v; };   /* rev597: with the days as they are, not the short fraction, so 1/2 cannot hop to the other side for a day */
-    const fit = () => { w = R(num).width; const v = wide(); right = !end && xr + sz / 2 - near + v <= W0 + 1.5; room = xr - sz / 2 - gp + nl - v >= lo - (gp < 3 ? 1 : 0); };
-    fit(); const held = () => !end && !right && !room && x + sz / 2 - near + w - lim <= 9 * K; if (!right && !room && !held()) { num.lastElementChild.style.display = 'none'; gp = 1; fit(); }
-    num.style.left = (right ? Math.min(x + sz / 2 - near, lim - w) : room ? x - sz / 2 - gp + nl - w : Math.min(x + sz / 2 - near, end ? 1e4 : lim - w)) + 'px';
+    const fit = () => { w = R(num).width; const v = wide(); /* rev598 (Walter, 31 Dec 2026: "Should flip before it overlaps it, really, if there's space" / "okay if it overlapped say 30% of the ... flag. But any more than that, and it should flip already"): right of the icon while it is clear of the flag; then left if it fits there; if not it may cover up to 30% of the flag */
+      const over = (xr + sz / 2 - near + v - (W0 + 1.5 - 15 * K)) / (15 * K); room = xr - sz / 2 - gp + nl - v >= lo - (gp < 3 ? 1 : 0); right = !end && (over <= 0 || !room && over <= .3); tuck = !end && !right && !room && xr - sz / 2 + near - v >= lo - 6; };   /* tuck: a tight day - as close over the icon's left shoulder as on its right, and up to 6 px into the page's edge, before the little calendar has to go */
+    fit(); if (!end && !right && !room && !tuck && x + sz / 2 - near + w - (lim - 15 * K) <= 4.5 * K) right = true;   /* a short fraction fits with its calendar */ if (!right && !room && !tuck) { num.lastElementChild.style.display = 'none'; gp = 1; fit(); }
+    num.style.left = (right ? Math.min(x + sz / 2 - near, lim - w) : tuck ? Math.min(Math.max(x - sz / 2 - gp + nl - w, lo - 6), x - sz / 2 + near - w) : room ? x - sz / 2 - gp + nl - w : Math.min(x + sz / 2 - near, end ? 1e4 : lim - w)) + 'px';
     const up = m && nb.length ? R(nb[nb.length - 1]).top - R(m).top : 19; num.style.top = (R(line).top - up - R(num.parentElement).top) + 'px';
     if (below && end) num.style.left = (W - sz - 2 - w) + 'px';
     num.parentElement.style.setProperty('--gl', Math.min(0, parseFloat(num.style.left) || 0) + 'px');   // rev584: on a narrow phone the number can sit left of the bar - the haze reaches it
@@ -5198,11 +5206,24 @@ SH.GDAYS = {
       save() { const n = gdN(a.v); if (!n) { i.focus(); return; } const cur = goalOk(S.targets.goal) ? S.targets.goal : GOAL0; if (a.q || n !== goalNow().len + 1) S.targets.goal = { s:cur.s, e:ymd(gdEndOf(n)) };   /* rev585 (Walter: "if you are resetting the number of days, they should be proportionate"): the stages spread over the new length; a 30/45/60/90 button does it for the same number too */ act('Goal number of days ' + n); pop(); } }); }
 };
 CHGD.GDAYS = a => a.v != null && a.v !== a.v0;
+// rev598: the star's and the green circle's own limits: how far over energy, carbs and fat may go, and how much of the protein goal is needed
+const mkNum = (v, lo) => /^\d{1,3}$/.test(String(v).trim()) && +v >= lo && +v <= 100 ? +v : null;
+const mkSayO = v => { const n = mkNum(v, 0); return n == null ? 'Type 0 to 100.' : 'Energy up to ' + fmt(overMax('kj', n)) + ' kJ, carbs ' + fmt(overMax('c', n)) + ' g, fat ' + fmt(overMax('f', n)) + ' g'; };
+const mkSayP = v => { const n = mkNum(v, 1); return n == null ? 'Type 1 to 100.' : fmt(protMin(n)) + ' g of ' + fmt(Math.round(S.targets.p)) + ' g'; };
+SH.MK = {
+  html(a) { if (a.o == null) { a.o = a.o0 = String(mkOn(a.k + 'o')); a.p = a.p0 = String(mkOn(a.k + 'p')); }
+    const box = (l, id, v, u, say) => '<div class="lbl" style="margin-top:0">' + l + '</div><div class="inp"><input id="' + id + '" data-id="MK.' + id + '" inputmode="numeric" maxlength="3" aria-label="' + l + '" value="' + esc(v) + '"><span class="u" style="white-space:nowrap">' + u + '</span></div><div class="g" id="' + id + 's" style="margin:4px 0 14px">' + say + '</div>';
+    return { title:a.k === 's' ? 'Star' : 'Green circle', body:box('Over a limit by up to', 'mko', a.o, '%', mkSayO(a.o)) + box('Protein at least', 'mkp', a.p, '% of the goal', mkSayP(a.p)),
+      foot:'<button class="btn pri full" data-id="MK.save" data-on="save">Save</button>' }; },
+  bind(a) { const o = $('mko'), p = $('mkp'); o.oninput = () => { a.o = o.value; $('mkos').textContent = mkSayO(a.o); }; p.oninput = () => { a.p = p.value; $('mkps').textContent = mkSayP(a.p); };
+    wire($('sheet'), { save() { const x = mkNum(a.o, 0), y = mkNum(a.p, 1); if (x == null) { o.focus(); return; } if (y == null) { p.focus(); return; } tgtSet(a.k + 'o', x); tgtSet(a.k + 'p', y); act('Day mark ' + a.k + ' ' + x + '% ' + y + '%'); pop(); } }); }
+};
+CHGD.MK = a => a.o != null && (a.o !== a.o0 || a.p !== a.p0);
 // Target editor and meal-window editor (small sheets)
 SH.P4 = {
   html(a) { const L = { kj:['Energy limit', 'kJ'], p:['Protein goal', 'g'], f:['Fat limit', 'g'], c:['Carbs limit', 'g'], caf:['Caffeine limit', 'mg'], w:['Water goal', 'mL'] }[a.k];
     return { title:L[0], body:'<div class="inp"><input id="p4v" inputmode="numeric" value="' + S.targets[a.k] + '"><span class="u">' + L[1] + '</span></div>' +
-      '<div class="g" style="margin-top:8px">' + (a.k === 'caf' ? 'Food Standards Australia New Zealand advises adults to have no more than 400 mg of caffeine a day from all sources, and no more than 200 mg at once. Going over this shows OVER on Today.' : a.k === 'w' ? 'The water you add each day counts towards this. About 2,000 to 2,600 mL suits most adults; more on hot or active days.' : a.k === 'p' ? 'Reaching this, with nothing else over, gives the day a star in the calendar.' : 'Going over this gives the day a red cross in the calendar.') + '</div>',
+      '<div class="g" style="margin-top:8px">' + (a.k === 'caf' ? 'Food Standards Australia New Zealand advises adults to have no more than 400 mg of caffeine a day from all sources, and no more than 200 mg at once. Going over this shows OVER on Today.' : a.k === 'w' ? 'The water you add each day counts towards this. About 2,000 to 2,600 mL suits most adults; more on hot or active days.' : 'The star and circles in the calendar are worked out from this.') + '</div>',
       foot:'<button class="btn pri full" data-on="save">Save</button>' }; },
   bind(a) { wire($('sheet'), { save() { const v = +$('p4v').value; tgtSet(a.k, v); act('Target saved'); pop(); } }); }
 };
@@ -5292,6 +5313,11 @@ function shopRound(g) { const s = g <= 100 ? 5 : g <= 1000 ? 10 : 50; return Mat
 function shopDate(t) { const d = new Date(t); return WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + ' ' + d.getFullYear(); }
 const SHOPD = Array.from({ length:28 }, (_, i) => i + 1);
 const slGen = d => 'Generate ' + d + '-day<br>shopping list';   // rev255: the number follows the wheel
+// rev598 (Walter, 31 Dec 2026: "they're actually in the list. But they're different to generating a shopping list for multiple days forward. It's just a cheat way to get notes in that space"): S.shopNotes = [{ i, t, q }], his own lines in blue handwriting, under a made list in the same table, or alone below the days wheel.
+// Generate joins them; Clear list leaves them; Clear notes (left of Clear list) takes only them. A tap on a line changes its words or gives it an amount
+const shopN = () => S.shopNotes || (S.shopNotes = []), shopNSay = () => shopN().length + ' note' + (shopN().length === 1 ? '' : 's');
+const slNotes = (a, first) => shopN().map((x, i) => '<div class="row' + (first && !i ? ' first' : '') + '" data-id="SL.note" data-on="note:' + x.i + '"><div class="grow hwn">' + esc(x.t) + '</div>' + (x.q ? '<div class="hwn hwq">' + esc(x.q) + '</div>' : '') + '<button class="ib sm" data-id="SL.ndel" data-on="ndel:' + x.i + '" title="Delete">' + ic(616, 16) + '</button></div>').join('') +
+  '<div class="row' + (first && !shopN().length ? ' first' : '') + '" data-id="SL.nrow" style="cursor:text"><input id="slnt" class="grow hwn" data-id="SL.nnew" maxlength="120" enterkeyhint="done" autocomplete="off" placeholder="Write anything..." aria-label="Write a note" value="' + esc(a.nt || '') + '"><button class="ib" data-id="SL.nadd" data-on="nadd" title="Add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>';
 const slPage = () => [...N.stack].reverse().find(e => e.type === 'page' && e.id === 'SL');
 P.SL = {
   // rev229 (Walter, 4 Dec: "the very top, is much smaller and compact ... Your hint text can be in a information eye somewhere." and "it
@@ -5304,6 +5330,7 @@ P.SL = {
   // The new list should say generate 5-day shopping list across 2 lines. 5-day comes from whatever increment is set.")
   html(a) { if (a.days == null) a.days = 5;   /* rev236: always opens at 5 days (Walter, 4 Dec: "make the default shopping list 5 days") */
     let h = '<div class="hdr"><button class="ib" data-id="SL.back" data-on="back">' + ic(606, 18) + '</button><div class="grow sb" style="font-size:calc(17px*var(--fs))">Shopping list</div>' +
+      (shopN().length ? '<button class="btn txt slclr" data-id="SL.nclear" data-on="nclear">Clear<br>notes</button>' : '') +
       (S.shop ? '<button class="btn txt slclr' + (a.pop ? ' slpop' : '') + '" data-id="SL.clear" data-on="clear">Clear<br>list</button>' : '') + '</div>';
     if (!S.shop || a.fold) h += '<div class="card' + (a.fold ? ' slfold' : a.unfold ? ' slopen' : '') + '" style="margin-top:8px;padding:4px 12px;display:flex;align-items:center;gap:8px" data-id="SL.ahead">' +
       '<div class="wheels sm"><div class="wheel" id="whsd" data-id="SL.days">' + SHOPD.map(v => '<div class="' + (v === a.days ? 'on' : '') + '">' + v + '</div>').join('') + '</div>' +
@@ -5316,12 +5343,15 @@ P.SL = {
             '<div class="grow"><div class="nm">' + esc(f.n) + '</div><div class="g nm">' + esc(f.b || '') + (n ? (f.b ? ' &middot; ' : '') + n + ' x ' + fmt(f.sv) + ' ' + u : '') + '</div></div>' +
             '<div class="fig" style="margin-right:6px">' + fmt(n ? n * f.sv : it.g) /* rev230: n x the serve, also for a list made before */ + ' ' + u + '</div>' +
             '<button class="ib sm" data-id="SL.del" data-on="del:' + it.f + '" title="Delete - picked up">' + ic(616, 16) + '</button></div>'; }).join('')
-          : '<div class="row first"><div class="grow g">' + (S.shop.n0 ? 'All picked up - the list is empty.' : 'Nothing is planned from now for ' + S.shop.days + ' day' + (S.shop.days === 1 ? '' : 's') + '.') /* rev236 */ + '</div></div>') + '</div>';
-    }
+          : '<div class="row first"><div class="grow g">' + (S.shop.n0 ? 'All picked up - the list is empty.' : 'Nothing is planned from now for ' + S.shop.days + ' day' + (S.shop.days === 1 ? '' : 's') + '.') /* rev236 */ + '</div></div>') + slNotes(a) + '</div>';
+    } else h += '<div class="lbl">Shopping list</div><div class="card" style="margin-top:0" data-id="SL.list">' + slNotes(a, true) + '</div>';
     return h; },
   bind(a) { const el = $('whsd'); if (el) { el.scrollTop = SHOPD.indexOf(a.days) * 32; wheelOneStep(el, 32) /* rev231 */; let tm;
-      el.onscroll = () => { clearTimeout(tm); tm = setTimeout(() => { const i = Math.max(0, Math.min(SHOPD.length - 1, Math.round(el.scrollTop / 32))); a.days = SHOPD[i]; [...el.children].forEach((c, j) => c.classList.toggle('on', j === i)); if ($('slmake')) $('slmake').innerHTML = slGen(a.days); }, 90); }; }
-    wire($('pa'), { back() { pop(); },
+      el.onscroll = () => { clearTimeout(tm); tm = setTimeout(() => { if (!el.isConnected) return;   /* rev598: a wheel already redrawn (a note was added) reads 0 and made it 1 day */ const i = Math.max(0, Math.min(SHOPD.length - 1, Math.round(el.scrollTop / 32))); a.days = SHOPD[i]; [...el.children].forEach((c, j) => c.classList.toggle('on', j === i)); if ($('slmake')) $('slmake').innerHTML = slGen(a.days); }, 90); }; }
+    const ni = $('slnt'), nadd = () => { const t = ni.value.trim(); if (!t) { a.nt = ''; ni.focus(); return; } const L = shopN(); L.push({ i:L.reduce((m, x) => Math.max(m, x.i), 0) + 1, t }); a.nt = ''; act('Shopping note added'); render(); const n = $('slnt'); if (n) { n.focus({ preventScroll:true }); n.closest('.row').scrollIntoView({ block:'nearest' }); } };
+    if (ni) { ni.oninput = () => { a.nt = ni.value; }; ni.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); nadd(); } }; const nb = ni.parentElement.querySelector('button'); nb.onpointerdown = ev => ev.preventDefault();   /* the keyboard stays up for the next line */ }
+    wire($('pa'), { back() { pop(); }, nadd, nclear() { act('Shopping list Clear notes'); go('sheet', 'SLC', { notes:true }); }, note(i) { go('sheet', 'SLN', { i:+i }); },
+      ndel(id) { const L = shopN(), i = L.findIndex(x => x.i === +id); if (i < 0) return; const it = L.splice(i, 1)[0]; act('Shopping note deleted'); toast('Note deleted', () => { shopN().splice(i, 0, it); }); render(); },
       make() { S.shop = { at:dayDate(0).getTime() /* the app's today */, days:a.days, items:shopCalc(a.days) }; S.shop.n0 = S.shop.items.length;   /* rev236: how many it started with */ act('Shopping list made, ' + a.days + ' days, ' + S.shop.items.length + ' items');
         a.fold = true; a.pop = true; a.unfold = false; render();   // rev255: the list shows, the wheel and button fold away, Clear list pops in
         setTimeout(() => { a.fold = false; a.pop = false; const pe = [...N.stack].reverse().find(e => e.type === 'page'); if (pe && pe.id === 'SL') render(); }, 520); },
@@ -5331,11 +5361,21 @@ P.SL = {
       edit(id) { go('sheet', 'L4', { id:+id }); } }); }
 };
 // rev255: Clear list asks first - Yes clears the list and the wheel with Generate comes back; No does nothing
+// rev598: one note - its words, and an amount if it has one
+SH.SLN = {
+  html(a) { const x = shopN().find(x => x.i === a.i) || { t:'' }; if (a.t == null) { a.t = a.t0 = x.t; a.q = a.q0 = x.q || ''; }
+    return { title:'Note', body:'<div class="inp"><input id="slnv" class="hwn" data-id="SLN.1" maxlength="120" autocomplete="off" aria-label="Note" value="' + esc(a.t) + '"></div><div class="lbl">Amount</div><div class="inp"><input id="slnq" class="hwn" data-id="SLN.2" maxlength="20" autocomplete="off" aria-label="Amount" value="' + esc(a.q) + '"></div>',
+      foot:'<button class="btn pri full" data-id="SLN.save" data-on="save">Save</button>' }; },
+  bind(a) { const t = $('slnv'), q = $('slnq'); t.oninput = () => { a.t = t.value; }; q.oninput = () => { a.q = q.value; };
+    wire($('sheet'), { save() { const x = shopN().find(x => x.i === a.i); if (!a.t.trim()) { t.focus(); return; } if (x) { x.t = a.t.trim(); if (a.q.trim()) x.q = a.q.trim(); else delete x.q; act('Shopping note saved'); } pop(); } }); }
+};
+CHGD.SLN = a => a.t != null && (a.t !== a.t0 || a.q !== a.q0);
 SH.SLC = {
-  html() { return { title:'Are you sure?', body:'<div class="g" data-id="SLC.q" style="padding:2px 0 8px">Clear the whole shopping list?</div>',
+  html(a) { return { title:'Are you sure?', body:'<div class="g" data-id="SLC.q" style="padding:2px 0 8px">' + (a.notes ? 'Clear all your notes?' + (S.shop ? ' The list stays.' : '') : shopN().length ? 'Clear the shopping list? Your notes stay.' : 'Clear the whole shopping list?') + '</div>',
     foot:'<button class="btn txt" data-id="SLC.no" data-on="no" style="flex:1">No</button><button class="btn pri" data-id="SLC.yes" data-on="yes" style="flex:1">Yes</button>' }; },
-  bind() { wire($('sheet'), { no() { act('Clear list - No'); pop(); },
-    yes() { act('Clear list - Yes'); const old = S.shop, pe = slPage(); S.shop = null; if (pe) pe.args.unfold = true;
+  bind(a) { wire($('sheet'), { no() { act('Clear list - No'); pop(); },
+    yes() { if (a.notes) { const was = shopN(); act('Clear notes - Yes'); S.shopNotes = []; toast('Notes cleared', () => { S.shopNotes = was.concat(S.shopNotes); }); pop(); return; }
+      act('Clear list - Yes'); const old = S.shop, pe = slPage(); S.shop = null; if (pe) pe.args.unfold = true;
       toast('Shopping list cleared', () => { S.shop = old; }); pop(); setTimeout(() => { if (pe) pe.args.unfold = false; }, 400); } }); }
 };
 P.P2 = {
