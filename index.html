@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev595</title>
+<title>Foodie - Prototype rev596</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -2046,22 +2046,25 @@ function qtyLs(ps, u) { return ps.flatMap(p => Array(Math.max(1, Math.round(p.k)
 // rev561 (Walter, 25 Dec 2026: "I wonder if the X2 should actually be on the top line. After butternut pumpkin." / "all X numbers are to be on the top line instead of the bottom line now"): the xN sits after the name, never beside the amounts.
 // The Water sort's lines keep theirs after the drink's name and amount, as their top line is the time
 // rev568 (Walter, 25 Dec 2026: "you just press the kilojoules and it just highlights it"; "if they're a child ... you select one, you select all three"; "to turn it off, you have to select and hold it"; cokes: "I've had 11 of them"):
-// e.had = how much of an entry was had. A drink counts its serves (11 cans = 11 taps), a food is one tap for the whole line of a meal, joined foods go with their row
+// e.had = how much of an entry was had. A drink counts its serves (11 cans = 11 taps), a food is one tap for the whole line of a meal, joined foods have their own (rev596)
 // Days before 25 Dec 2026 count as all had ("days prior would be we've had the whole day"); there e.had = 0 means taken off
-function hadOld() { const d = dayDate(N.day); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() < 20261225; }
-function hadV(e, n) { return e.had == null ? (hadOld() ? n : 0) : Math.min(n, Math.max(0, +e.had || 0)); }
+const hadDay = () => { const d = dayDate(N.day); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+function hadOld() { return hadDay() < 20261225; }
+const hadWith = e => e.in != null && hadDay() < 20261231;   /* rev596: up to 30 Dec a joined food without a mark of its own still reads as its row does (26 Dec has five) */
+function hadV(e, n) { if (e.had == null && !hadOld() && hadWith(e)) { const r = hadList().find(x => x.id === e.in); return r && +r.had > 0 ? n : 0; } return e.had == null ? (hadOld() ? n : 0) : Math.min(n, Math.max(0, +e.had || 0)); }
 // e.t stays the planned time; e.ht = when each one was tapped, in order ("when you tap it, that's the new energy timeline of consumption") - only on the day itself, a tap made on a later day has no true time
-function hadPut(e, v, up) { if (v > 0) e.had = v; else if (hadOld()) e.had = 0; else delete e.had;
+function hadPut(e, v, up) { if (v > 0) e.had = v; else if (hadOld() || hadWith(e)) e.had = 0; else delete e.had;
   if (up) { if (isRealToday(N.day)) { const now = Date.now(); if (e.pt == null) e.pt = e.t || 0; e.ht = (e.ht || []).concat(now); e.t = now; } }
   else if (e.ht) { if (!(v > 0)) delete e.ht; else if (e.ht.length > v) e.ht = e.ht.slice(0, v); if (e.ht && e.pt != null) e.t = e.ht[e.ht.length - 1]; else tPlan(e); } }
 // rev573 (Walter, 26 Dec: "it goes in at the planned time ... when you click it as eaten, that's the time that it's logged at"): e.t is the eaten time once
 // tapped, e.pt keeps the planned one; not eaten, or copied, puts the planned time back
 function tPlan(e) { if (e.pt == null) return e; if (e.pt) e.t = e.pt; else delete e.t; delete e.pt; return e; }
 function hadList() { return S.days['d' + N.day] || []; }
-function hadRoot(e, L) { return e.in != null ? L.find(x => x.id === e.in) || e : e; }
+// rev596 (Walter, 31 Dec 2026, weighing the cottage cheese joined under another: "it shouldn't color anything else ... when I press cottage cheese, I don't want to select everything under it anymore. I just want to select that one line"):
+// every line has its own mark, joined or not - this replaces rev568's "you select one, you select all three". A meal is done when every line in it is.
 function hadSteps(e) { if (e.r || e.in != null) return 1; const f = food(e.f); if (!f || !(e.f === 99 || (f.lab || []).some(x => x === 'Drinks' || x === 'Alcohol'))) return 1;
   const n = (e.f === 99 ? waterQty([e]) : qtyOf([e], f, f.ml)).n; return n > 1 && Math.abs(n - Math.round(n)) < 0.01 ? Math.round(n) : 1; }
-function hadUnits(ids) { const L = hadList(), roots = [], U = []; ids.forEach(id => { const e = L.find(x => x.id === id), r = e && hadRoot(e, L); if (r && !roots.includes(r)) roots.push(r); });
+function hadUnits(ids) { const L = hadList(), roots = [], U = []; ids.forEach(id => { const e = L.find(x => x.id === id); if (e && !roots.includes(e)) roots.push(e); });
   roots.forEach(e => { const f = e.r ? null : food(e.f), dr = !!f && (e.f === 99 || (f.lab || []).some(x => x === 'Drinks' || x === 'Alcohol')), u = dr ? null : U.find(x => !x.dr && x.meal === e.meal);
     if (u) u.es.push(e); else U.push({ dr, meal:e.meal, es:[e], n:hadSteps(e) }); });
   const mo = { b:0, l:1, s:2, d:3 }; U.sort((a, b) => a.dr && b.dr ? (a.es[0].t || 0) - (b.es[0].t || 0) : (mo[a.meal] || 0) - (mo[b.meal] || 0));
@@ -2082,8 +2085,8 @@ function tickOut(b, old) { const p = b.querySelector('svg'); old.style.pointerEv
   t.animate([{ transform:'none', opacity:1 }, { transform:'rotate(90deg) scale(.3)', opacity:0 }], { ...o, duration:200, delay:60, easing:'ease-in' }).onfinish = () => old.remove();
   p.animate([{ transform:'rotate(-90deg) scale(.3)', opacity:0 }, { transform:'rotate(8deg) scale(1.2)', opacity:1, offset:.65 }, { transform:'none', opacity:1 }], { duration:320, delay:180, easing:'ease-out', fill:'backwards' }); }
 function hadTap(s, step) { const ids = String(s).split(',').map(Number); if (dayLocked(N.day)) return; if (N.day > 0) { if (step > 0) toast('You can mark this as had on the day'); return; }
-  const U = hadUnits(ids), was = hadOf(ids), u = step > 0 ? U.find(x => x.d < x.n) : U.slice().reverse().find(x => x.d > 0); if (!u) return; const L = hadList(), md = MEALK.filter(mealDone), mb = m => document.querySelector('#pa .card[data-meal="' + m + '"] [data-on="add:' + m + '"]'), od = {}; if (step < 0) md.forEach(m => { const v = mb(m) && mb(m).querySelector('svg'); if (v && v.querySelector('.mtk')) od[m] = v.cloneNode(true); });
-  u.es.forEach(e => { const v = u.dr ? u.d + step : step > 0 ? 1 : 0; if (u.dr || (step > 0) !== (hadV(e, 1) > 0)) hadPut(e, v, step > 0); L.forEach(x => { if (x.in === e.id && (hadV(x, 1) > 0) !== (v > 0)) hadPut(x, v > 0 ? 1 : 0, step > 0); }); });
+  const U = hadUnits(ids), was = hadOf(ids), u = step > 0 ? U.find(x => x.d < x.n) : U.slice().reverse().find(x => x.d > 0); if (!u) return; const md = MEALK.filter(mealDone), mb = m => document.querySelector('#pa .card[data-meal="' + m + '"] [data-on="add:' + m + '"]'), od = {}; if (step < 0) md.forEach(m => { const v = mb(m) && mb(m).querySelector('svg'); if (v && v.querySelector('.mtk')) od[m] = v.cloneNode(true); });
+  u.es.forEach(e => { const v = u.dr ? u.d + step : step > 0 ? 1 : 0; if (u.dr || (step > 0) !== (hadV(e, 1) > 0)) hadPut(e, v, step > 0); });
   const now = hadOf(ids); act('Had ' + now.d + ' of ' + now.n + ' (' + s + ')'); try { if (navigator.vibrate) navigator.vibrate(step > 0 ? 10 : 20); } catch (x) {} render();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) MEALK.forEach(m => { const b = mb(m); if (!b || !b.animate) return; if (step > 0 && !md.includes(m) && mealDone(m) && b.dataset.done) tickIn(b); else if (od[m] && !mealDone(m)) tickOut(b, od[m]); });   /* the tick pops in with the last food, and turns back into the plus */
   const el = [...$('pa').querySelectorAll('.fig[data-had]')].find(x => x.dataset.had === s); if (el && el.classList.contains('had') && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ '--h':was.d / was.n * 100 + '%' }, { '--h':now.d / now.n * 100 + '%' }], { duration:180, easing:'ease-out' }); }
@@ -2238,10 +2241,10 @@ SH.SC = {
   bind(a) { if (!findEntry(a.id)) return;
     wire($('sheet'), { con() { scConnect(true); },
       tare() { if (!scLive()) return; SCL.n = (SCL.n + 1) % 256; SCL.buf = []; act('Scale: tare'); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} scSend([0x0F, SCL.n, 0, 0, 1]); scDraw(); },
-      save() { const x = findEntry(a.id), g = scRnd(SCL.g); if (!x || !(g > 0) || !scStable()) return; const e = x.e, h = scHow(e), L = S.days[x.k], rt = hadRoot(e, L), was = JSON.stringify(L.filter(y => y === e || y === rt || y.in === rt.id)), w0 = e.g;
+      save() { const x = findEntry(a.id), g = scRnd(SCL.g); if (!x || !(g > 0) || !scStable()) return; const e = x.e, h = scHow(e), was = JSON.stringify([e]), w0 = e.g;
         ckSet(e, g, h.c ? h.f : null); if (!(e.q > 1)) { delete e.q; e.tot = true; }   /* 2 eggs stay 2 eggs */ e.wg = e.cooked ? e.cg : e.g; if (e.f === 99 && !e.ht && e.g !== w0) { const n = new Date(); e.t = stampAt(+x.k.slice(1), n.getHours() * 60 + n.getMinutes()); }   /* as Edit water: a changed drink takes the time now */
         act('Weighed ' + h.f.n + ' ' + g + ' ' + h.u); toast(todayName(h.f) + ': ' + fmt(g) + ' ' + h.u, () => JSON.parse(was).forEach(o => { const y = findEntry(o.id); if (!y) return; Object.keys(y.e).forEach(k => delete y.e[k]); Object.assign(y.e, o); })); closeSheets();
-        if (N.day <= 0 && !hadOf([a.id]).d) hadTap(String(a.id), 1); } });   /* "if you press save, then it switches to be eaten as well with a color" - with what is joined to it, as a hold does */
+        if (N.day <= 0 && !hadOf([a.id]).d) hadTap(String(a.id), 1); } });   /* "if you press save, then it switches to be eaten as well with a color" - only this line (rev596) */
     scFit($("scaim"), 46); scDraw(); clearInterval(SCL.tick);
     SCL.tick = setInterval(() => { if (scUp()) { scDraw(); return; } clearInterval(SCL.tick); if (SCL.lock) { SCL.lock.release().catch(() => {}); SCL.lock = null; } }, 200);
     if (!SCL.lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (scUp() && !SCL.lock) SCL.lock = l; else l.release(); l.addEventListener('release', () => { if (SCL.lock === l) SCL.lock = null; }); }).catch(() => {}); }   /* the screen stays on while weighing */
@@ -4523,7 +4526,7 @@ function diarySelfOwn(c) { const mine = (() => { try { return diaryMine(); } cat
   const hp = new Set(cl.prep.concat(bs.prep)), np = m.prep.filter(x => !hp.has(x)).length; if (np) out.push(np + ' meal prep batch' + (np > 1 ? 'es' : ''));
   return out.join(', '); }
 function diaryDiffers(mine, cloud) { const m = diaryOwnView(mine); return diaryHasOwn(m) && stab(m) !== stab(diaryOwnView(cloud)); }
-const diaryGet = async t => { const r = await fetch(CLOUD.url + '/rest/v1/user_data?select=data,changed_at', { headers:diaryH(t), cache:'no-store' }); if (!r.ok) throw new Error('cloud said ' + r.status); return (await r.json())[0] || null; };
+const diaryGet = async t => { const r = await fetch(CLOUD.url + '/rest/v1/user_data?select=data,changed_at,device', { headers:diaryH(t), cache:'no-store' }); if (!r.ok) throw new Error('cloud said ' + r.status); return (await r.json())[0] || null; };
 const sheetOpen = () => N.stack.some(x => x.type === 'sheet');
 // why: 'open' (page opened or signed in), 'front' (came back to the front), 'push' (about to send a change)
 async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryAgain = true; return; }   /* rev504: a save during a check runs straight after it */
@@ -4531,6 +4534,7 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
   if (!t) { diaryChecking = false; if (CS) syncFailed('no sign-in token (offline?)'); return; } let readOk = false;
   try { const c = await diaryGet(t); diaryOk = true; readOk = true; lockFetch(t);   /* rev513 */ if (CS && CS.uid) lsSet(DUID, CS.uid);   /* rev503: remembered on every read, not only on a change */
     if (!c) { if (!diaryT) { diaryT = Date.now(); lsSet(DT, diaryT); } return diarySend(t); }
+    if (sentOwn(c)) { act('The cloud copy is this browser\'s own last save - its answer never came'); diaryMark(c); heldSet(c.data); }   /* rev596 */
     if (!diarySeen && !diarySigC) {   // the first check in rev499 (or just signed in): the rev324 rule - newer changed_at wins
       // rev502: ... unless this browser has changes of its own that the cloud copy doesn't have - then ask, whichever copy is newer, and overwrite nothing
       const mine = (() => { try { return diaryMine(); } catch (e) { return null; } })();
@@ -4556,7 +4560,12 @@ async function diaryCheck(why) { if (diaryChecking) { if (why === 'push') diaryA
     if (diaryUnsaved()) return await diarySend(t);   /* rev504: the check lasts until the save is answered, so a later save waits for it and an older save never lands after a newer one */
   } catch (e) { if (why === 'push') toast('Diary not saved to the cloud - it is kept in this browser'); syncFailed('cloud read failed: ' + (e && e.message || e)); }
   finally { diaryChecking = false; if (readOk && !diaryUnsaved() && !diaryAsk) syncOk(); if (diaryAgain) { diaryAgain = false; setTimeout(diaryPush, 0); } } }
-async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */ const t0 = diaryT;   /* rev513 */
+// rev596 (Walter, 31 Dec 2026: "I keep getting two warnings when it's reloading. I'll keep mine. Can we make that one warning? But also bring forward whatever the reason is"): (1) one bar that says who changed the diary, when, and
+// which foods differ - Keep mine and Reload act straight away, nothing is asked after them; (2) a save whose answer never came back (Foodie closed too soon) is known as this browser's own, no warning; (3) no asking just before a newer Foodie opens.
+const DSENT = 'k8-diary-sent', sentGet = () => { try { const L = JSON.parse(lsGet(DSENT) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } }, sentSig = d => { const x = Object.assign({}, d); delete x.device; return dataSig(stab(x)); };
+function sentNote(t, d) { lsSet(DSENT, JSON.stringify(sentGet().concat([[t, sentSig(d)]]).slice(-8))); }
+const sentOwn = c => +c.changed_at > diarySeen && diarySeen > 0 && sentGet().some(x => x[0] === +c.changed_at && x[1] === sentSig(c.data));   /* the very copy this browser sent, not touched since */
+async function diarySend(t) { clearTimeout(diaryPushT); if (SAVEHOLD) { act('Cloud save held: the diary here did not load properly'); return; } const data = diaryMine(); if (!data) return;   /* rev503 */ const t0 = diaryT;   /* rev513 */ sentNote(t0, data);
   try { const r = await fetch(CLOUD.url + '/rest/v1/user_data?on_conflict=user_id', { method:'POST', headers:Object.assign(diaryH(t), { Prefer:'resolution=merge-duplicates,return=representation' }),
       body:JSON.stringify({ user_id:CS.uid, data, changed_at:diaryT, device:navigator.userAgent.slice(0, 120) }) });
     if (r.ok) { const row = (await r.json())[0]; if (row) diaryMark(row); else { diarySeen = diaryT; lsSet(DSEEN, diarySeen); } heldSet(data); act('Diary saved to the cloud'); syncOk(); if (row) cloudFix(row, data, t0); }   /* rev513 */   /* rev511: held = what was sent */
@@ -4590,9 +4599,20 @@ const SYNCBAR_CSS = 'position:absolute;left:12px;right:12px;bottom:var(--syncb);
 function diaryAskShow(c, first, gap) { diaryAsk = c; if (first !== undefined) { diaryAskFirst = !!first; diaryAskGap = gap || ''; }   /* rev511: gap = why a stuck browser was not sent */ let b = $('syncBar'); if (!b) { b = document.createElement('div'); b.id = 'syncBar'; $('phone').appendChild(b); }
   b.setAttribute('data-id', 'SYNC.bar');
   b.style.cssText = SYNCBAR_CSS;
-  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">' + esc(diaryAskGap || (diaryAskFirst ? 'This browser has changes the cloud doesn\'t' : 'Newer diary in the cloud')) + '</div><button class="btn sec" data-id="SYNC.reload" style="min-height:34px;padding:0 12px">Reload</button><button class="btn pri" data-id="SYNC.keep" style="min-height:34px;padding:0 12px">Keep mine</button>';
-  b.querySelector('[data-id="SYNC.reload"]').onclick = () => diaryReloadAsk(b);
-  b.querySelector('[data-id="SYNC.keep"]').onclick = () => diaryKeepMine(b); }
+  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.35" data-id="SYNC.why"><b>' + (diaryAskFirst || diaryAskGap || !(+c.changed_at > diarySeen) ? 'Your diary here and in the cloud differ' : 'Your diary was changed in two places') + '</b><div>' + esc(diaryWhy(c)) + '</div><div id="syncWhat"></div></div><button class="btn sec" data-id="SYNC.reload" style="min-height:34px;padding:0 12px">Reload</button><button class="btn pri" data-id="SYNC.keep" style="min-height:34px;padding:0 12px">Keep mine</button>';
+  b.querySelector('[data-id="SYNC.reload"]').onclick = () => { act('Sync: reload from the cloud'); const x = diaryAsk; diaryAsk = null; b.remove(); diaryTake(x, 'other'); };   /* rev596: what it drops is already said above it; this browser's copy is kept aside as before */
+  b.querySelector('[data-id="SYNC.keep"]').onclick = () => diaryKeepMine(b);
+  diaryPlan(c).then(p => { const o = $('syncWhat'); if (!o || diaryAsk !== c || !p || !p.al.ok) return; const cl = p.clash, few = (L, n) => L.slice(0, n).join(', ') + (L.length > n ? ' and ' + (L.length - n) + ' more' : '');
+    o.innerHTML = (cl.length ? cl.slice(0, 3).map(q => '<div>' + esc(q.name) + ': <b>' + esc(diaryAmt(q.mine, q.name)) + '</b> here, <b>' + esc(diaryAmt(q.cloud, q.name)) + '</b> in the cloud</div>').join('') + (cl.length > 3 ? '<div>and ' + (cl.length - 3) + ' more</div>' : '') : '') +
+      '<div style="opacity:.75;margin-top:4px">Keep mine: ' + (cl.length ? 'yours for ' + (cl.length > 1 ? 'these' : 'this one') + ', and everything else from both' : 'keeps the changes from both') + '. Reload: drops ' + esc(few(diaryLocalChanges(), 3)) + '.</div>'; }).catch(() => {}); }
+const diaryAmt = (s, n) => String(s).startsWith(n + ' ') ? String(s).slice(n.length + 1) : String(s);
+const diaryWho = d => /claude/i.test(d || '') ? 'Claude' : /android|iphone/i.test(d || '') ? 'the phone' : /windows|macintosh|linux/i.test(d || '') ? 'the computer' : 'another device';
+function diaryWhy(c) { if (diaryAskGap) return diaryAskGap + '.'; if (diaryAskFirst) return 'First look since signing in, and there are changes here the cloud doesn\'t have.';
+  return +c.changed_at > diarySeen ? 'Saved by ' + diaryWho(c.device) + ' at ' + syncWhen(+c.changed_at) + ', while changes made here were not sent yet.' : 'Changes made here never reached the cloud.'; }
+// the Keep mine merge, worked out without storing anything: the bar tells from it what differs, Keep mine then stores it
+async function diaryPlan(x) { let base = null, mine = null; try { base = JSON.parse(localStorage.getItem(diaryAskGap ? DHELD : DBASE) || 'null'); mine = diaryMine(); } catch (e) {}   /* rev511 */
+  if (!mine) return null; const cloud = JSON.parse(JSON.stringify(x.data)), al = diaryAlign(base, mine, cloud); if (!al.ok) return { al }; const moved = diaryIds(base || {}, mine, cloud), clash = [];
+  const merged = await diaryMerge(base || {}, mine, cloud, async (q, m) => { clash.push(q); return m; }); return { al, moved, mine, merged, clash }; }
 // ----- rev499 (Walter, 13 Dec: "It must keep my local edit AND still take the cloud's newer change ... never save my whole stale diary over the cloud") -----
 // Keep mine = a merge, entry by entry, against the base (the cloud copy this device last read or wrote, k8-diary-base):
 //  - an entry (or recipe, or food made here) changed only here -> mine; changed only in the cloud (or added / deleted there) -> the cloud's
@@ -4631,11 +4651,6 @@ async function diaryMerge(base, mine, cloud, ask) { const out = Object.assign({}
     out[k] = same(m, b) ? c : m; if (out[k] === undefined) delete out[k]; }
   delete out.device;   /* rev511 */
   return out; }
-// one question for one entry, on the same bar
-function syncPick(q) { return new Promise(res => { let b = $('syncBar'); if (!b) { b = document.createElement('div'); b.id = 'syncBar'; $('phone').appendChild(b); }
-  b.style.cssText = SYNCBAR_CSS; b.setAttribute('data-id', 'SYNC.pick');
-  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3"><b>' + esc(q.name) + '</b> changed here and in the cloud - keep which?</div><button class="btn sec" data-id="SYNC.pickCloud" style="min-height:34px;padding:0 10px">Cloud: ' + esc(q.cloud) + '</button><button class="btn pri" data-id="SYNC.pickMine" style="min-height:34px;padding:0 10px">Mine: ' + esc(q.mine) + '</button>';
-  b.querySelector('[data-id="SYNC.pickMine"]').onclick = () => res('m'); b.querySelector('[data-id="SYNC.pickCloud"]').onclick = () => res('c'); }); }
 // ----- rev499 (Walter, 13 Dec: "If the anchor differs between my copy and the cloud, merging day by day puts entries on the wrong days" / "Give mine a fresh id above both copies' nid") -----
 // DATES. Day keys count from data.anchor. Before merging, this copy and the base are re-keyed to the cloud's anchor (the same move the page makes each
 // morning: every dN and Meal Prep's stored days shift by the gap). That is only safe when each copy's anchor really matches its keys - checked with the
@@ -4677,14 +4692,11 @@ function diaryDatesAsk(b, mine, cloud, al) { const at = Date.now(); let kept = t
   b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">The dates in your copy and the cloud\'s don\'t line up - <b>nothing merged</b>. ' + (kept ? 'Both copies are kept aside.' : 'They could not be kept aside - this browser won\'t store more (it may be full).') + '</div><button class="btn sec" data-id="SYNC.datesLater" style="min-height:34px;padding:0 12px">Leave both</button><button class="btn pri" data-id="SYNC.datesCloud" style="min-height:34px;padding:0 12px">Use the cloud\'s</button>';
   b.querySelector('[data-id="SYNC.datesLater"]').onclick = () => { b.remove(); toast(kept ? 'Nothing changed - both copies are kept aside' : 'Nothing changed'); };   /* diaryAsk stays set: nothing is sent until Walter decides */
   b.querySelector('[data-id="SYNC.datesCloud"]').onclick = () => { const x = diaryAsk; diaryAsk = null; b.remove(); diaryTake(x, 'other'); }; }
-async function diaryKeepMine(b) { act('Sync: keep mine (merge' + (diaryAskGap ? ', against what this browser really had' : '') + ')'); const x = diaryAsk; let base = null, mine = null;
-  try { base = JSON.parse(localStorage.getItem(diaryAskGap ? DHELD : DBASE) || 'null'); mine = diaryMine(); } catch (e) {}   /* rev511 */
-  if (!mine) return;
-  const cloud = JSON.parse(JSON.stringify(x.data)), al = diaryAlign(base, mine, cloud);
-  if (!al.ok) return diaryDatesAsk(b, diaryMine(), x.data, al);
-  const moved = diaryIds(base || {}, mine, cloud); window.__lastIds = moved; window.__lastAlign = al;
+async function diaryKeepMine(b) { act('Sync: keep mine (merge' + (diaryAskGap ? ', against what this browser really had' : '') + ')'); const x = diaryAsk; if (!x || b.dataset.busy) return; b.dataset.busy = 1;   /* rev596: one press */ const p = await diaryPlan(x); if (!p) return;
+  const { al, moved, mine, merged, clash } = p; if (!al.ok) return diaryDatesAsk(b, diaryMine(), x.data, al);
+  if (clash.length) act('Sync: mine kept for ' + clash.map(q => q.name + ' (cloud ' + diaryAmt(q.cloud, q.name) + ')').join(', ')); window.__lastIds = moved; window.__lastAlign = al;
   if (moved.length) act('Sync: ' + moved.map(o => o.kind + o.from + '->' + o.to).join(', ') + ' (same id added here and in the cloud)');
-  const merged = await diaryMerge(base || {}, mine, cloud, async (q, m, c) => (await syncPick(q)) === 'm' ? m : c);
+
   diaryAsk = null; const bb = $('syncBar'); if (bb) bb.remove();
   try { localStorage.setItem(KEY + '-before-cloud', JSON.stringify(mine)); localStorage.setItem(KEY, JSON.stringify(merged)); } catch (e) { act('Keep mine not stored: browser storage refused it'); toast('Nothing merged - this browser won\'t store the diary (it may be full)'); diaryAsk = x; diaryAskShow(x); return; }   /* rev503 */
   diaryMark(x); diaryT = Math.max(Date.now(), +x.changed_at + 1); lsSet(DT, diaryT); window.__lastMerge = merged;
@@ -4708,11 +4720,6 @@ function diaryChangesVs(cloud, mine) { const flat = d => { const M = new Map(); 
   C.forEach((o, id) => { if (!M.has(id)) out.push(entLabel(o, cloud) + ' (not here)'); });
   if (!same((cloud || {}).recipes, mine.recipes)) out.push('recipe changes');
   return out.length ? out : ['changes made here']; }
-function diaryReloadAsk(b) { const lost = diaryLocalChanges();
-  b.setAttribute('data-id', 'SYNC.reloadAsk');
-  b.innerHTML = '<div style="flex:1 1 100%;line-height:1.3">Reload loses your unsaved ' + (lost.length > 1 ? 'changes' : 'change') + ': <b>' + esc(lost.slice(0, 3).join(', ') + (lost.length > 3 ? ' and ' + (lost.length - 3) + ' more' : '')) + '</b></div><button class="btn sec" data-id="SYNC.back" style="min-height:34px;padding:0 12px">Back</button><button class="btn pri" data-id="SYNC.reloadGo" style="min-height:34px;padding:0 12px">Reload anyway</button>';
-  b.querySelector('[data-id="SYNC.back"]').onclick = () => diaryAskShow(diaryAsk);
-  b.querySelector('[data-id="SYNC.reloadGo"]').onclick = () => { act('Sync: reload from the cloud'); const x = diaryAsk; diaryAsk = null; b.remove(); diaryTake(x, 'other'); }; }
 // the food library: read again when public.foods has a newer updated_at (its foods_touch trigger sets it on every change)
 let foodsMax = '';
 async function foodsCheck() { try { const r = await fetch(CLOUD.url + '/rest/v1/foods?select=updated_at&order=updated_at.desc&limit=1', { cache:'no-store', headers:{ apikey:CLOUD.key } }); if (!r.ok) return;
@@ -4741,7 +4748,7 @@ window.addEventListener('storage', ev => { if (ev.key !== DSEEN || !ev.newValue 
   act('Another copy of the app in this browser has a newer diary (' + ev.newValue + ')'); if (diaryUnsaved()) { diaryCheck('front'); return; } diaryReload(); });
 setTimeout(() => { const w = sessionStorage.getItem('k8-diary-pulled'); if (w) { sessionStorage.removeItem('k8-diary-pulled');
   toast(w === 'merged' ? 'Kept your changes and took the cloud\'s' : w === 'other' ? 'Your diary changed in the cloud - the new copy is shown' : 'Your diary came from the cloud'); }
-  syncFrontT = Date.now(); foodsCheck(); if (CS) diarySync(); }, 900);
+  syncFrontT = Date.now(); foodsCheck(); if (CS) Promise.race([window.__upd || 0, new Promise(r => setTimeout(r, 5000))]).then(() => diarySync()); }, 900);   /* rev596: __upd = the look for a newer Foodie (publish-site.ps1); it never ends when one is about to open */
 // ===== P1 Profile =====
 P.P1 = {
   html() {
@@ -5565,8 +5572,8 @@ window.QC = { S, N, render, go, back, setTab, jumpTo, SCREENS };   // for the au
 </script>
 <script>/* online only: open the newest revision */
 (() => { const mine = +((document.title.match(/rev(\d+)/) || [])[1] || 0);
-  fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' }).then(r => r.text()).then(h => { const m = h.match(/<title>[^<]*rev(\d+)/);
-    if (m && +m[1] > mine) location.replace(location.pathname + '?v=' + m[1] + location.hash); }).catch(() => {}); })();
+  window.__upd = fetch(location.pathname + '?check=' + Date.now(), { cache:'no-store' }).then(r => r.text()).then(h => { const m = h.match(/<title>[^<]*rev(\d+)/);
+    if (m && +m[1] > mine) { location.replace(location.pathname + '?v=' + m[1] + location.hash); return new Promise(() => {}); } }).catch(() => {}); })();
 </script>
 </body>
 </html>
