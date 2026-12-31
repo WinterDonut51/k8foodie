@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev602</title>
+<title>Foodie - Prototype rev603</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -2285,7 +2285,7 @@ SH.SC = {
       foot:'<button class="t" id="sctare" data-id="SC.tare" data-on="tare">Tare</button><button class="s" id="scsave" data-id="SC.save" data-on="save">Save</button>' }; },
   bind(a) { if (!findEntry(a.id)) return;
     wire($('sheet'), { con() { scConnect(true); },
-      tare() { if (!scLive()) return; act('Scale: tare'); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} a.zr = 0; scZero(a); scDraw(); },
+      tare() { if (!scLive()) return; act('Scale: tare'); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} a.add = 0; /* rev603 (Walter, 31 Dec 2026: "If I press tear again, it should clear the 6.3 and go back to zero. And then if I want that back, I would press aim again") */ a.zr = 0; scZero(a); scDraw(); },
       aim() { const x = findEntry(a.id); if (!x) return; a.add = a.add ? 0 : scHow(x.e).aim; try { if (navigator.vibrate) navigator.vibrate(10); } catch (y) {} act('Scale: ' + (a.add ? 'adding to ' + a.add : 'not adding')); scDraw(); },
       save() { const x = findEntry(a.id), g = scSum(a); if (!scUp() || !x || !(scRnd(SCL.g) > 0) || scZeroing(a) || !scStable()) return;   /* rev597: once - a second quick press made Undo go back to the new weight */ const e = x.e, h = scHow(e), was = JSON.stringify([e]), w0 = e.g;
         ckSet(e, g, h.c ? h.f : null); if (!(e.q > 1)) { delete e.q; e.tot = true; }   /* 2 eggs stay 2 eggs */ e.wg = e.cooked ? e.cg : e.g; if (e.f === 99 && !e.ht && e.g !== w0 && +x.k.slice(1) <= 0 /* rev597: weighed ahead, it keeps its planned time */) { const n = new Date(); e.t = stampAt(+x.k.slice(1), n.getHours() * 60 + n.getMinutes()); }   /* as Edit water: a changed drink takes the time now */
