@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev596</title>
+<title>Foodie - Prototype rev597</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -46,7 +46,10 @@ section.doc.show { display:block; }
 .pg { padding:8px 16px 24px; }
 .tabs { position:absolute; left:0; right:0; bottom:0; height:64px; background:#fff; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-around; z-index:5; padding:0 3.5%; }   /* rev69: Today and Profile come in from the edges, half as far as first tried (Walter, 4 Dec) */
 .tab { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:calc(10px * var(--fs)); color:var(--mut); cursor:pointer; width:62px; }
-.tab .ic { padding:3px 12px; border-radius:12px; display:flex; }
+.tab .ic { padding:3px 12px; border-radius:12px; display:flex; position:relative; }
+.tab[data-tab="D"] { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; touch-action:manipulation; } body.sctry .scon-w { animation:sctry .9s ease-in-out infinite alternate; } @keyframes sctry { to { opacity:.35; } }
+.scon-w .swf { fill:#fff; } body.scon .scon-w .swf { fill:var(--v); }
+.scon-w { position:absolute; right:4.75px; bottom:-1.08px; pointer-events:none; }   /* hangs 3.7 px below the clipboard, was 7.3 (Walter: "not quite as big a drop ... maybe half as much") */   /* always there: white, green while connected ("Otherwise, it's just a weight. That's white") - rev597 (Walter, 31 Dec 2026: "when the scales are connected, it would be a little green icon ... half over the checkboard, to the bottom right"; "I like number three", then "actually let's go number two"): shown while the scale is connected */
 .tab .tl { font-size:calc(10.5px * var(--fs)); line-height:1.25; color:#8A857C; white-space:nowrap; }   /* rev354 (Walter, 5 Dec: "returning the text underneath the icons ... much like what you had in concept 4") */
 .tab.on .tl { color:var(--p); font-weight:600; }
 .tab.on { color:var(--p); }
@@ -1636,7 +1639,7 @@ const TABF = {
 function tabIc(k, on) { const c = on ? S.theme.p : '#fff';   /* rev350 (Walter, 5 Dec: "4A"): every open tab fills with the theme colour */
   return '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#1C1C1E" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">' + TABF_354[k].replace(/FC/g, c) + '</svg>'; }   // rev68: the tab icons are 15% bigger and their lines 15% thinner (Walter, 4 Dec)
 function renderTabs() {
-  const t = (k, n, lbl, held) => '<div class="tab' + (N.tab === k ? ' on' : '') + (held ? ' held' : '') + '" data-id="T.' + k + '" data-tab="' + k + '" title="' + lbl + '" aria-label="' + lbl + '"><span class="ic">' + tabIc(k, N.tab === k) + '</span></div>';   /* rev355 (Walter, 5 Dec: "Let's drop the text from below them and increase the size of the icons") */
+  const t = (k, n, lbl, held) => '<div class="tab' + (N.tab === k ? ' on' : '') + (held ? ' held' : '') + '" data-id="T.' + k + '" data-tab="' + k + '" title="' + lbl + '" aria-label="' + lbl + '"><span class="ic">' + tabIc(k, N.tab === k) + (k === 'D' ? SCG : '') + '</span></div>';   /* rev355 (Walter, 5 Dec: "Let's drop the text from below them and increase the size of the icons") */
   $('tabs').innerHTML = t('D', 601, 'Today') + t('L', 602, 'Library') +
     '<div class="create" data-id="T.C" id="createBtn" style="background-color:' + createColour() + '">' + '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-linecap="round"><path d="M12 5v14M5 12h14" stroke="#1C1C1E" stroke-width="5.4"/><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.6"/></svg>'   /* rev50: the white cross outlined in black */ + '</div>' +
     t('H', 604, 'History', HELD.includes('H')) + t('P', 605, 'Profile', HELD.includes('P'));
@@ -2084,7 +2087,7 @@ function tickOut(b, old) { const p = b.querySelector('svg'); old.style.pointerEv
   d.animate([{ transform:'scale(1)' }, { transform:'scale(1.4)', offset:.4 }, { transform:'scale(0)' }], { ...o, duration:220, easing:'ease-in-out' });
   t.animate([{ transform:'none', opacity:1 }, { transform:'rotate(90deg) scale(.3)', opacity:0 }], { ...o, duration:200, delay:60, easing:'ease-in' }).onfinish = () => old.remove();
   p.animate([{ transform:'rotate(-90deg) scale(.3)', opacity:0 }, { transform:'rotate(8deg) scale(1.2)', opacity:1, offset:.65 }, { transform:'none', opacity:1 }], { duration:320, delay:180, easing:'ease-out', fill:'backwards' }); }
-function hadTap(s, step) { const ids = String(s).split(',').map(Number); if (dayLocked(N.day)) return; if (N.day > 0) { if (step > 0) toast('You can mark this as had on the day'); return; }
+function hadTap(s, step) { const ids = String(s).split(',').map(Number); if (dayLocked(N.day)) return; if (N.day > 0) { if (step > 0) toast('You can mark this as had on the day'); return; }   /* rev597 (Walter, on days ahead: "it just comes up with the same thing. You can't mark foods in advance") */
   const U = hadUnits(ids), was = hadOf(ids), u = step > 0 ? U.find(x => x.d < x.n) : U.slice().reverse().find(x => x.d > 0); if (!u) return; const md = MEALK.filter(mealDone), mb = m => document.querySelector('#pa .card[data-meal="' + m + '"] [data-on="add:' + m + '"]'), od = {}; if (step < 0) md.forEach(m => { const v = mb(m) && mb(m).querySelector('svg'); if (v && v.querySelector('.mtk')) od[m] = v.cloneNode(true); });
   u.es.forEach(e => { const v = u.dr ? u.d + step : step > 0 ? 1 : 0; if (u.dr || (step > 0) !== (hadV(e, 1) > 0)) hadPut(e, v, step > 0); });
   const now = hadOf(ids); act('Had ' + now.d + ' of ' + now.n + ' (' + s + ')'); try { if (navigator.vibrate) navigator.vibrate(step > 0 ? 10 : 20); } catch (x) {} render();
@@ -2096,7 +2099,7 @@ function hadNear(el, ev) { if (!el.matches('.row, .ingr') || !ev || !ev.clientX)
 // and it switches off, and then you let go of your finger"): a tap weighs (SC). Held half a second = eaten, the colour comes on; held longer, 1.25 s = not eaten, the colour goes while the finger is still down.
 // In a count (2 of 4) the half second adds one and the longer hold takes one off what it was. What cannot be weighed (recipes, one drink entry of several glasses) still counts up on a tap.
 let HH = null; const hhEnd = () => { if (HH) { clearTimeout(HH.t); if (HH.h) HH.h.classList.remove('prs'); } if (HH && HH.on) N.swipeAt = Date.now(); HH = null; };   /* the tap that ends a hold does nothing */
-document.addEventListener('pointerdown', ev => { hhEnd(); const h = ev.target.closest && ev.target.closest('#pa .fig[data-had]'); if (!h || N.stack.length || ev.button > 0) return; const s = h.dataset.had; HH = { x:ev.clientX, y:ev.clientY, on:false, h }; if (h.dataset.on && N.day <= 0 && !(scLive() && scEs(s).length)) h.classList.add('prs');
+document.addEventListener('pointerdown', ev => { hhEnd(); const h = ev.target.closest && ev.target.closest('#pa .fig[data-had]'); if (!h || N.stack.length || ev.button > 0) return; const s = h.dataset.had; HH = { x:ev.clientX, y:ev.clientY, on:false, h }; if (h.dataset.on && N.day <= 0 && !scTap(s)) h.classList.add('prs');
   const me = HH, h0 = hadOf(s.split(',').map(Number)); HH.t = setTimeout(() => { if (HH !== me) return; HH.on = true; if (h0.d < h0.n) hadTap(s, 1);
     HH.t = setTimeout(() => { if (HH !== me) return; if (h0.d < h0.n) hadTap(s, -1); if (h0.d > 0) hadTap(s, -1); }, 750); }, 500); });
 document.addEventListener('pointermove', ev => { if (HH && !HH.on && Math.hypot(ev.clientX - HH.x, ev.clientY - HH.y) > 8) hhEnd(); });
@@ -2184,6 +2187,7 @@ function drinkRows(list, past, anim) {
 // the small weight goes. (A bigger weight beside the kJ was drawn first; "we can get rid of the scale that we were going to have on the right hand side".) e.wg is saved with the diary, so it also tells what was weighed and what was not.
 const SCB = 'M9 9.100h6a2.400 2.400 0 0 1 2.300 1.700l2.100 7.100a2.500 2.500 0 0 1-2.400 3.200H7a2.500 2.500 0 0 1-2.400-3.200l2.100-7.100A2.400 2.400 0 0 1 9 9.100z';
 const SCW = '<svg viewBox="3.4 1.1 17.2 20.9" fill="none" stroke="#66625B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.350" r="3.400"/><path d="' + SCB + '" fill="#CFCBC2"/></svg>';   /* redrawn: "a smidge rounder ... the eyelet a little bit bigger ... a little bit less dark" */   // "the cartoon one that you had ... close to the grams ... basically the lettering size, top to bottom"
+const SCG = '<svg class="scon-w" data-id="T.scale" viewBox="-3 -3 30 30" width="27.5" height="27.5" fill="#fff" stroke="#1C1C1E" stroke-width="2.09" stroke-linecap="round" stroke-linejoin="round"><g stroke="#fff" stroke-width="5.5"><circle cx="12" cy="5.35" r="3.4"/><path d="' + SCB + '"/></g><circle cx="12" cy="5.35" r="3.4"/><path class="swf" d="' + SCB + '"/></svg>';   /* rev597: the weight on the Today button, green of the food icons, a white edge around it; its line is 1.92 px on screen, the same as the tab icons (Walter: "thicken the lines up a little bit so it matches the icon set") */
 const scEs = ids => String(ids).split(',').map(id => findEntry(+id)).filter(Boolean).map(x => x.e).filter(e => !e.r && food(e.f) && !food(e.f).missing && hadSteps(e) < 2);   /* not one entry of several glasses: weighing one would write over them all */
 const scDone = e => e.wg != null && e.wg === (e.cooked && e.cg != null ? e.cg : e.g);
 function scMark(ids) { const es = scEs(ids); if (!es.length || !es.every(scDone)) return ''; return '<span class="scw done"' + (dayLocked(N.day) || es.every(e => hadV(e, 1) > 0) ? ' style="pointer-events:none"' : ' role="button" data-on="sc:' + ids + '"') + ' data-id="D1.scdone" title="Weighed">' + SCW + '</span>'; }
@@ -2191,8 +2195,26 @@ function scMark(ids) { const es = scEs(ids); if (!es.length || !es.every(scDone)
 function scHow(e) { const f = food(e.f), c = hasCook(f) && (!!f.ml || (!!e.cooked && e.cg != null)); return { f, c, u:f.ml && !c ? 'mL' : 'g', aim:e.cooked && e.cg != null && c ? e.cg : c ? r1(e.g / f.cook) : r1(e.g), raw:g => c ? g * f.cook : g }; }
 const scRnd = g => Math.abs(g) < 10 ? r1(g) || 0 : Math.round(g);   /* tenths only for the small ones (a gram of dill) */
 const SCL = { dev:null, wr:null, st:'off', g:0, at:0, buf:[], q:Promise.resolve(), n:0, hb:0, tick:0, idle:0, busy:false, lock:null };
+// rev597 (Walter, 31 Dec 2026: "any page really, you can hold the checkboard, which is the today icon, and it will be the same as the connect in the half decent scale ... Rather than having to go to profile ... Once it connects, it goes green ... The same delay button that we have for marking foods"):
+// Today held half a second = Connect, from any page, and the page stays as it is. A scale used since Foodie opened, or remembered by the browser, is connected at once; the first time (or after a try that failed) the browser's own list has to come up, which it only allows as the finger lifts. While it tries, the weight fades in and out
+let SHH = null;
+const scPick = () => !SCL.dev || !!SCL.bad;   /* bad = the last try by hand did not find it: choose again */
+async function scGo() { SCL.off = false; const pick = scPick(); document.body.classList.add('sctry'); await scConnect(pick); document.body.classList.remove('sctry'); SCL.bad = !scOn() && !!SCL.dev; return scOn(); }
+const scHeld = () => scGo().then(ok => toast(ok ? 'Scale connected' : SCL.st === 'none' ? 'The scale needs Foodie in Chrome on an Android phone' : 'Scale not connected. Is it switched on?'));
+document.addEventListener('pointerdown', ev => { if (SHH) clearTimeout(SHH.t); SHH = null; const b = ev.target.closest && ev.target.closest('#tabs [data-tab="D"]'); if (!b || ev.button > 0) return; const me = SHH = { x:ev.clientX, y:ev.clientY, on:false, wait:false };
+  me.t = setTimeout(() => { if (SHH !== me) return; me.on = true; try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} act('Today held: scale'); if (scOn()) toast('Scale is connected'); else if (SCL.busy) toast('Looking for the scale'); else if (navigator.bluetooth && scPick()) me.wait = true; else scHeld(); }, 500); }, true);
+document.addEventListener('pointermove', ev => { if (SHH && !SHH.on && Math.hypot(ev.clientX - SHH.x, ev.clientY - SHH.y) > 10) { clearTimeout(SHH.t); SHH = null; } });
+document.addEventListener('pointerup', () => { const h = SHH; SHH = null; if (!h) return; clearTimeout(h.t); if (h.on) { SCL.held = Date.now(); if (h.wait) scHeld(); } });
+document.addEventListener('pointercancel', () => { if (SHH) clearTimeout(SHH.t); SHH = null; });
+document.addEventListener('click', ev => { if (Date.now() - (SCL.held || 0) < 400 && ev.target.closest && ev.target.closest('#tabs')) { SCL.held = 0; ev.stopPropagation(); ev.preventDefault(); } }, true);   /* the tap that ends the hold does not open Today */
+document.addEventListener('contextmenu', ev => { if (ev.target.closest && ev.target.closest('#tabs [data-tab="D"]')) ev.preventDefault(); });
 const scUp = () => !!top_() && top_().type === 'sheet' && top_().id === 'SC';
 const scLive = () => SCL.st === 'on' && Date.now() - SCL.at < 1500;
+// rev597 (Walter, 31 Dec 2026: "have a dig through the app and just see if there's any more bugs with the scales"): scOn = connected, even when the signal misses a moment - a tap then still opens the window (it was marking the food eaten)
+const scOn = () => SCL.st === 'on';
+// rev597 (Walter, 31 Dec 2026, tomorrow's overnight oats: "it doesn't mark it as eaten. It just puts the little scale on ... it could be multiple days in advance"; on the day: "If the scale is active, you might want to weigh it again. So you would have to
+// hold it a little bit ... If the scale's off, then it's just a click"): scale connected = a tap weighs, weighed ahead or not, and half a second's hold eats it; not connected = a tap eats it. Days ahead: connected = a tap weighs and leaves it not eaten; eating is marked on the day only
+const scTap = ids => scOn() && scEs(ids).length > 0;
 function scStable() { if (!scLive()) return false; const now = Date.now(), b = SCL.buf.filter(x => now - x.t <= 1000), v = b.map(x => x.g); return b.length >= 5 && now - b[0].t >= 700 && Math.max(...v) - Math.min(...v) < 0.35; }
 function scPacket(d) { if (!d || d.byteLength < 7 || d.getUint8(0) !== 3 || (d.getUint8(1) !== 0xCE && d.getUint8(1) !== 0xCA)) return; const now = Date.now(); SCL.g = d.getInt16(2) / 10; SCL.at = now; SCL.buf.push({ t:now, g:SCL.g }); while (SCL.buf.length && now - SCL.buf[0].t > 1500) SCL.buf.shift(); scDraw(); }
 function scSend(b) { const x = [3].concat(b); x.push(x.reduce((p, c) => p ^ c, 0)); const w = SCL.wr; if (!w) return Promise.resolve(false);
@@ -2205,24 +2227,32 @@ async function scConnect(pick) {
     if (!SCL.dev || pick) { SCL.st = 'ask'; scDraw(); const d = await navigator.bluetooth.requestDevice({ filters:[{ namePrefix:'Decent Scale' }], optionalServices:[0xfff0] }); scUse(d); }
     SCL.st = 'con'; scDraw(); const d = SCL.dev; let tm;
     const late = new Promise((_, no) => { tm = setTimeout(() => { try { d.gatt.disconnect(); } catch (x) {} no(new Error('timeout')); }, 15000); });
-    await Promise.race([late, (async () => { const s = await d.gatt.connect(), v = await s.getPrimaryService(0xfff0), r = await v.getCharacteristic(0xfff4), wr = await v.getCharacteristic(0x36f5);
+    await Promise.race([late, (async () => { const s = await d.gatt.connect().catch(async e => { if (!SCL.old || !d.watchAdvertisements) throw e; await scHear(d); return d.gatt.connect(); }), v = await s.getPrimaryService(0xfff0), r = await v.getCharacteristic(0xfff4), wr = await v.getCharacteristic(0x36f5);
       r.addEventListener('characteristicvaluechanged', ev => scPacket(ev.target.value)); await r.startNotifications(); SCL.wr = wr; })()]).finally(() => clearTimeout(tm));
-    SCL.buf = []; SCL.st = 'on'; act('Scale connected'); scDraw();
-    await scSend([0x0A, 1, 1, 0, 1]);   /* its lights on; it weighs only after it has been written to */
-    clearInterval(SCL.hb); SCL.hb = setInterval(() => scSend([0x0A, 3, 0xFF, 0xFF, 0]), 2000);   /* it lets go of a phone that is quiet for 5 s */
+    SCL.buf = []; SCL.at = 0; await scSend([0x0A, 1, 1, 0, 1]);   /* its lights on; it weighs only after it has been written to */
+    for (let i = 0; i < 100 && !SCL.at && d.gatt.connected; i++) await new Promise(r => setTimeout(r, 50));   /* rev597: connected = numbers are coming in */
+    if (!SCL.at || !d.gatt.connected) { try { d.gatt.disconnect(); } catch (x) {} throw new Error(SCL.at ? 'dropped while connecting' : 'no numbers from the scale'); }
+    SCL.st = 'on'; SCL.off = false; act('Scale connected'); scDraw();
+    let at0 = 0, miss = 0; clearInterval(SCL.hb); SCL.hb = setInterval(() => { miss = document.hidden || SCL.at !== at0 ? 0 : miss + 1; at0 = SCL.at;
+      if (miss > 2) { act('Scale silent - connecting again'); scOff('fail'); try { d.gatt.disconnect(); } catch (x) {} setTimeout(scQuiet, 1000); return; }   /* rev597: switched off or flat without saying so: 6 to 8 s without a number */
+      scSend([0x0A, 3, 0xFF, 0xFF, 0]); }, 2000);   /* it lets go of a phone that is quiet for 5 s */
     if (N.tab === 'P' && !N.stack.length) render();
   } catch (e) { act('Scale: ' + (e && e.message || e)); scOff('fail'); } finally { SCL.busy = false; }
 }
-function scUse(d) { if (SCL.dev === d) return; SCL.dev = d; d.addEventListener('gattserverdisconnected', () => { if (SCL.dev !== d || SCL.busy) return; act('Scale disconnected'); scOff('fail'); }); }
-if (navigator.bluetooth && navigator.bluetooth.getDevices) navigator.bluetooth.getDevices().then(L => { const d = L.find(x => /^Decent Scale/.test(x.name || '')); if (d && !SCL.dev) scUse(d); }).catch(() => {});   /* where the browser remembers the scale, no choosing again */
+// a scale remembered from an earlier visit: the browser may have to hear it once before it can connect
+async function scHear(d) { const ac = new AbortController(); let tm; try { await new Promise((yes, no) => { d.addEventListener('advertisementreceived', yes, { once:true }); tm = setTimeout(() => no(new Error('not heard')), 9000); d.watchAdvertisements({ signal:ac.signal }).catch(no); }); } finally { clearTimeout(tm); ac.abort(); } }
+function scUse(d) { if (SCL.dev === d) return; SCL.dev = d; d.addEventListener('gattserverdisconnected', () => { if (SCL.dev !== d || SCL.busy || SCL.st !== 'on') return;   /* let go on purpose: stays off, no choosing again */ act('Scale disconnected'); scOff('fail'); setTimeout(scQuiet, 1500);   /* rev597: looked for at once, then every half minute */ }); }
+if (navigator.bluetooth && navigator.bluetooth.getDevices) navigator.bluetooth.getDevices().then(L => { const d = L.find(x => /^Decent Scale/.test(x.name || '')); if (d && !SCL.dev) { scUse(d); SCL.old = true; setTimeout(scQuiet, 500); } }).catch(() => {});   /* where the browser remembers the scale, no choosing again */
 // chosen once (Profile > Kitchen scale), it stays connected while Foodie is on the screen, and is looked for again by itself every half minute; two minutes after Foodie is left it is let go (its battery)
 function scQuiet() { if (SCL.dev && !SCL.off && SCL.st !== 'on' && !SCL.busy && !document.hidden) scConnect(); }
 setInterval(scQuiet, 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) scRest(); else { clearTimeout(SCL.idle); scQuiet(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) scRest(); else { clearTimeout(SCL.idle); scQuiet(); if (scUp()) scAwake(); } });
+// the screen stays on while weighing; the phone drops this whenever Foodie is left, so it is asked for again on coming back (rev597)
+function scAwake() { if (SCL.lock || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(l => { if (scUp() && !SCL.lock) SCL.lock = l; else l.release(); l.addEventListener('release', () => { if (SCL.lock === l) SCL.lock = null; }); }).catch(() => {}); }
 const scSays = () => !navigator.bluetooth ? 'Needs Foodie in Chrome on an Android phone' : SCL.st === 'on' ? 'Connected - tap a food\'s number on Today to weigh it' : SCL.st === 'con' || SCL.st === 'ask' ? 'Connecting...' : SCL.dev && !SCL.off ? 'Not nearby or switched off' : 'Not connected - a tap marks food eaten';
 function scRest() { clearTimeout(SCL.idle); SCL.idle = setTimeout(() => { if (!document.hidden) return; const d = SCL.dev; scOff('off'); try { if (d) d.gatt.disconnect(); } catch (x) {} act('Scale let go'); }, 120000); }
 function scOpen(ids) { const es = scEs(ids), e = es.find(x => !(hadV(x, 1) > 0) && !scDone(x)) || es.find(x => !(hadV(x, 1) > 0)) || es.find(x => !scDone(x)) || es[0]; if (!e || dayLocked(N.day)) return; act('Weigh ' + food(e.f).n); clearTimeout(SCL.idle); go('sheet', 'SC', { id:e.id, k:N.sort || showK() }); scConnect(); }
-function scDraw() { const sh = $('sheet'); if (!scUp() || !sh || sh.dataset.screen !== 'SC' || !$('scn')) return; const a = top_().args, x = findEntry(a.id); if (!x) return; const h = scHow(x.e), on = scLive(), g = scRnd(SCL.g), ok = on && g > 0 && scStable(), st = SCL.st;
+function scDraw() { document.body.classList.toggle('scon', scOn()); const sh = $('sheet'); if (!scUp() || !sh || sh.dataset.screen !== 'SC' || !$('scn')) return; const a = top_().args, x = findEntry(a.id); if (!x) return; const h = scHow(x.e), on = scLive(), g = scRnd(SCL.g), ok = on && g > 0 && scStable(), st = SCL.st;
   $('sclb').textContent = on ? 'On the scale' : st === 'on' ? 'Waiting for the scale' : st === 'con' ? 'Connecting...' : st === 'ask' ? 'Choose your scale' : st === 'none' ? 'No Bluetooth here' : 'Scale not connected';
   $('sccon').style.display = st === 'fail' || st === 'off' ? '' : 'none'; $('scno').style.display = st === 'none' ? '' : 'none'; $('scn').style.display = on || st === 'on' || st === 'con' || st === 'ask' ? '' : 'none';
   const v = a.k === 'w' ? ((h.f.lab || []).includes('Drinks') ? h.raw(g) : 0) : (h.f.v[a.k] || 0) * h.raw(g) / 100, tx = on ? fmt(g) : '-', kt = on ? fmtI(Math.max(0, v)) + ' ' + NB[a.k][1] : '';
@@ -2241,13 +2271,13 @@ SH.SC = {
   bind(a) { if (!findEntry(a.id)) return;
     wire($('sheet'), { con() { scConnect(true); },
       tare() { if (!scLive()) return; SCL.n = (SCL.n + 1) % 256; SCL.buf = []; act('Scale: tare'); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) {} scSend([0x0F, SCL.n, 0, 0, 1]); scDraw(); },
-      save() { const x = findEntry(a.id), g = scRnd(SCL.g); if (!x || !(g > 0) || !scStable()) return; const e = x.e, h = scHow(e), was = JSON.stringify([e]), w0 = e.g;
-        ckSet(e, g, h.c ? h.f : null); if (!(e.q > 1)) { delete e.q; e.tot = true; }   /* 2 eggs stay 2 eggs */ e.wg = e.cooked ? e.cg : e.g; if (e.f === 99 && !e.ht && e.g !== w0) { const n = new Date(); e.t = stampAt(+x.k.slice(1), n.getHours() * 60 + n.getMinutes()); }   /* as Edit water: a changed drink takes the time now */
+      save() { const x = findEntry(a.id), g = scRnd(SCL.g); if (!scUp() || !x || !(g > 0) || !scStable()) return;   /* rev597: once - a second quick press made Undo go back to the new weight */ const e = x.e, h = scHow(e), was = JSON.stringify([e]), w0 = e.g;
+        ckSet(e, g, h.c ? h.f : null); if (!(e.q > 1)) { delete e.q; e.tot = true; }   /* 2 eggs stay 2 eggs */ e.wg = e.cooked ? e.cg : e.g; if (e.f === 99 && !e.ht && e.g !== w0 && +x.k.slice(1) <= 0 /* rev597: weighed ahead, it keeps its planned time */) { const n = new Date(); e.t = stampAt(+x.k.slice(1), n.getHours() * 60 + n.getMinutes()); }   /* as Edit water: a changed drink takes the time now */
         act('Weighed ' + h.f.n + ' ' + g + ' ' + h.u); toast(todayName(h.f) + ': ' + fmt(g) + ' ' + h.u, () => JSON.parse(was).forEach(o => { const y = findEntry(o.id); if (!y) return; Object.keys(y.e).forEach(k => delete y.e[k]); Object.assign(y.e, o); })); closeSheets();
         if (N.day <= 0 && !hadOf([a.id]).d) hadTap(String(a.id), 1); } });   /* "if you press save, then it switches to be eaten as well with a color" - only this line (rev596) */
     scFit($("scaim"), 46); scDraw(); clearInterval(SCL.tick);
     SCL.tick = setInterval(() => { if (scUp()) { scDraw(); return; } clearInterval(SCL.tick); if (SCL.lock) { SCL.lock.release().catch(() => {}); SCL.lock = null; } }, 200);
-    if (!SCL.lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (scUp() && !SCL.lock) SCL.lock = l; else l.release(); l.addEventListener('release', () => { if (SCL.lock === l) SCL.lock = null; }); }).catch(() => {}); }   /* the screen stays on while weighing */
+    scAwake(); }
 };
 function openPart(p) { if (p.src.n == null) go('sheet', 'D3', { id:p.src.e }); else go('sheet', 'D6', { ids:[p.src.e], n:p.src.n }); }
 // rev19: a recipe row's ingredients, scaled to the portion logged, indented under the row
@@ -2348,7 +2378,7 @@ P.D1 = {
       frow(key) { const g = foodGroups(S.days['d' + N.day] || []).find(x => x.key === key), fid = parseInt(key, 10); if (!g) return; act('Opened combined ' + food(fid).n + (g.ck ? ' cooked' : '') + ' (' + g.ps.length + ')');
         g.ps.length === 1 ? openPart(g.ps[0]) : go('sheet', 'D7', { f:fid, key }); },   /* rev519: the key says cooked or raw */   // rev108
       ingE(s) { const [ids, n] = s.split('|'); act('Opened ingredient ' + n); go('sheet', 'D6', { ids:ids.split(',').map(Number), n:+n }); },
-      had(ids) { if (scLive() && scEs(ids).length) scOpen(ids); else hadTap(ids, 1); },   /* rev568; rev595: a tap weighs while the scale is connected; "if the scale isn't nearby and we're not connected, then tapping it marks it as done" */ sc(ids) { scOpen(ids); },   /* rev595 */
+      had(ids) { if (scTap(ids)) scOpen(ids); else hadTap(ids, 1); },   /* rev568; rev595: a tap weighs while the scale is connected; "if the scale isn't nearby and we're not connected, then tapping it marks it as done" */ sc(ids) { scOpen(ids); },   /* rev595 */
       row(ids) { dayRowOpen(ids.split(',').map(Number)); },   /* rev520: the same as a swipe to this row */
       copy(ids) { ids = ids.split(',').map(Number); const src = (S.days['d' + N.day] || []).filter(x => ids.includes(x.id) || ids.includes(x.in)) /* rev274: its joined foods come too */; const T = S.days.d0 = S.days.d0 || [];
         const bc = batchCopy(src), add = bc.add; if (!add.length) { toast('None left in that batch'); render(); return; } T.push(...add); act('Copied to today');   /* rev501: a meal prep row takes one serve from its batch */
@@ -4817,7 +4847,7 @@ P.P1 = {
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type:'application/json' })), a = document.createElement('a');
       a.href = url; a.download = 'Foodie-data-' + day + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       const n = Object.values(S.days).reduce((s, L) => s + L.length, 0); act('Downloaded all data'); toast('Downloaded ' + S.foods.length + ' foods, ' + S.recipes.length + ' recipes, ' + n + ' diary entries'); },
-    scale() { if (SCL.st === 'on') { SCL.off = true; const d = SCL.dev; scOff('off'); try { d.gatt.disconnect(); } catch (x) {} act('Scale disconnected by hand'); render(); return; } SCL.off = false; const p = scConnect(!SCL.dev || SCL.st === 'fail'); if ($('scsay')) $('scsay').textContent = scSays(); p.then(() => { if (N.tab === 'P' && !N.stack.length) render(); }); },   /* rev595 */
+    scale() { if (SCL.st === 'on') { SCL.off = true; const d = SCL.dev; scOff('off'); try { d.gatt.disconnect(); } catch (x) {} act('Scale disconnected by hand'); render(); return; } const p = scGo(); if ($('scsay')) $('scsay').textContent = scSays(); p.then(() => { if (N.tab === 'P' && !N.stack.length) render(); }); },   /* rev595 */
     gsets() { N.gsOpen = !N.gsOpen; act('Goal icons ' + (N.gsOpen ? 'opened' : 'closed')); render(); }, gset(k) { if (GSETS[k]) S.targets.gset = k; N.gsOpen = false; act('Goal icons: ' + gSet().n); render(); },   /* rev579 */
     goalsw() { const T = S.targets, old = T.goal ? JSON.parse(JSON.stringify(T.goal)) : null, was = !!T.goalOff, back = () => { if (old) T.goal = old; else delete T.goal; if (was) T.goalOff = true; else delete T.goalOff; };
       // Walter: "It just starts from today with a default of 60 days. That's all it does"; the chosen icons stay
@@ -4983,6 +5013,7 @@ const gCal = '<svg width="14" height="14" viewBox="2 2 20 20" fill="none" stroke
 // rev578 (Walter: "a diagonal fraction for the total amount of days ... rather than have days left, it should be days done")
 // rev579 (Walter: "55 is it", "the bottom line has got to be in alignment with the bottom", "the 107 sits a little higher", "that should be black"): the slash is 55 degrees; its foot and the total stand on the caffeine figure's
 // line, its top is level with the top of the days done. .98em = the fraction's height; a digit is .714 of its size
+const gLow = (a, b) => { let x = a, y = b; while (y) [x, y] = [y, x % y]; return [a / (x || 1), b / (x || 1)]; };   /* rev597 (Walter, 31 Dec 2026: "if it was 30 over 60, it would just say one half. So the most simplest fraction that is of whole numbers"); the days themselves stay in its title */
 const gFrac = (a, b) => '<span class="gfr" style="white-space:nowrap"><span style="font-size:.82em;line-height:0;position:relative;top:-.48em">' + a + '</span><svg class="gsl" viewBox="0 0 6.3 10" style="display:inline-block;width:.617em;height:.98em;margin:0 -.04em 0 -.06em;vertical-align:0;overflow:visible" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M0 9.5L6.3 .5"/></svg><span style="font-size:.82em;line-height:0">' + b + '</span></span>';
 const gBase = e => { const z = document.createElement('span'); z.style.cssText = 'display:inline-block;width:0;height:0'; e.insertBefore(z, e.firstChild); const y = z.getBoundingClientRect().bottom; z.remove(); return y; };
 // fitMetrics measures the heading without the bar and the back badge, then goalFit puts them in: the date goes level with row 2, "Today" with row 1's icons, the bar with row 3's bars
@@ -5014,7 +5045,7 @@ function goalFit(n) {
   box.innerHTML = '<div class="ghit' + (below ? ' low' : '') + '" role="button" aria-label="Goal details" style="cursor:pointer;position:absolute;left:0;top:0;width:' + W + 'px;height:31px"><i class="gline" style="position:absolute;left:0;top:21px;width:100%;height:4px;border-radius:2px;background:#E0DCD4;overflow:hidden"><i style="display:block;height:100%;border-radius:2px;width:' + (p * 100) + '%;background:' + gSet().c[i] + '"></i></i>' +
     (end ? '' : '<span class="gflag" style="position:absolute;right:-1.5px;top:' + (29 - 21 * K) + 'px;opacity:.36">' + gFlagBar.replace('width="15" height="21"', 'width="' + 15 * K + '" height="' + 21 * K + '"') + '</span>') +
     '<span class="gstar" data-id="D1.goal.' + (end ? 'cup' : 'star') + '" style="position:absolute;left:' + (x - sz / 2) + 'px;top:' + (23 - sz / 2 - (end ? 4 : 1) * K) + 'px' + (left ? '' : ';cursor:pointer') + '">' + gIc(i, sz) + '</span>' +
-    (left ? '<span class="nv gnum" data-id="D1.goal.days" title="' + (day + 1) + ' of ' + (G.len + 1) + ' days done" aria-label="' + (day + 1) + ' of ' + (G.len + 1) + ' days done" style="position:absolute;top:0;left:0;white-space:nowrap;cursor:pointer">' + gFrac(day + 1, G.len + 1) + gCal.replace('width="14" height="14"', 'width="' + 16 * K + '" height="' + 16 * K + '"').replace('vertical-align:-1.5px', 'vertical-align:calc(.49em - ' + 8.2 * K + 'px)') + '</span>' : '') + '</div>';
+    (left ? '<span class="nv gnum" data-id="D1.goal.days" title="' + (day + 1) + ' of ' + (G.len + 1) + ' days done" aria-label="' + (day + 1) + ' of ' + (G.len + 1) + ' days done" style="position:absolute;top:0;left:0;white-space:nowrap;cursor:pointer">' + gFrac(...gLow(day + 1, G.len + 1)) + gCal.replace('width="14" height="14"', 'width="' + 16 * K + '" height="' + 16 * K + '"').replace('vertical-align:-1.5px', 'vertical-align:calc(.49em - ' + 8.2 * K + 'px)') + '</span>' : '') + '</div>';
   box.firstElementChild.onclick = ev => { ev.stopPropagation(); if (Date.now() - (N.swipeAt || 0) < 400) return; tapHaze(ev.currentTarget, goalOpen); };   // rev583: the whole strip, the number too (was the calendar)
   const line = box.querySelector('.gline'), m = nv[nv.length - 1], num = box.querySelector('.gnum');
   if (two) box.style.marginTop = (2 + Math.max(...nb.map(e => R(e).top)) - R(line).top) + 'px';
@@ -5023,7 +5054,7 @@ function goalFit(n) {
     const fg = box.querySelector('.gflag'), nr = document.createRange(); nr.selectNode(h1.firstChild); const lo = below ? Math.min(0, Math.max(R(nr).right + 6, k ? R(k).right + 4 : 0) - R(num.parentElement).left) : 0;   // how far left it may go: under 340 px over the date, up to the day name and the back arrow
     // rev592 (Walter, 31 Dec 2026: "I would like the finish line picture to be there all the time ... let that calendar icon float over the top of the finish line"; it hid on 2 Jan, came back on the 4th, hid on the 5th, came back on the 6th): right of the icon, over the flag if need be,
     // until the calendar reaches the end of the flag; then left of the icon, once and for good. Judged with the widest digits, so a narrow "11" cannot flip it back. Between the two (a narrow phone, no room left yet) it stays right, held at the end of the flag; last of all without the little calendar
-    const W0 = Math.min(W, +n.dataset.gw || W), xr = Math.max(sz / 2 - 2, Math.min(W0 - sz / 2 + 2, p * W0)), lim = W + 1.5, wide = () => { const t = num.querySelector('.gfr > span'), was = t.textContent; t.textContent = was.replace(/\d/g, '0'); const v = R(num).width; t.textContent = was; return v; };
+    const W0 = Math.min(W, +n.dataset.gw || W), xr = Math.max(sz / 2 - 2, Math.min(W0 - sz / 2 + 2, p * W0)), lim = W + 1.5, wide = () => { const ts = [...num.querySelectorAll('.gfr > span')], was = ts.map(t => t.textContent), full = [day + 1, G.len + 1]; ts.forEach((t, i) => t.textContent = String(full[i]).replace(/\d/g, '0')); const v = R(num).width; ts.forEach((t, i) => t.textContent = was[i]); return v; };   /* rev597: with the days as they are, not the short fraction, so 1/2 cannot hop to the other side for a day */
     const fit = () => { w = R(num).width; const v = wide(); right = !end && xr + sz / 2 - near + v <= W0 + 1.5; room = xr - sz / 2 - gp + nl - v >= lo - (gp < 3 ? 1 : 0); };
     fit(); const held = () => !end && !right && !room && x + sz / 2 - near + w - lim <= 9 * K; if (!right && !room && !held()) { num.lastElementChild.style.display = 'none'; gp = 1; fit(); }
     num.style.left = (right ? Math.min(x + sz / 2 - near, lim - w) : room ? x - sz / 2 - gp + nl - w : Math.min(x + sz / 2 - near, end ? 1e4 : lim - w)) + 'px';
