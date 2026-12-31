@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev601</title>
+<title>Foodie - Prototype rev602</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -1266,7 +1266,7 @@ function saveState() { if (SAVEHOLD || DRAWFAIL || TAKING) return false;   /* re
     if (!STOREFAIL) { STOREFAIL = true; act('Browser storage refused the diary'); setTimeout(noticesDraw, 0); } diaryNoteSave(); return false; }   /* rev503: the cloud still gets it, from memory */
 }
 function stateObj() {
-  return ({ v:2, hasDemo:true, hasRealPh:true, realSeen:[...new Set(REALSEEN.concat(S.foods.filter(f => f.real).map(f => f.id)))], has53:true, has54:true, has32:true, has32p:true, hasGrp:true, hasArt50:true, hasArt50b:true, hasPrep:true, recSort:N.recSort, foodSort:N.foodSort || 'az', prepSort:N.prepSort || 'made', hasPrepMade:true, recShow:N.recShow || 'kj', prepShow:N.prepShow || 'kj', hasFrozen:true, hasWater:true, hasCafSample:true, hasCafSample2:true, hasCafSample3:true, has266:true, kinds:N.kinds || null, nid, anchor:ANCHOR, rtypes:S.rtypes, prepStore:S.prepStore || [], shop:S.shop || null, shopNotes:S.shopNotes || [], scale:S.scale || null, days:S.days, foods:S.foods, recipes:S.recipes, labels:S.labels, targets:S.targets, alarms:S.alarms, show:S.show, ends:S.ends, weekStart:S.weekStart, theme:S.theme, sampleOff:true /* rev556: kept so an older copy of the app does not bring its samples back */, showK:S.showK || null /* rev422 */, prepSeen:S.prepSeen || null /* rev430 */, needsFix:S.needsFix || [] /* rev503 */ });   /* rev270: saveState is true when the browser stored it */
+  return ({ v:2, hasDemo:true, hasRealPh:true, realSeen:[...new Set(REALSEEN.concat(S.foods.filter(f => f.real).map(f => f.id)))], has53:true, has54:true, has32:true, has32p:true, hasGrp:true, hasArt50:true, hasArt50b:true, hasPrep:true, recSort:N.recSort, foodSort:N.foodSort || 'recent', hasRecent:true, prepSort:N.prepSort || 'made', hasPrepMade:true, recShow:N.recShow || 'kj', prepShow:N.prepShow || 'kj', hasFrozen:true, hasWater:true, hasCafSample:true, hasCafSample2:true, hasCafSample3:true, has266:true, kinds:N.kinds || null, nid, anchor:ANCHOR, rtypes:S.rtypes, prepStore:S.prepStore || [], shop:S.shop || null, shopNotes:S.shopNotes || [], scale:S.scale || null, days:S.days, foods:S.foods, recipes:S.recipes, labels:S.labels, targets:S.targets, alarms:S.alarms, show:S.show, ends:S.ends, weekStart:S.weekStart, theme:S.theme, sampleOff:true /* rev556: kept so an older copy of the app does not bring its samples back */, showK:S.showK || null /* rev422 */, prepSeen:S.prepSeen || null /* rev430 */, needsFix:S.needsFix || [] /* rev503 */ });   /* rev270: saveState is true when the browser stored it */
 }
 // rev503 (Walter, 14 Dec: "only genuinely broken entries go to Needs fixing"): checked read-only against the real diary first - all 327 entries pass.
 // Broken = not an entry, no whole id, no amount (g a number 0 or more), no food and no recipe, or a recipe that is gone with no ingredient copy of its own.
@@ -1435,7 +1435,7 @@ function dayState(off) { const all = dayTotals(off), t = {}, T = {}; for (const 
 const N = { tab:'D', day:0, sort:null, stack:[], libSeg:'foods', libQ:'', libLab:null, histEnd:0, histSel:null, out:null, recSort:'az' };
 // rev395: the remembered sorts from the saved copy (moved here from loadState)
 if (LOADED) {
-    if (LOADED.recSort) N.recSort = LOADED.recSort; if (LOADED.foodSort) N.foodSort = LOADED.foodSort; if (LOADED.prepSort && LOADED.hasPrepMade) N.prepSort = LOADED.prepSort;
+    if (LOADED.recSort) N.recSort = LOADED.recSort; if (LOADED.foodSort && LOADED.hasRecent /* rev602: Recent is the new start, once */) N.foodSort = LOADED.foodSort; if (LOADED.prepSort && LOADED.hasPrepMade) N.prepSort = LOADED.prepSort;
     // rev216: the kJ / protein sorts became the toggle - a saved one turns into the toggle's setting and the sort goes back to its default
     if (LOADED.recShow) N.recShow = LOADED.recShow; if (LOADED.prepShow) N.prepShow = LOADED.prepShow;
     if (N.recSort === 'kj' || N.recSort === 'p') { N.recShow = N.recSort; N.recSort = 'az'; }
@@ -3283,11 +3283,20 @@ SH.C2 = {
 };
 // ===== L1 Foods / L2 Recipes =====
 // Recipes sort (Step 5.3): A-Z, Last used, Rating (highest first), Newest. The choice is remembered (N.recSort).
-function lastUsed(r) { let best = -9999; for (const k in S.days) if (S.days[k].some(e => e.r === r.id)) best = Math.max(best, +k.slice(1)); return best; }
+let LHM = null; const lhMap = () => { if (!LHM) { LHM = lastHad(); queueMicrotask(() => { LHM = null; }); } return LHM; };   /* rev602: worked out once per drawing */
+function lastUsed(r) { return lhMap().get('r' + r.id) || 0; }   /* rev602: the same rule as the foods - it also counted meals only planned for days ahead */
 // rev219 (Walter, 4 Dec: "Let's rename this list in the recipes. A-Z, Last had, H-L, Newest, Meal Count."): Recipes' own names - Meal Prep
 // keeps A-Z, Rating (highest first), Frequency (see PSORT)
 // rev352: the Foods sort (Walter, 5 Dec: "Frequency, A to Z, new to old") - frequency = times logged in the diary; new to old = the newest food first (higher id)
-const FSORT = { freq:['Frequency', (a, b) => timesLogged({ id:b.id }) - timesLogged({ id:a.id }) || todayName(a).localeCompare(todayName(b))], az:['A to Z', (a, b) => todayName(a).localeCompare(todayName(b))], newest:['New to old', (a, b) => b.id - a.id] };
+// rev602 (Walter, 31 Dec 2026: "I would love a button that said recent, and basically it puts it in order of last had" / "I'd actually prefer the recent one to be the default"): the food last had is first - by itself or inside a recipe. Only what was had counts (rev568's rule: every day before 25 Dec 2026, marked foods since), never what is only planned; foods never had come last, A to Z
+function lastHad() { const m = new Map(), now = realToday();
+  for (const k in S.days) { const d = new Date(dayDate(+k.slice(1))), iso = ymd(d), L = S.days[k]; if (iso > now) continue; d.setHours(0, 0, 0, 0); const d0 = d.getTime();
+    L.forEach(e => { const r = e.had == null && e.in != null && iso >= '2026-12-25' && iso < '2026-12-31' ? L.find(x => x.id === e.in) : null, had = e.had != null ? +e.had > 0 : iso < '2026-12-25' || !!(r && +r.had > 0); if (!had) return;
+      const t = d0 + Math.max(0, Math.min(28 * 3600e3 - 1, ((e.ht && e.ht.length ? e.ht[e.ht.length - 1] : e.t) || d0) - d0)), put = f => { if (!(m.get(f) >= t)) m.set(f, t); };   /* a day runs to 4 am */
+      if (e.r != null) put('r' + e.r); if (e.r == null) put(e.f); else if (e.ings || recipe(e.r)) entryIngs(e).forEach(i => { if (i.g > 0) put(i.f); }); }); }
+  return m; }
+function foodSorter() { const k = FSORT[N.foodSort] ? N.foodSort : 'recent'; if (k !== 'recent') return FSORT[k][1]; const m = lhMap(); return (a, b) => (m.get(b.id) || 0) - (m.get(a.id) || 0) || todayName(a).localeCompare(todayName(b)); }
+const FSORT = { recent:['Last had' /* "Last had is probably a better word than recent ... we've already got the recipes done" */], freq:['Frequency', (a, b) => timesLogged({ id:b.id }) - timesLogged({ id:a.id }) || todayName(a).localeCompare(todayName(b))], az:['A to Z', (a, b) => todayName(a).localeCompare(todayName(b))], newest:['New to old', (a, b) => b.id - a.id] };
 // rev353 (Walter, 5 Dec - "Given there is an animation between the library foods and recipe selector of the tag and sort, I think now it's a little
 // funny" ... "My pick is A and B together"): A - the white pill glides from the old tab to the new one; B - everything under the switch slides in
 // from the side you went toward (Recipes from the right, Foods from the left) and fades in
@@ -3335,7 +3344,7 @@ P.L1 = {
     if (!rec) {
       h += kindChips('L1.kind') + '<div class="chips" style="margin-top:10px" data-id="L1.5">' + locChips(l => (N.libLab || LALL) === l, true) + '</div>';   /* rev306: Not verified is the switch under the photos switch */   /* rev286: the kinds row moved above */   /* rev267 */
       const list = S.foods.filter(f => hasQ(foodWords(f), q) && (!N.libLab || q || hasLoc(f, N.libLab)) && (f.id === 99 ? !!q : kindShown(f)))   /* rev349 (Walter, 5 Dec: "When in grid mode like this, just showing current, the water shouldn't be shown below like this. It should be hiding."): no Water tile in the photo grid unless you search for it */   /* rev267: kinds; a search looks in every location */
-        .sort(FSORT[N.foodSort] ? FSORT[N.foodSort][1] : FSORT.az[1]);   /* rev352 */
+        .sort(foodSorter());   /* rev352 */
       h += '<div class="card" data-id="L1.7">' + (list.length || audTiles(q) ? '<div class="pgrid">' + audTiles(q) /* rev539 */ + list.map(f => photoTile(f, 'open:' + f.id, 'L1.7.tile')).join('') + '</div>'   /* rev535: always the photo grid */
         : '<div class="g">' + (N.useUp && !q ? 'Nothing marked Use up' + (N.libLab ? ' in ' + N.libLab : '') + '.' : 'No foods match.') + '</div>') + '</div>';
       h += '<div class="g" style="margin-top:8px">' + S.foods.filter(f => f.ver && !f.demo && f.id !== 99).length + ' of ' + S.foods.filter(f => !f.demo && f.id !== 99).length + ' foods verified (green = checked against the packet).</div>';   /* rev258 */
@@ -3362,7 +3371,7 @@ P.L1 = {
   }
 };
 SH.L7 = {
-  html(a) { const pr = a && a.prep, fd = a && a.food, SO = fd ? FSORT : pr ? PSORT : RSORT, cur = fd ? (FSORT[N.foodSort] ? N.foodSort : 'az') : pr ? (PSORT[N.prepSort] ? N.prepSort : 'made') : N.recSort;   // rev352: fd = Library Foods   // rev210: Meal Prep and Recipes each remember their own sort; rev211: Made date for Meal Prep only
+  html(a) { const pr = a && a.prep, fd = a && a.food, SO = fd ? FSORT : pr ? PSORT : RSORT, cur = fd ? (FSORT[N.foodSort] ? N.foodSort : 'recent') : pr ? (PSORT[N.prepSort] ? N.prepSort : 'made') : N.recSort;   // rev352: fd = Library Foods   // rev210: Meal Prep and Recipes each remember their own sort; rev211: Made date for Meal Prep only
     const sw = (pr ? N.prepShow : N.recShow) || 'kj';   // rev216 (Walter, 4 Dec: "Let's just make it a toggle. Between kilojoule and grams of protein."): the words under the name
     return { title:fd ? 'Sort foods' : pr ? 'Sort meal prep' : 'Sort recipes', body:Object.keys(SO).map((k, i) => '<div class="row' + (i ? '' : ' first') + '" data-id="L7.' + (i + 1) + '" data-on="pick:' + k + '"><div class="grow">' +
       SO[k][0] + '</div>' + (cur === k ? ic(618, 18, S.theme.p) : '') + '</div>').join('') +
