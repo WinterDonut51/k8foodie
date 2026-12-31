@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev603</title>
+<title>Foodie - Prototype rev604</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -481,7 +481,11 @@ body.fs .revtag { top:2px; }
 .nblock.nside.two .ncell.wide { grid-column:1 / -1; } .nblock.nside.two .ncell.wide > span { flex:1; } .nblock.nside.two .ncell.wide .nbar { width:auto; }   /* rev138 */
 .hdr:has(> .nside) > .grow .sub { white-space:nowrap; }
 .drow { display:flex; align-items:center; gap:6px; } .drow .ib.rnd { width:30px; height:30px; min-width:30px; min-height:30px; padding:0; margin:0; flex:none; }    /* rev567 */
-.gback.ib.rnd { position:absolute; right:-9px; top:-3px; width:20px; height:20px; min-width:0; min-height:0; padding:0; margin:0; border-radius:50%; background:var(--soft); border:1px solid var(--line); /* rev593 (Walter, 31 Dec 2026: "I actually like option B"): the grey of the + with the meal card's border, was white with a black line */ box-shadow:0 0 0 2px var(--bg, #F9F7F3); display:flex; align-items:center; justify-content:center; } .gback::before { content:""; position:absolute; inset:-11px -8px -9px -11px; } .gback.full::before { inset:-9px -7px -4px -6px; }   /* rev577 (Walter: "maybe the icon floats over the tail of the word"): a bigger tap area than it looks */
+/* rev604 (Walter, 31 Dec 2026: "have the purple background that you've got in Rev 169 and get rid of the back arrow" / "It creates another button, and that whole button is then pressable"): on any day but today the day's name is the way back to today; the date is the calendar, the goal line the goal */
+.h1.dret { isolation:isolate; } .h1.dret::before { content:''; position:absolute; z-index:-1; left:-4px; top:var(--rt, 2px); width:var(--rw, 0px); height:var(--rh, 36px); border-radius:12px; background:color-mix(in srgb, var(--p) 14%, #fff); pointer-events:none; } .h1.dret:active::before { background:color-mix(in srgb, var(--p) 38%, #fff); } .h1.dret::after { content:''; position:absolute; inset:-14px 0 0 -16px; }
+/* rev604 (Walter: "when the calendar's open, can we have the same purple for the date? So that you can sort of see it through the tinted background"): the day name's purple, behind the date, for as long as the calendar is up */
+body:has(#sheet[data-screen="D2"]) #pa .dcal::after { background:color-mix(in srgb, var(--p) 14%, #fff); left:-4px; top:calc(var(--dc, 60px) - 14px); width:calc(var(--dw2, 0px) + 8px); height:28px; }
+.dcal:has(.dret)::after { top:var(--dy, 40px); width:calc(var(--dw2, 0px) + 14px); height:calc(var(--dh, 0px) - var(--dy, 40px) + 2px); }
 .hdr:has(> .nside) > .grow .sub { color:var(--ink); }   /* rev577: the same colour as the metric text */
 /* rev15 phone mode: on a phone-sized screen the app fills the screen; no frame, notes or fake status bar */
 .sbar .fsgo, .sbar .sys { display:none; }
@@ -648,7 +652,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
 /* rev584 (Walter: "It actually highlights the entire left hand side, day included. It doesn't have a purple haze"): the phone's own tap highlight off, a purple haze on just the part that is pressed */
 .dtop, .dtop * { -webkit-tap-highlight-color:transparent; } .dcal { isolation:isolate; }
 .dcal::after { content:''; position:absolute; z-index:-1; left:-8px; top:-3px; width:calc(var(--dw, 0px) + 14px); height:calc(var(--dh, 0px) + 5px); border-radius:12px; pointer-events:none; }
-.dcal.hz::after, .dcal:active:not(:has(.ghit:active, .gback:active, .ghit.hz))::after { background:color-mix(in srgb, var(--p) 14%, #fff); }
+.dcal.hz::after, .dcal:active:not(:has(.ghit:active, .dret:active, .ghit.hz))::after { background:color-mix(in srgb, var(--p) 14%, #fff); }
 .ghit::after { content:''; position:absolute; z-index:-1; inset:-5px -8px -2px calc(var(--gl, 0px) - 8px); border-radius:12px; pointer-events:none; }   /* the same room left and right, clear of the window under it, the numbers' own corners */
 .ghit.hz .gstar > svg, .ghit:active .gstar > svg { --hzc:color-mix(in srgb, var(--p) 14%, #fff); filter:drop-shadow(1.1px 0 0 var(--hzc)) drop-shadow(-1.1px 0 0 var(--hzc)) drop-shadow(0 1.1px 0 var(--hzc)) drop-shadow(0 -1.1px 0 var(--hzc)); }   /* Walter: "The purple tinge should cover that white. Boundary layer" */
 .ghit.hz::after, .ghit:active::after { background:color-mix(in srgb, var(--p) 14%, #fff); }
@@ -1544,7 +1548,7 @@ function askSave(leave, then) { const t = N.stack.length ? top_() : null; if (!c
 let TAPE = null, TAPX = 0, TAPY = 0;   // rev585 (Walter: "it's only for a very short moment. It just needs to highlight in purple"): light purple from the moment the finger lands, no wait at all
 function tapHaze(el, run) { TAPE = null; if (el) el.classList.remove('hz'); run(); }
 const tapOff = () => { if (TAPE) { TAPE.classList.remove('hz'); TAPE = null; } };
-document.addEventListener('pointerdown', ev => { tapOff(); const t = ev.target.closest && !ev.target.closest('.gback') && ev.target.closest('#pa .ghit, #pa .dcal'); if (!t || !ev.isPrimary || N.stack.length) return; TAPE = t; TAPX = ev.clientX; TAPY = ev.clientY; t.classList.add('hz'); }, true);
+document.addEventListener('pointerdown', ev => { tapOff(); const t = ev.target.closest && !ev.target.closest('.dret') && ev.target.closest('#pa .ghit, #pa .dcal'); if (!t || !ev.isPrimary || N.stack.length) return; TAPE = t; TAPX = ev.clientX; TAPY = ev.clientY; t.classList.add('hz'); }, true);
 document.addEventListener('pointermove', ev => { if (TAPE && Math.hypot(ev.clientX - TAPX, ev.clientY - TAPY) > 10) tapOff(); }, true);   // a swipe or a scroll is not a tap
 document.addEventListener('pointercancel', tapOff, true); document.addEventListener('pointerup', () => { const t = TAPE; if (t) setTimeout(() => { if (TAPE === t) tapOff(); }, 80); }, true);
 function goalOpen() { act('Goal strip: goal details'); setTab('P'); const pa = $('pa'), h = pa.querySelector('[data-id="P1.goalh"]'); if (h) pa.scrollTop += h.getBoundingClientRect().top - pa.getBoundingClientRect().top - 12; }
@@ -2093,9 +2097,14 @@ function tickOut(b, old) { const p = b.querySelector('svg'); old.style.pointerEv
   d.animate([{ transform:'scale(1)' }, { transform:'scale(1.4)', offset:.4 }, { transform:'scale(0)' }], { ...o, duration:220, easing:'ease-in-out' });
   t.animate([{ transform:'none', opacity:1 }, { transform:'rotate(90deg) scale(.3)', opacity:0 }], { ...o, duration:200, delay:60, easing:'ease-in' }).onfinish = () => old.remove();
   p.animate([{ transform:'rotate(-90deg) scale(.3)', opacity:0 }, { transform:'rotate(8deg) scale(1.2)', opacity:1, offset:.65 }, { transform:'none', opacity:1 }], { duration:320, delay:180, easing:'ease-out', fill:'backwards' }); }
-function hadTap(s, step) { const ids = String(s).split(',').map(Number); if (dayLocked(N.day)) return; if (N.day > 0) { if (step > 0) toast('You can mark this as had on the day'); return; }   /* rev597 (Walter, on days ahead: "it just comes up with the same thing. You can't mark foods in advance") */
-  const U = hadUnits(ids), was = hadOf(ids), u = step > 0 ? U.find(x => x.d < x.n) : U.slice().reverse().find(x => x.d > 0); if (!u) return; const md = MEALK.filter(mealDone), mb = m => document.querySelector('#pa .card[data-meal="' + m + '"] [data-on="add:' + m + '"]'), od = {}; if (step < 0) md.forEach(m => { const v = mb(m) && mb(m).querySelector('svg'); if (v && v.querySelector('.mtk')) od[m] = v.cloneNode(true); });
-  u.es.forEach(e => { const v = u.dr ? u.d + step : step > 0 ? 1 : 0; if (u.dr || (step > 0) !== (hadV(e, 1) > 0)) hadPut(e, v, step > 0); });
+// rev604 (Walter, 31 Dec 2026: "selecting the master or the parent should turn everything underneath it. But I should be able to switch the children off or on independently as well ... if I turned it off, it would clear the whole lot"):
+// the row takes the foods joined under it along, on and off; each of those still has its own mark. own = the scale's Save, which marks only the line that was weighed (rev596). In a sorted list nothing sits under anything, so each line is on its own there.
+function hadKids(ids) { if (N.sort) return []; const L = hadList(), got = new Set(ids), out = []; for (let i = 0, n = 1; n && i < 5; i++) { n = 0; L.forEach(e => { if (e.in != null && got.has(e.in) && !got.has(e.id)) { got.add(e.id); out.push(e); n++; } }); } return out; }
+function hadShort(ids) { return hadKids(ids).some(e => !(hadV(e, 1) > 0)); }
+function hadTap(s, step, own) { const ids = String(s).split(',').map(Number); if (dayLocked(N.day)) return; if (N.day > 0) { if (step > 0) toast('You can mark this as had on the day'); return; }   /* rev597 (Walter, on days ahead: "it just comes up with the same thing. You can't mark foods in advance") */
+  const U = hadUnits(ids), was = hadOf(ids), u = step > 0 ? U.find(x => x.d < x.n) : U.slice().reverse().find(x => x.d > 0), kids = own ? [] : hadKids(ids).map(e => [e, hadV(e, 1) > 0]); if (!u && !(step > 0 && kids.some(k => !k[1]))) return; const md = MEALK.filter(mealDone), mb = m => document.querySelector('#pa .card[data-meal="' + m + '"] [data-on="add:' + m + '"]'), od = {}; if (step < 0) md.forEach(m => { const v = mb(m) && mb(m).querySelector('svg'); if (v && v.querySelector('.mtk')) od[m] = v.cloneNode(true); });
+  if (u) u.es.forEach(e => { const v = u.dr ? u.d + step : step > 0 ? 1 : 0; if (u.dr || (step > 0) !== (hadV(e, 1) > 0)) hadPut(e, v, step > 0); });
+  if (step > 0 || !hadOf(ids).d) kids.forEach(k => { if ((step > 0) !== k[1]) hadPut(k[0], step > 0 ? 1 : 0, step > 0); });   /* a count (2 of 4) takes them along with its first one and clears them with its last */
   const now = hadOf(ids); act('Had ' + now.d + ' of ' + now.n + ' (' + s + ')'); try { if (navigator.vibrate) navigator.vibrate(step > 0 ? 10 : 20); } catch (x) {} render();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) MEALK.forEach(m => { const b = mb(m); if (!b || !b.animate) return; if (step > 0 && !md.includes(m) && mealDone(m) && b.dataset.done) tickIn(b); else if (od[m] && !mealDone(m)) tickOut(b, od[m]); });   /* the tick pops in with the last food, and turns back into the plus */
   const el = [...$('pa').querySelectorAll('.fig[data-had]')].find(x => x.dataset.had === s); if (el && el.classList.contains('had') && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ '--h':was.d / was.n * 100 + '%' }, { '--h':now.d / now.n * 100 + '%' }], { duration:180, easing:'ease-out' }); }
@@ -2106,7 +2115,8 @@ function hadNear(el, ev) { if (!el.matches('.row, .ingr') || !ev || !ev.clientX)
 // In a count (2 of 4) the half second adds one and the longer hold takes one off what it was. What cannot be weighed (recipes, one drink entry of several glasses) still counts up on a tap.
 let HH = null; const hhEnd = () => { if (HH) { clearTimeout(HH.t); if (HH.h) HH.h.classList.remove('prs'); } if (HH && HH.on) N.swipeAt = Date.now(); HH = null; };   /* the tap that ends a hold does nothing */
 document.addEventListener('pointerdown', ev => { hhEnd(); const h = ev.target.closest && ev.target.closest('#pa .fig[data-had]'); if (!h || N.stack.length || ev.button > 0) return; const s = h.dataset.had; HH = { x:ev.clientX, y:ev.clientY, on:false, h }; if (h.dataset.on && N.day <= 0 && !scTap(s)) h.classList.add('prs');
-  const me = HH, h0 = hadOf(s.split(',').map(Number)); HH.t = setTimeout(() => { if (HH !== me) return; HH.on = true; if (h0.d < h0.n) hadTap(s, 1);
+  const me = HH, h0 = hadOf(s.split(',').map(Number)); HH.t = setTimeout(() => { if (HH !== me) return; HH.on = true; if (!scTap(s)) { hadTap(s, h0.d > 0 ? -1 : 1); return; }   /* rev604 (Walter: "With the scale off, does it have to be a long hold? Can it just be a hold?"): where a tap eats, half a second's hold takes it off; the longer hold is only needed where a tap weighs */
+    if (h0.d < h0.n || hadShort(s.split(',').map(Number))) hadTap(s, 1);
     HH.t = setTimeout(() => { if (HH !== me) return; if (h0.d < h0.n) hadTap(s, -1); if (h0.d > 0) hadTap(s, -1); }, 750); }, 500); });
 document.addEventListener('pointermove', ev => { if (HH && !HH.on && Math.hypot(ev.clientX - HH.x, ev.clientY - HH.y) > 8) hhEnd(); });
 document.addEventListener('pointerup', hhEnd); document.addEventListener('pointercancel', hhEnd);
@@ -2290,7 +2300,7 @@ SH.SC = {
       save() { const x = findEntry(a.id), g = scSum(a); if (!scUp() || !x || !(scRnd(SCL.g) > 0) || scZeroing(a) || !scStable()) return;   /* rev597: once - a second quick press made Undo go back to the new weight */ const e = x.e, h = scHow(e), was = JSON.stringify([e]), w0 = e.g;
         ckSet(e, g, h.c ? h.f : null); if (!(e.q > 1)) { delete e.q; e.tot = true; }   /* 2 eggs stay 2 eggs */ e.wg = e.cooked ? e.cg : e.g; if (e.f === 99 && !e.ht && e.g !== w0 && +x.k.slice(1) <= 0 /* rev597: weighed ahead, it keeps its planned time */) { const n = new Date(); e.t = stampAt(+x.k.slice(1), n.getHours() * 60 + n.getMinutes()); }   /* as Edit water: a changed drink takes the time now */
         act('Weighed ' + h.f.n + ' ' + g + ' ' + h.u); toast(todayName(h.f) + ': ' + fmt(g) + ' ' + h.u, () => JSON.parse(was).forEach(o => { const y = findEntry(o.id); if (!y) return; Object.keys(y.e).forEach(k => delete y.e[k]); Object.assign(y.e, o); })); closeSheets();
-        if (N.day <= 0 && !hadOf([a.id]).d) hadTap(String(a.id), 1); } });   /* "if you press save, then it switches to be eaten as well with a color" - only this line (rev596) */
+        if (N.day <= 0 && !hadOf([a.id]).d) hadTap(String(a.id), 1, true); } });   /* "if you press save, then it switches to be eaten as well with a color" - only this line (rev596) */
     scFit($("scaim"), 46); scDraw(); clearInterval(SCL.tick);
     SCL.tick = setInterval(() => { if (scUp()) { scDraw(); return; } clearInterval(SCL.tick); if (SCL.lock) { SCL.lock.release().catch(() => {}); SCL.lock = null; } }, 200);
     scAwake(); }
@@ -2311,9 +2321,9 @@ P.D1 = {
   html() {
     const off = N.day, st = dayState(off), t = st.t, list = S.days['d' + off] || [], past = off < 0, anim = !!N.sortAnim;
     N.sortAnim = false;
-    const BACK = off ? '<button class="ib rnd gback' + (!N.ghosting && !N.swiped && $('pa').dataset.day === '0' ? ' pop' : '') + '" data-id="D1.back" data-on="today" title="Back to today"><span style="display:flex' + (off < 0 ? ';transform:scaleX(-1)' : '') + '">' + ic(617, 12) + '</span></button>' : '';   /* rev577: a small badge on the tail of the day's name; it pops in only when it first appears (rev182); it points towards today (rev64) */
+    /* rev604: the back arrow (rev64, rev577, rev592) is gone - the day name itself goes back to today */
     let h = '<div class="hdr dtop" style="align-items:flex-start"><div class="grow dcal" data-on="cal"><div style="display:flex;align-items:center;gap:8px">' +
-      '<div class="h1" data-id="D1.1" data-on="cal" style="cursor:pointer">' + dName(off) + BACK + '</div>' + '</div><div class="drow">' +   /* rev567: the arrow is on its own line under the date */
+      '<div class="h1' + (off ? ' dret' : '') + '" data-id="D1.1" data-on="' + (off ? 'today' : 'cal') + '"' + (off ? ' role="button" title="Back to today"' : '') + ' style="cursor:pointer">' + dName(off) + '</div>' + '</div><div class="drow">' +   /* rev567: the arrow is on its own line under the date */
       '<div class="sub" data-id="D1.date" data-on="cal" style="cursor:pointer">' + dLong(off) + ' ' + dayDate(off).getFullYear() + ' ' + ic(610, 14) + '</div>' + '</div>' +
       '<div class="gbar" data-id="D1.goal" data-off="' + off + '" style="display:none"></div>';   /* rev577: the goal bar, drawn by goalFit */   /* rev396: .grow closes after the caffeine line (below) */
     const cell = (k, wide) => '<div class="ncell' + (N.sort === k ? ' on' + (anim ? ' hit' : '') : '') + (wide ? ' wide' : '') + '" data-id="D1.n' + NB[k][0] + '" data-on="sort:' + k + '">' + '<b class="mring' + (!N.sort && showK() === k ? ' on' + (N.figAnim ? ' hit' : '') : '') + '" role="button" data-id="D1.fig.' + k + '" data-on="figs:' + k + '" title="Show ' + NB[k][2] + ' beside the foods">' + nbIcon(k, 28) + '</b>' /* rev581 (Walter: "that icon would drop away until you clicked either the actual icon or you toggled the number again ... it basically gives you 12 choices in the one table"): one of the 12 is lit - no circle while a list is open */ + (S.show[k] === false ? '</div>' :   /* rev137: hidden in Profile - just the icon */
@@ -2371,7 +2381,7 @@ P.D1 = {
   bind() {
     const H = {
       cal(a, el) { tapHaze(el && el.closest('.dcal'), () => { act('D1.1 calendar'); const s = $('sheet'), q = s2 => { if (s2) s2.style.transitionDuration = '.1s'; }; q(s); go('sheet', 'D2', { from:'D' }); q($('sheet')); setTimeout(() => { const s3 = $('sheet'); if (s3) s3.style.transitionDuration = ''; }, 260); });   /* rev585: this sheet slides up in .1 s, not .25 */ },
-      today() { N.day = 0; N.sort = null; act('Back icon: today'); render(); },
+      today() { N.day = 0; N.sort = null; act('Day name: back to today'); render(); },
       sort(k) { if (N.sort === k) { act('Sort ended'); unsortDraw(k); return; } N.sort = k; act('Sorted by ' + NB[k][2]); N.sortAnim = true; render(); },   /* rev425: leaving rolls the numbers */   // rev109: animate going back too
       unsort() { const k0 = N.sort; act('Sort X'); unsortDraw(k0); },   /* rev425 */
       // rev251 (Walter, 4 Dec: "when you click the little blue hat, the screen can jump around a bit depending on where it is on the page. And what I
@@ -5047,22 +5057,21 @@ const gLow = (a, b) => { let x = a, y = b; while (y) [x, y] = [y, x % y]; return
 const gFrac = (a, b) => '<span class="gfr" style="white-space:nowrap"><span style="font-size:.82em;line-height:0;position:relative;top:-.48em">' + a + '</span><svg class="gsl" viewBox="0 0 6.3 10" style="display:inline-block;width:.617em;height:.98em;margin:0 -.04em 0 -.06em;vertical-align:0;overflow:visible" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M0 9.5L6.3 .5"/></svg><span style="font-size:.82em;line-height:0">' + b + '</span></span>';
 const gBase = e => { const z = document.createElement('span'); z.style.cssText = 'display:inline-block;width:0;height:0'; e.insertBefore(z, e.firstChild); const y = z.getBoundingClientRect().bottom; z.remove(); return y; };
 // fitMetrics measures the heading without the bar and the back badge, then goalFit puts them in: the date goes level with row 2, "Today" with row 1's icons, the bar with row 3's bars
-function goalClear(g) { if (!g) return; const b = g.querySelector('.gbar'), k = g.querySelector('.gback'); if (b) { b.innerHTML = ''; b.style.cssText = 'display:none'; } if (k) k.style.display = 'none';
+function goalClear(g) { if (!g) return; const b = g.querySelector('.gbar'); if (b) { b.innerHTML = ''; b.style.cssText = 'display:none'; } 
   g.style.marginTop = ''; g.querySelectorAll('.h1, .sub').forEach(e => { e.style.position = ''; e.style.top = ''; e.style.transform = ''; }); }
 // rev585 (Walter: "when it has the space ... it should be full size after the Y ... its adjusting position and floats over the letters in smaller when required"): the back button is 28 px, 4 px after the day's name and level with it,
 // when that leaves 8 px before the energy circle (or the goal bar beside the name on a narrow phone); if not it is the 23 px badge (Walter: "15% larger. From its centered position"), always at the raised height it had in rev577 ("it doesn't move to the center line. It stays in that height position"), at the end of the name if that fits, else over the last letters just far enough to stay 6 px clear
-function backFit(n) { const g = n.previousElementSibling, k = g && g.querySelector('.gback'), h1 = g && g.querySelector('.h1'); if (!k || !h1) return; const R = e => e.getBoundingClientRect(), r = document.createRange(); r.selectNode(h1.firstChild); h1.style.position = 'relative';
-  const o = R(h1), end = R(r).right, below = n.classList.contains('below'), ic0 = n.querySelector('.ncell svg'), hit = below && g.querySelector('.ghit'), lim = hit ? Math.min(...[hit, ...hit.querySelectorAll('.gnum, .gstar')].map(e => R(e).left)) : below || !ic0 ? R(n.parentElement).right : R(ic0).left - 3, fs = parseFloat(getComputedStyle(h1).fontSize), mid = gBase(h1) - .357 * fs - o.top;
-  // rev592 (Walter, 31 Dec 2026: "I want it to be the same size as all the other buttons. So the one next to it, and I want it to be in line with the energy and protein buttons ... It still floats, it still has the boundary ... when the word is shorter, it would follow the word along"):
-  // always the size of the energy circle (its icon + 4 px all round) and level with it; 4 px after the day's name, or over the end of a long name, 5 px clear of the circle. Replaces the small raised badge of rev577 / rev585
-  const ib = ic0 && R(ic0), z = (ib ? ib.width : 28) + 8, x = Math.min(end + 4, lim - 6 - z), cy = ib && !below && Math.abs((ib.top + ib.bottom) / 2 - o.top - mid) < 12 ? (ib.top + ib.bottom) / 2 - o.top : mid;
-  k.classList.add('full'); k.style.width = k.style.height = z + 'px'; const v = k.querySelector('svg'); if (v) v.style.width = v.style.height = z * .56 + 'px'; k.style.right = 'auto'; k.style.left = (x - o.left) + 'px'; k.style.top = (cy - z / 2) + 'px';
-  const w = parseFloat(g.style.getPropertyValue('--dw')) || 0; g.style.setProperty('--dw', Math.max(w, Math.min(x + z, lim - 8) - R(g).left) + 'px'); }
+function backFit(n) { const g = n.previousElementSibling, sub = g && g.querySelector('.sub'), R = e => e.getBoundingClientRect(); if (sub) { const q = document.createRange(); q.selectNodeContents(sub); g.style.setProperty('--dy', R(sub).top - R(g).top - 1 + 'px'); g.style.setProperty('--dc', gBase(sub) - .357 * parseFloat(getComputedStyle(sub).fontSize) - R(g).top + 'px'); g.style.setProperty('--dw2', R(q).right - R(g).left + 'px'); }
+  const h1 = g && g.querySelector('.h1.dret'); if (!h1) return; const r = document.createRange(), ic0 = n.querySelector('.ncell svg'), below = n.classList.contains('below'), hit = below && g.querySelector('.ghit'); r.selectNode(h1.firstChild); h1.style.position = 'relative';
+  // rev604: the purple behind the day's name - 4 px each side of the word, as high as the energy circle and level with it, never touching that circle or the goal beside it
+  const o = R(h1), end = R(r).right, lim = hit ? Math.min(...[hit, ...hit.querySelectorAll('.gnum, .gstar')].map(e => R(e).left)) - 2 : below || !ic0 ? R(n.parentElement).right : R(ic0).left - 6, z = (ic0 && !below ? R(ic0).height : 22) + 8, mid = gBase(h1) - .357 * parseFloat(getComputedStyle(h1).fontSize) - o.top;
+  h1.style.setProperty('--rw', Math.max(0, Math.min(end + 4, lim) - o.left + 4) + 'px'); h1.style.setProperty('--rh', z + 'px'); h1.style.setProperty('--rt', mid - z / 2 + 'px');
+}
 function goalFit(n) {
-  const g = n.previousElementSibling, box = g && g.querySelector('.gbar'); if (!box) return; const R = e => e.getBoundingClientRect(), h1 = g.querySelector('.h1'), sub = g.querySelector('.sub'), k = g.querySelector('.gback'); if (k) k.style.display = '';
+  const g = n.previousElementSibling, box = g && g.querySelector('.gbar'); if (!box) return; const R = e => e.getBoundingClientRect(), h1 = g.querySelector('.h1'), sub = g.querySelector('.sub');
   const ics = [...n.querySelectorAll('.ncell svg')], nv = [...n.querySelectorAll('.nv')], nb = [...n.querySelectorAll('.nbar')], below = n.classList.contains('below'), two = !below && n.classList.contains('two') && nv.length > 4; if (!ics.length) return;
   h1.style.position = 'relative';
-  if (two) { sub.style.position = 'relative'; sub.style.top = (gBase(nv[2]) - gBase(sub)) + 'px'; sub.style.transform = 'translateY(' + .357 * (parseFloat(getComputedStyle(sub).fontSize) - parseFloat(getComputedStyle(nv[2]).fontSize)) + 'px)';   // rev579 (Walter: "center to center"): the middle of the date's letters on the middle of the carbs and fat figures (.357 = half a capital)
+  if (two) { sub.style.position = 'relative'; sub.style.top = ((R(ics[2]).top + R(ics[2]).bottom) / 2 - (gBase(sub) - .357 * parseFloat(getComputedStyle(sub).fontSize))) + 'px';   // rev604 (Walter: "it looks like it's a little high" / "B sounds great", picture rev 171): the middle of the date's letters on the middle of the carbs and fat icons, as the day's name is on the energy icon (.357 = half a capital); it was on the middle of the figures (rev579)
     h1.style.top = ((R(ics[0]).top + R(ics[0]).bottom) / 2 - (gBase(h1) - .357 * parseFloat(getComputedStyle(h1).fontSize))) + 'px'; }
   { const o = R(g), r = document.createRange(); r.selectNodeContents(sub); const r2 = document.createRange(); r2.selectNodeContents(h1); g.style.setProperty('--dw', Math.min(Math.max(R(r).right, R(r2).right), below ? 1e4 : R(ics[0]).left - 11) - o.left + 'px'); g.style.setProperty('--dh', R(sub).bottom - o.top + 'px'); }   // rev584: how far the haze behind the day and the date reaches
   const G = goalNow(), day = gDiff(dayDate(+box.dataset.off), G.s), left = G.len - day; if (day < 0 || left < 0 || S.targets.goalOff) return;   // outside the goal: no bar
@@ -5081,7 +5090,7 @@ function goalFit(n) {
   if (two) box.style.marginTop = (2 + Math.max(...nb.map(e => R(e).top)) - R(line).top) + 'px';
   if (num) { if (m) { const cs = getComputedStyle(m); num.style.fontSize = cs.fontSize; num.style.fontWeight = cs.fontWeight; num.style.lineHeight = cs.lineHeight; }
     let w, right, room, tuck, gp = 3; const near = 10 * K, nl = end ? 0 : 3;   // rev579 (Walter: "can we bring it closer to the star", then "still pretty far away"): the raised number tucks in over the icon's shoulder
-    const fg = box.querySelector('.gflag'), nr = document.createRange(); nr.selectNode(h1.firstChild); const lo = below ? Math.min(0, Math.max(R(nr).right + 6, k ? R(k).right + 4 : 0) - R(num.parentElement).left) : 0;   // how far left it may go: under 340 px over the date, up to the day name and the back arrow
+    const fg = box.querySelector('.gflag'), nr = document.createRange(); nr.selectNode(h1.firstChild); const lo = below ? Math.min(0, R(nr).right + 8 - R(num.parentElement).left) : 0;   // how far left it may go: under 340 px over the date, up to the day name and the back arrow
     // rev592 (Walter, 31 Dec 2026: "I would like the finish line picture to be there all the time ... let that calendar icon float over the top of the finish line"; it hid on 2 Jan, came back on the 4th, hid on the 5th, came back on the 6th): right of the icon, over the flag if need be,
     // until the calendar reaches the end of the flag; then left of the icon, once and for good. Judged with the widest digits, so a narrow "11" cannot flip it back. Between the two (a narrow phone, no room left yet) it stays right, held at the end of the flag; last of all without the little calendar
     const W0 = Math.min(W, +n.dataset.gw || W), xr = Math.max(sz / 2 - 2, Math.min(W0 - sz / 2 + 2, p * W0)), lim = W + 1.5, wide = () => { const ts = [...num.querySelectorAll('.gfr > span')], was = ts.map(t => t.textContent), full = [day + 1, G.len + 1]; ts.forEach((t, i) => t.textContent = String(full[i]).replace(/\d/g, '0')); const v = R(num).width; ts.forEach((t, i) => t.textContent = was[i]); return v; };   /* rev597: with the days as they are, not the short fraction, so 1/2 cannot hop to the other side for a day */
@@ -5491,7 +5500,7 @@ $('olBtn').onclick = () => { const on = document.body.classList.toggle('ol'); $(
 // ===== rev15: metrics 2 by 2 when there is room, otherwise one column =====
 function fitMetrics(n) {
   n = n instanceof Element ? n : $('pa').querySelector('.nside'); if (!n) return;   // rev178: also used on the day sliding in
-  const g = n.previousElementSibling, rows = g ? [...g.children] : []; goalClear(g);   /* rev577 */
+  const g = n.previousElementSibling, rows = g ? [...g.children] : []; goalClear(g);   /* rev577 */ nearOff(n);   /* rev604: measured from where they stand by themselves */
   // rev566: measured by layout sizes - scrollWidth missed the back arrow while it popped in from tiny, so it ended up over the energy icon
   const rowW = () => Math.max(0, ...rows.map(r => [...r.children].reduce((s, c) => s + c.offsetWidth, 0) + 6 * (r.children.length - 1))), over = () => g && (g.scrollWidth > g.clientWidth + 1 || rowW() > g.clientWidth);
   n.classList.remove('below', 'three', 'tight1', 'tight2'); n.parentElement.classList.remove('wrapn'); n.classList.add('two');
@@ -5528,8 +5537,14 @@ function fitMetrics(n) {
       n.dataset.gw = i0.getBoundingClientRect().left - g.getBoundingClientRect().left - 14; n.classList.remove('tight1'); } }
   n.classList.remove('tight2'); kept.reverse().forEach(([e, c]) => e.replaceChildren(...c));
   if (!drop) for (const t of ['tight1', 'tight2']) { if (!over()) break; n.classList.remove('tight1'); n.classList.add(t); }
-  goalFit(n); backFit(n);
+  goalFit(n); nearFit(n); backFit(n);
 }
+// rev604 (Walter, 31 Dec 2026: "moving ... energy, carbs, and caffeine as its entirety shown closer to the protein, fats, and water. This wouldn't stretch the goal ... bring them a little bit closer, and show the word of tomorrow a little bit more"; "number four", then five, then "maybe we go back to 6 pixels", picture rev 168): the left column 6 px to the right,
+// after the goal line has its length and before the back arrow finds its place. At least 5.5 px stays before the right column (its circle reaches 4 px out), so on a narrow phone it moves less
+function nearOff(n) { [...n.children].forEach(c => { c.style.position = c.style.left = c.style.marginLeft = ''; }); }
+function nearFit(n) { const cs = [...n.children]; if (!n.classList.contains('two') || n.classList.contains('below')) return; const R = e => e.getBoundingClientRect(), x0 = Math.min(...cs.map(c => R(c).left)), L = cs.filter(c => R(c).left < x0 + 20), Q = cs.filter(c => !L.includes(c) && c.querySelector('svg')); if (!Q.length) return;
+  const wide = c => c.classList.contains('wide') || c.style.gridColumn, end = Math.max(...L.filter(c => !wide(c)).map(c => Math.max(...[...c.querySelectorAll('.nbar, .nv, svg')].map(e => R(e).right)))), d = Math.min(6, Math.min(...Q.map(c => R(c.querySelector('svg')).left)) - end - 5.5); if (!(d > 0)) return;
+  L.forEach(c => { if (wide(c)) c.style.marginLeft = parseFloat(getComputedStyle(c).marginLeft) + d + 'px'; else { c.style.position = 'relative'; c.style.left = d + 'px'; } }); }
 // rev177 (Walter, 4 Dec): changing the day (swipe, back arrow, calendar) can move the metrics between "two beside the day"
 // and "under the day, three to a row". Instead of jumping, each metric glides from where it was to its new place (with
 // the small overshoot of the app's pop), its bar slides from the old amount to the new one, its figure fades in, and
