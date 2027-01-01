@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev631</title>
+<title>Foodie - Prototype rev632</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -689,6 +689,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev632 (Walter, 1 Jan 2027: "a hard boiled egg that's split", "let's go with C then"): eggs marked cooked show his picture of halved boiled eggs.</span>
   <span class="meta">rev631 (Walter, 1 Jan 2027: "when weighing a food ... I can just press it out of stock and done"; "move the energy and the bar over to the right underneath the weight"; "it looks like the picture is too big"; "UIOA instead of 1, 2, 3, 4"): the weigh window has U, S, O and A (Use up, Should be left, Out of stock, Archive) under the photo, each with its name in a black bubble; S = Save opens "Should be left" next, to weigh the rest of the pack; O finishes only the pack he is on when there are more; water reads mL / g on Today; Perishables stays open under its windows; the weigh window has those buttons and the energy under the weight; the photo and the weight box are equal halves, on the line between Tare and Save.</span>
   <span class="meta">rev630 (Walter, 1 Jan 2027: "the same color gray as the plus ... as the background of the plus"; "let's go Rev 254B"): the bubble of weighed food is the grey of the + buttons.</span>
   <span class="meta">rev629 (Walter, 1 Jan 2027: "a bit more clear that I've actually weighed them out ... the same bubble color as the fill of that weight"; "It's a weighed bubble"): a food weighed ahead has its figure in a light grey bubble (Rev 249 D); eaten, it takes the metric's colour as before.</span>
@@ -1519,7 +1520,7 @@ function phClear() { PHC.forEach(x => URL.revokeObjectURL(x[0])); PHC.clear(); t
  try { localStorage.removeItem(PHK); } catch (e) {} }
 function phSign() { if (PHBUSY) { PHAGAIN = true; return PHBUSY; } if (!CS) return Promise.resolve(false);
   return PHBUSY = (async () => { let got = 0; try { const t = await cloudToken(); if (!t) return false; const me = (CS && CS.uid) || ''; if (PHL.u && me && PHL.u !== me) phClear();
-    const all = new Set([CKPH.slice(PHB.length)]); S.foods.forEach(f => { if (String(f.photoUrl || '').startsWith(PHB)) all.add(f.photoUrl.slice(PHB.length)); if (f.panel) all.add(f.panel); });
+    const all = new Set([CKPH, CKPE].map(u => u.slice(PHB.length))); S.foods.forEach(f => { if (String(f.photoUrl || '').startsWith(PHB)) all.add(f.photoUrl.slice(PHB.length)); if (f.panel) all.add(f.panel); });
     Object.keys(PHL.m).forEach(p => { if (!all.has(p)) delete PHL.m[p]; }); const need = [...all].filter(p => !PHL.m[p] || PHL.m[p][1] - Date.now() < 10 * PHDAY), till = Date.now() + 30 * PHDAY - 60000;
     for (let i = 0; i < need.length; i += 200) { const r = await fetch(CLOUD.url + '/storage/v1/object/sign/food-photos', { method:'POST', headers:{ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ expiresIn:30 * 86400, paths:need.slice(i, i + 200) }) });
       if (!r.ok) throw new Error('the cloud said ' + r.status); (await r.json()).forEach(x => { if (x && x.signedURL && x.path) { PHL.m[x.path] = [x.signedURL, till]; got++; } }); }
@@ -3727,7 +3728,9 @@ SH.OH = {
 // Walter, 1 Jan 2027: the AI page is "either ... add, or it would be stock take. So you can do one or the other"; "we can do a stock take of any location item. And then it would basically show the ingredients that are in there"; "click on them, then you can hit weigh, and it just knows that it's a residual"; "the stock take is purely just for things that are in the fridge already" (something new goes through Add first); "we're only then focusing on the missing pieces as a job"; "I also like the idea of adding the bought, opened, and used by".
 // Everything is kept in public.food_batches, as On hand does. SK = this visit only: what was weighed (when) and what was skipped
 const CKPH = PHB + 'cooked/chicken-breast.jpg';   /* his picture of a cooked chicken breast, for when it is marked as cooked */
-const fPic = (f, ck) => ck && /chicken breast/i.test(f.n || '') && canCook(f) && phSrc(CKPH) ? phSrc(CKPH) : f.photoUrl ? phSrc(f.photoUrl) : '';
+const CKPE = PHB + 'cooked/eggs.jpg';   /* rev632: his picture of cooked eggs */
+const ckPic = f => !canCook(f) ? '' : /chicken breast/i.test(f.n || '') ? CKPH : f.id === 7089 ? CKPE : '';
+const fPic = (f, ck) => ck && phSrc(ckPic(f)) ? phSrc(ckPic(f)) : f.photoUrl ? phSrc(f.photoUrl) : '';
 const SK = { on:false, done:{}, sv:null }, skPL = ['Fridge', 'Freezer', 'Pantry'], skG = (f, n) => f.ml && hasCook(f) ? n / f.cook : +n;   /* grams everywhere; a drink is kept in mL */
 const skAgo = iso => { const n = -ohGap(iso); return n === 0 ? 'today' : n === 1 ? 'yesterday' : n === -1 ? 'tomorrow' : n < 0 ? 'in ' + -n + ' days' : n + ' days ago'; };
 function skItem(f, h) { const k = h ? 'b' + h.batch_id : 'f' + f.id, t = SK.done[k], iso = h && (h.use_by || h.eb), soon = isFresh(f) || h && !!h.cooked_on || hasLoc(f, 'Fridge');
