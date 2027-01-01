@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev613</title>
+<title>Foodie - Prototype rev614</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -86,6 +86,7 @@ section.doc.show { display:block; }
 .sub { color:var(--mut); font-size:calc(13px * var(--fs)); }
 .lbl { color:var(--mut); font-size:calc(11px * var(--fs)); letter-spacing:.06em; text-transform:uppercase; margin:14px 0 6px; }
 .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:10px 14px; margin-top:12px; }
+* { -webkit-tap-highlight-color:transparent; }   /* rev614 (Walter, 1 Jan 2027: "it goes blue first ... let's switch that off, please, across the whole app"): Chrome's own tap colour. It was off on the number, but Chrome draws it on the row around it */
 .row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); cursor:pointer; touch-action:pan-y; position:relative; background:#fff; transition:transform .2s; user-select:none; }
 .row.first { border-top:0; }
 .grow { flex:1; min-width:0; }
@@ -681,6 +682,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev614 (Walter, 1 Jan 2027: "when I click it ... it goes blue first ... does that need to be there?"; "let's switch that off, please, across the whole app"): Chrome's own blue tap colour is off everywhere.</span>
   <span class="meta">rev613 (Walter, 1 Jan 2027: "it shows in grams, it doesn't show in point 0.1 ... that's really important"; "anything over 100 grams goes to just a integer. And anything under is in one decimal place"): the scale shows and saves tenths of a gram under 100 g, in both windows (was under 10 g).</span>
   <span class="meta">rev612 (Walter, 1 Jan 2027: "rather than just having the highlight underneath the number, I want the entire row to highlight as a bubble. Whatever color metric is selected ... when you pull your finger off, it goes back to the bubble"): pressing a food's number lights its whole row; it goes back to the number when you let go, and goes out while you hold when the food is taken off.</span>
   <span class="meta">rev611 (Walter, 1 Jan 2027: "rather than me having to pair it every time, is there a way to automatically pair it when we open the app? If it's around?"; "if the app is open and it looks like it's not connected, and I turn the scale on, then it automatically connects to the scale, and the little weight goes green"): while Foodie is on the screen without the scale, it listens for it and connects when it is switched on. Needs Chrome to remember the scale (its setting enable-web-bluetooth-new-permissions-backend).</span>
