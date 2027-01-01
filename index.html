@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev608</title>
+<title>Foodie - Prototype rev609</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -676,6 +676,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev609 (Walter, 1 Jan 2027, "Yeah" to the fix): changing a recipe leaves what is already logged as it was made, locked days too, from the Edit recipe page as well as from one ingredient. New entries use the new amounts.</span>
   <span class="meta">rev608 (Walter, 1 Jan 2027: "increase the line thickness on the plus a little bit so that it looks a little bit related to the tick"; "Two looks great"): the plus on a meal card is thicker and in the grey of the finished meal's tick.</span>
   <span class="meta">rev607 (Walter, 1 Jan 2027: "remove the little green dot off the tick when a meal card has been completed"): a finished meal shows just the grey tick, on a locked day too. Verified foods keep their green dot.</span>
   <span class="meta">rev606 (Walter, 1 Jan 2027: "I've just typed in beer ... or parsley, and it doesn't come up because it's not selected in the library"): a search in Library > Foods shows a second table under the results with the matches from the lists that are not picked, such as Out of stock and Archive, each under its own heading.</span>
@@ -1190,16 +1191,22 @@ function recipePer100(r) {
 // rev124 (Walter, 4 Dec): a recipe entry's own ingredient list (e.ings) holds the WHOLE recipe's amounts for that day (e.g.
 // 600 g chicken); the entry's grams (e.g) is the serve eaten (250 g). Today shows the whole amounts under an opened recipe;
 // only when a metric is applied (sorting) is the eaten share worked out (250 g of 1,020 g -> 147 g chicken) and rolled up.
-function wholeIngs(e) { return (e.ings || recipe(e.r).ing).map(i => ({ f:i.f, g:i.g, cooked:i.cooked, q:i.q || 1, tot:i.tot })); }
+// rev609: a recipe keeps the amounts it had before a change (r.was = [{ n, ing }], oldest first): an entry made before it (its number, or its batch's, is under n) still reads those.
+// No day is written to, so locked days are safe too. The same rule is in Supabase: private.recipe_ing (day_totals, the email bridge).
+function ringOf(e, r) { r = r || recipe(e.r); if (e.ings) return e.ings; const id = e.batch || e.id, w = id != null && r.was && r.was.find(x => id < x.n); return w ? w.ing : r.ing; }
+const ringKey = L => JSON.stringify((L || []).map(i => [i.f, +i.g || 0, !!i.cooked, i.q || 1, !!i.tot]));
+// call before r.ing changes; true = a version was kept (only when something logged or made uses it)
+function ringKeep(r) { let used = false; prepEach(x => { if (x.r === r.id && !x.ings && ringOf(x, r) === r.ing) used = true; }); if (used) (r.was = r.was || []).push({ n:nid, ing:JSON.parse(JSON.stringify(r.ing)) }); return used; }
+function wholeIngs(e) { return ringOf(e).map(i => ({ f:i.f, g:i.g, cooked:i.cooked, q:i.q || 1, tot:i.tot })); }
 // rev189 (Walter, 4 Dec): "drinks recipes count towards water. But only ingredients that are measured in milliliters" - a recipe with
 // the Drinks type adds the mL of its liquid ingredients, for the amount eaten (the smoothie's milk and shake count, the banana does not)
 function recipeWater(e) { const r = recipe(e.r); if (!r || !(r.lab || []).includes('Drinks')) return 0;
   return entryIngs(e).reduce((s, i) => { const f = food(i.f); return s + (f && f.ml ? (i.cooked && hasCook(f) ? i.g * f.cook : i.g) : 0); }, 0); }
 function entryIngs(e) {
-  const base = e.ings || recipe(e.r).ing, tot = base.reduce((s, i) => s + i.g, 0), sc = tot ? e.g / tot : 0;
+  const base = ringOf(e), tot = base.reduce((s, i) => s + i.g, 0), sc = tot ? e.g / tot : 0;
   return base.map(i => ({ f:i.f, g:i.g * sc, cooked:i.cooked, q:i.q || 1, tot:i.tot }));   // rev78: q = how many of the amount (g is the whole weight)
 }
-function itemOf(e) { if (!e.r) return food(e.f); const r = recipe(e.r) || { n:'Missing recipe', ing:[], missing:true } /* rev503: a gone recipe with its own ingredient copy still draws */, ing = e.ings || r.ing;
+function itemOf(e) { if (!e.r) return food(e.f); const r = recipe(e.r) || { n:'Missing recipe', ing:[], missing:true } /* rev503: a gone recipe with its own ingredient copy still draws */, ing = ringOf(e, r);
   return Object.assign({}, r, { ing, v:recipePer100({ ing }).v, b:'Recipe', isR:true }); }
 function entryVal(e, k) { if (k === 'w') { if (e.r) return recipeWater(e); const fw = food(e.f); return fw && (fw.lab || []).includes('Drinks') ? e.g : 0; }   /* rev133: water in mL; rev136: everything with the Drinks label counts (Walter, 4 Dec) */ const it = itemOf(e); return it ? (it.v[k] || 0) * e.g / 100 : 0; }
 // ===== rev03: keep the prototype's data in this browser, so changes survive a reload. Profile > Reset prototype data starts again. =====
@@ -2986,15 +2993,14 @@ SH.D6 = {
       recipe() { if (chgd(top_())) { askSave(() => { a.k0 = null; this.recipe(); }); return; } if (a.draft) { pop(); return; }   /* rev527: already in Edit recipe */ const e = es()[0]; act('D6 opened recipe ' + e.r); closeSheets(); if (a.rid != null && top_() && top_().type === 'page' && top_().id === 'R1') return; go('page', 'R1', e.id != null ? { id:e.r, entry:e.id } : { id:e.r }); },   /* rev526: from the recipe page, back to it */
       ck(c) { const f = fd(), nc = c === '1'; if (nc !== a.cooked && hasCook(f)) ckConv([a], nc ? 1 / f.cook : f.cook); a.cooked = nc; refresh(); },   /* rev491 */
       edit() { act('D6 edit food ' + fd().id); go('sheet', 'L4', { id:fd().id, full:true }); },   // rev113
-      // rev500: Save changes the amount in the RECIPE (the box). First every entry and batch of that recipe that still reads the recipe's list gets its own copy of
-      // the amounts it was made with, so nothing already made (Today's rows, Meal Prep lines, this entry) changes
+      // rev500: Save changes the amount in the RECIPE (the box). The recipe keeps its old amounts for what was made with them (rev609: ringKeep; before, each entry got a copy, which a locked day refused), so nothing already made (Today's rows, Meal Prep lines, this entry) changes
       save() { if (a.k0 != null && JSON.stringify(amtKey(a, a.cooked)) === a.k0) { act('D6 saved: nothing changed'); closeSheets(); return; }   /* rev509: no copies, no recipe change */
         if (a.draft) { a.draft.ing[a.n] = Object.assign({}, a.draft.ing[a.n], { g:r1(aqTotal(a)), cooked:a.cooked, q:a.aq === 'each' ? a.aqn : 1, tot:a.aq === 'each' || undefined }); act('Changed ingredient (Edit recipe)'); closeSheets(); return; }   /* rev527: into Edit recipe's copy - kept when the recipe is saved, as the old screen did */
         const list = es(), r = recipe(list[0].r), fid = fd().id; if (!r) return; const ri = r.ing.findIndex(i => i.f === fid); if (ri < 0) { toast('This ingredient is no longer in ' + r.n); return; }
-        const snap = [], keepR = JSON.parse(JSON.stringify(r.ing)); prepEach(x => { if (x.r === r.id && !x.ings) { x.ings = JSON.parse(JSON.stringify(keepR)); x.whole = true; snap.push(x); } });
+        const keepR = JSON.parse(JSON.stringify(r.ing)), kept = ringKeep(r);
         r.ing[ri] = Object.assign({}, r.ing[ri], { g:aqTotal(a), cooked:a.cooked, q:a.aq === 'each' ? a.aqn : 1, tot:a.aq === 'each' || undefined }); recipeSvSet(r);
-        act('D6 saved ' + fd().n + ' in recipe ' + r.n + ' (' + snap.length + ' made kept their amounts)');
-        toast('Changed ' + fd().n + ' in ' + r.n, () => { r.ing = keepR; recipeSvSet(r); snap.forEach(x => { delete x.ings; delete x.whole; }); }); closeSheets(); },
+        act('D6 saved ' + fd().n + ' in recipe ' + r.n + (kept ? ' (what is already made keeps its amounts)' : ''));
+        toast('Changed ' + fd().n + ' in ' + r.n, () => { r.ing = keepR; recipeSvSet(r); if (kept) r.was.pop(); }); closeSheets(); },
     });   /* rev529 (audit Q20): no del() - D6 has had no Delete since rev500 */
   }
 };
@@ -3346,7 +3352,7 @@ const RSORT = { az:['A-Z', (a, b) => a.n.localeCompare(b.n)], used:['Last had' /
 const PSORT = { made:['Made', (x, y) => y.d - x.d || y.e.id - x.e.id] };
 [['az', 'A-Z'], ['rating', 'H-L']].forEach(([k, nm]) => { PSORT[k] = [nm, (x, y) => RSORT[k][1](recipe(x.e.r), recipe(y.e.r))]; });
 const madeAgo = d => d === 0 ? 'today' : d === -1 ? 'yesterday' : -d + ' days ago';
-function perServe(r, k, b) { if (b) { const pr = recipePer100({ ing:b.ings || r.ing }); return (pr.v[k] || 0) * pr.total / (b.made || 1) / 100; }   /* rev500: a batch - its own amounts / its Made QTY (Bolognese made 3: 6,584 / 3 = 2,195 kJ, was 3,292 from the recipe's makes 2) */
+function perServe(r, k, b) { if (b) { const pr = recipePer100({ ing:ringOf(b, r) }); return (pr.v[k] || 0) * pr.total / (b.made || 1) / 100; }   /* rev500: a batch - its own amounts / its Made QTY (Bolognese made 3: 6,584 / 3 = 2,195 kJ, was 3,292 from the recipe's makes 2) */
   return (recipePer100(r).v[k] || 0) * r.sv / 100; }
 // rev120 (Walter, 4 Dec): one recipe row for the Library's Recipes list and Add food > Recipes. Second line: Serves and the
 // kJ per serve, or the protein per serve when sorted by protein. Right side: the rating with its star (rev100-102), or the
@@ -4012,7 +4018,7 @@ P.R1 = {
       '<div class="chips" style="margin-top:6px" data-id="R1.3"><span class="chip on">' + ic(634, 13) + ' Makes ' + r.serves + '</span></div></div>' + '<div style="flex:1;display:flex;justify-content:center;min-width:0">' + dial(r.rating, 104, 'R1.2', true, true) + '</div></div>';
     // rev78: opened from a Today entry whose ingredient amounts were changed there - a Today column beside the recipe's
     // amounts, and that entry's own totals, which are what Today counts (Walter, 4 Dec)
-    const fe = a.entry != null ? findEntry(a.entry) : null, te = fe && fe.e.r === r.id && fe.e.ings ? fe.e : null;
+    const fe = a.entry != null ? findEntry(a.entry) : null, te = fe && fe.e.r === r.id && ringOf(fe.e, r) !== r.ing /* rev609 */ ? fe.e : null;
     let TI = null;
     if (te) { const pool = wholeIngs(te).map(x => Object.assign({ used:false }, x));   // rev124: the day's whole-recipe amounts
       TI = r.ing.map(i => { const m = pool.find(x => !x.used && x.f === i.f); if (m) m.used = true; return m || null; }); }
@@ -4242,7 +4248,7 @@ P.R2 = {
         toast('Deleted ' + d.n, () => S.recipes.push(r)); N.stack = []; N.tab = 'L'; N.libSeg = 'recipes'; render(); },
       save() { if (!d.n.trim()) { toast('A recipe needs a name'); return; } recipeSvSet(d);   // rev205: one serve = the whole weight / QTY made
         if (d.art == null && !d.photoUrl) d.art = pickArt(d.n);   // rev36: chosen once, then kept with the recipe
-        if (d.id) Object.assign(recipe(d.id), d); else { d.id = nid++; S.recipes.push(d); }
+        if (d.id) { const o = recipe(d.id); if (ringKey(o.ing) !== ringKey(d.ing)) ringKeep(o); if (o.was) d.was = o.was; Object.assign(o, d); } /* rev609 */ else { d.id = nid++; S.recipes.push(d); }
         act('Saved recipe ' + d.n); N.stack.pop(); if (a.fromLib) render(); else if (!N.stack.length || top_().id !== 'R1') go('page', 'R1', { id:d.id }); else render();   /* rev116: opened from the Recipes list - Save goes back to the list */ } });
   }
 };
