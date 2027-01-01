@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev610</title>
+<title>Foodie - Prototype rev611</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -677,6 +677,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev611 (Walter, 1 Jan 2027: "rather than me having to pair it every time, is there a way to automatically pair it when we open the app? If it's around?"; "if the app is open and it looks like it's not connected, and I turn the scale on, then it automatically connects to the scale, and the little weight goes green"): while Foodie is on the screen without the scale, it listens for it and connects when it is switched on. Needs Chrome to remember the scale (its setting enable-web-bluetooth-new-permissions-backend).</span>
   <span class="meta">rev610 (Walter, 1 Jan 2027: "even with my phone connected, untouched, it drops out after a minute"; "on the plus icon ... I want a little scale icon there ... It just opens a pop up again, the same as what the other foods do"; "It would just have the numbers"; "save it, as a log, that you can reference when I'm talking to you"): the scale's numbers can no longer stop by themselves, and if they do they are asked for again without dropping the scale; a lost scale is looked for every 3 s for 10 minutes. Create new has Decent Scale: a weigh window without a food, and Save keeps the weight and its time in a list (S.scale.log).</span>
   <span class="meta">rev609 (Walter, 1 Jan 2027, "Yeah" to the fix): changing a recipe leaves what is already logged as it was made, locked days too, from the Edit recipe page as well as from one ingredient. New entries use the new amounts.</span>
   <span class="meta">rev608 (Walter, 1 Jan 2027: "increase the line thickness on the plus a little bit so that it looks a little bit related to the tick"; "Two looks great"): the plus on a meal card is thicker and in the grey of the finished meal's tick.</span>
@@ -2289,7 +2290,17 @@ async function scConnect(pick) {
 // a scale remembered from an earlier visit: the browser may have to hear it once before it can connect
 async function scHear(d) { const ac = new AbortController(); let tm; try { await new Promise((yes, no) => { d.addEventListener('advertisementreceived', yes, { once:true }); tm = setTimeout(() => no(new Error('not heard')), 9000); d.watchAdvertisements({ signal:ac.signal }).catch(no); }); } finally { clearTimeout(tm); ac.abort(); } }
 function scUse(d) { if (SCL.dev === d) return; SCL.dev = d; d.addEventListener('gattserverdisconnected', () => { if (SCL.dev !== d || SCL.busy || SCL.st !== 'on') return;   /* let go on purpose: stays off, no choosing again */ scNote('dropped', scWhy()); SCL.lost = Date.now(); scOff('fail'); setTimeout(scQuiet, 1500);   /* rev597: looked for at once, then every half minute */ }); }
-if (navigator.bluetooth && navigator.bluetooth.getDevices) navigator.bluetooth.getDevices().then(L => { const d = L.find(x => /^Decent Scale/.test(x.name || '')); if (d && !SCL.dev) { scUse(d); SCL.old = true; setTimeout(scQuiet, 500); } }).catch(() => {});   /* where the browser remembers the scale, no choosing again */
+// rev611 (Walter, 1 Jan 2027: "if the app is open and it looks like it's not connected, and I turn the scale on, then it automatically connects to the scale, and the little weight goes green"): the scale calls out when it is switched on. scEar listens for that while Foodie is on the screen and not connected, and connects when it hears it.
+// Listening leaves Connect and the hold on Today free (SCL.busy is only set once it is heard). Not after Disconnect (SCL.off), nor in the 15 minutes after Foodie let the scale go by itself: it is then still awake and calling. Where Chrome can't listen, the half-minute tries stay
+let SCE = null;
+const scWants = () => !!SCL.dev && !SCL.off && SCL.st !== 'on' && !document.hidden && !scResting();
+function scDeaf() { const e = SCE; SCE = null; if (e) { e.d.removeEventListener('advertisementreceived', e.f); try { e.ac.abort(); } catch (x) {} } }
+function scEar() { const d = SCL.dev; if (!scWants() || (SCE && SCE.d !== d)) scDeaf(); if (!scWants() || SCE || SCL.busy || !d.watchAdvertisements) return;
+  const e = SCE = { d, ac:new AbortController(), t:Date.now(), f:() => { if (SCE !== e || SCL.busy || !scWants()) return; act('Scale heard'); scDeaf(); SCL.rest = 0; scConnect(); } };
+  d.addEventListener('advertisementreceived', e.f); d.watchAdvertisements({ signal:e.ac.signal }).catch(() => { if (SCE === e) setTimeout(() => { if (SCE === e) scDeaf(); }, 10000); }); }
+setInterval(() => { if (SCE && Date.now() - SCE.t > 3000 && SCE.d.watchingAdvertisements === false) scDeaf(); if (SCL.rest && !scResting()) SCL.rest = 0; scEar(); }, 2000);
+function scKnown() { return navigator.bluetooth && navigator.bluetooth.getDevices ? navigator.bluetooth.getDevices().then(L => { const d = L.find(x => /^Decent Scale/.test(x.name || '')); if (d && !SCL.dev) { scUse(d); SCL.old = true; setTimeout(scQuiet, 500); } }).catch(() => {}) : null; }
+scKnown();   /* where the browser remembers the scale, no choosing again */
 // chosen once (Profile > Kitchen scale), it stays connected while Foodie is on the screen, and is looked for again by itself every half minute; let go after 10 minutes without weighing (rev605, was 2 minutes after Foodie is left)
 function scQuiet() { if (SCL.dev && !SCL.off && SCL.st !== 'on' && !SCL.busy && !document.hidden) scConnect(); }
 setInterval(() => { if (!SCL.rest) scQuiet(); }, 30000);
