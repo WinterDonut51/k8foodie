@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev636</title>
+<title>Foodie - Prototype rev637</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -188,7 +188,7 @@ section.doc.show { display:block; }
 .idfs { flex:0 1 auto; min-height:0; display:flex; flex-direction:column; }   /* the lines share the room: 27 px each, a little closer when there are five */
 .idf { display:flex; align-items:center; gap:6px; border-top:1px solid var(--line); height:calc(27px * var(--fs)); flex:0 1 auto; min-height:0; box-sizing:border-box; font-size:calc(12.5px * var(--fs)); line-height:1.2; white-space:nowrap; } .idf .g { font-size:inherit; } .idf b { font-weight:600; } .idf .u { width:21px; margin-left:-3px; } [data-id="D6.lbw"] .lbl { margin-top:14px; }
 .lbwrow .chips.lloc { flex-wrap:wrap; }
-.sheet:has(#l4n) .fld { margin-top:8px; margin-bottom:0; } .sheet:has(#l4n) .fld label { margin-bottom:3px; } .sheet:has(#l4n) .lbl { margin:9px 0 5px; } .sheet:has(#l4n) .svlb { padding:0 10px 9px; margin-top:10px; } .sheet:has(#l4n) .svlb .lbl { margin:7px 0 4px; } .sheet:has(#l4n) .svlb .lbc { height:42px; }   /* rev573 (Walter, 26 Dec: "tighten up the like serving size, log by, or any other space there ... similar to edit entry"): the same spacing as the Amount box */
+.sheet:is(#l4x, [data-screen="L4"]) .fld { margin-top:8px; margin-bottom:0; } .sheet:is(#l4x, [data-screen="L4"]) .fld label { margin-bottom:3px; } .sheet:is(#l4x, [data-screen="L4"]) .lbl { margin:9px 0 5px; } .sheet:is(#l4x, [data-screen="L4"]) .svlb { padding:0 10px 9px; margin-top:10px; } .sheet:is(#l4x, [data-screen="L4"]) .svlb .lbl { margin:7px 0 4px; } .sheet:is(#l4x, [data-screen="L4"]) .svlb .lbc { height:42px; }   /* rev573 (Walter, 26 Dec: "tighten up the like serving size, log by, or any other space there ... similar to edit entry"): the same spacing as the Amount box */
 .ntab .r { display:grid; grid-template-columns:1.25fr 1fr 1fr; align-items:center; border-bottom:1px solid var(--line); font-size:calc(13px * var(--fs)); }
 .ntab .r > div { padding:5px 0; } .ntab .r.g > div + div { text-align:right; }
 .ntab .r .v { display:flex; justify-content:flex-end; align-items:center; gap:3px; min-width:0; min-height:32px; padding:0 2px 0 4px; border-radius:6px; cursor:text; }
@@ -198,7 +198,7 @@ section.doc.show { display:block; }
 .fphoto { flex:0 0 50%; aspect-ratio:1 / 1; border-radius:16px; overflow:hidden; position:relative; cursor:pointer; background:var(--soft); border:1px solid var(--line); }
 .fphoto img { width:100%; height:100%; object-fit:cover; display:block; }
 .fphoto.empty { background:transparent; border:2px dashed var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center; color:var(--mut); }
-.fphoto .pen { position:absolute; right:8px; bottom:8px; background:#fff; border:1px solid var(--line); }
+.fphoto .pen { position:absolute; right:8px; bottom:8px; background:#fff; border:1px solid var(--line); } .fphoto .pen.flip { right:52px; }   /* rev637: beside the pencil, 8 px between */
 .fhead .fside { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; }
 .fhead .fside .sb { overflow-wrap:anywhere; }
 /* rev309 (Walter, 5 Dec: "maybe putting it inside a box in the same fashion as the picture box, the border, and pressing anywhere in it goes into the chevron to select the icon.") */
@@ -689,6 +689,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev637 (Walter, 2 Jan 2027: "it should just default to the last, whether it was cooked or whether it was raw, and that's the photo it displays because there's two photos"; "near the pencil, it has a little button with a little arrow ... pressing that switches the photo around"): a food with a cooked photo shows it in the Library when it was last had cooked, and the raw one when last had raw; in Edit ingredient the two arrows beside the pencil switch between the two, and the pencil opens Food photo with Raw and Cooked for every food: take a photo, choose one or remove it, saved in the cloud library. Archive is at the very bottom of the Library again ("I want it down the bottom").</span>
   <span class="meta">rev636 (Walter, 2 Jan 2027: "that's a log by grams. In serves is whatever the nutrition panel is, that's what it should be as"; "The default is grams"): in Edit entry and Add food, Serves shows the unit on the nutrition panel (mL for a drink or sauce) and Grams the weight on the scale. An mL food with no Log by setting starts on Grams. Going to Serves and back gives the same weight again. Recipes, Today and the saved diary are unchanged.</span>
   <span class="meta">rev635 (Walter, 1 Jan 2027: "So why have we got onions on there?"; "You have the weight on the left and how many on the right"; "Your chevrons appear to be a different, darker color than the plus and minus"): fruit and veg kept in the pantry is off Perishables; Count has Each on the left; the drag arrows have the grey and the thin line of the plus and minus.</span>
   <span class="meta">rev634 (Walter, 1 Jan 2027: "It should be an up and down ... a consistent design through that field in the middle"; "If we know Maggi is something that we want, why can't it appear as a normal entry just in blue?"; "How many lemons would you like to get?"): the middle row of the weigh window is two matching boxes; on the shopping list a food the library knows is a normal line in blue with its amount, asked for when it is written; notes in the same letters.</span>
@@ -1524,7 +1525,7 @@ function phClear() { PHC.forEach(x => URL.revokeObjectURL(x[0])); PHC.clear(); t
  try { localStorage.removeItem(PHK); } catch (e) {} }
 function phSign() { if (PHBUSY) { PHAGAIN = true; return PHBUSY; } if (!CS) return Promise.resolve(false);
   return PHBUSY = (async () => { let got = 0; try { const t = await cloudToken(); if (!t) return false; const me = (CS && CS.uid) || ''; if (PHL.u && me && PHL.u !== me) phClear();
-    const all = new Set([CKPH, CKPE].map(u => u.slice(PHB.length))); S.foods.forEach(f => { if (String(f.photoUrl || '').startsWith(PHB)) all.add(f.photoUrl.slice(PHB.length)); if (f.panel) all.add(f.panel); });
+    const all = new Set([CKPH, CKPE].map(u => u.slice(PHB.length))); S.foods.forEach(f => { if (String(f.photoUrl || '').startsWith(PHB)) all.add(f.photoUrl.slice(PHB.length)); if (String(f.ckp || '').startsWith(PHB)) all.add(f.ckp.slice(PHB.length)); /* rev637 */ if (f.panel) all.add(f.panel); });
     Object.keys(PHL.m).forEach(p => { if (!all.has(p)) delete PHL.m[p]; }); const need = [...all].filter(p => !PHL.m[p] || PHL.m[p][1] - Date.now() < 10 * PHDAY), till = Date.now() + 30 * PHDAY - 60000;
     for (let i = 0; i < need.length; i += 200) { const r = await fetch(CLOUD.url + '/storage/v1/object/sign/food-photos', { method:'POST', headers:{ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':'application/json' }, body:JSON.stringify({ expiresIn:30 * 86400, paths:need.slice(i, i + 200) }) });
       if (!r.ok) throw new Error('the cloud said ' + r.status); (await r.json()).forEach(x => { if (x && x.signedURL && x.path) { PHL.m[x.path] = [x.signedURL, till]; got++; } }); }
@@ -1533,7 +1534,7 @@ function phSign() { if (PHBUSY) { PHAGAIN = true; return PHBUSY; } if (!CS) retu
 const CPHOTO = p => p ? PHB + p : null;
 // a cloud row in the shape the page always used (api/foods)
 const fromCloud = r => ({ id:r.id, row:r.review_row, icon:r.icon, desc:r.short_text || '', n:r.full_desc || '', dsOwn:r.short_desc_own || null, b:r.brand || '', sv:+r.serve || 100,
-  ml:!!r.is_ml, lab:(r.locations || []).map(LABNOW) /* rev556 */, shops:r.shops || [], src:r.source || '', v:r.nutrition || {}, ver:r.app_approved === true, vd:r.app_approved_at || null, photo:CPHOTO(r.photo_path), panel:r.panel_photo || null, panelAt:r.panel_photo_at || null /* rev392 */, panelRead:r.panel_read_at || null /* rev393 */, appFood:true, cook:r.cook_factor != null ? +r.cook_factor : 1 /* rev491: the cook correction from public.foods */, logBy:r.log_by === 'g' || r.log_by === 'serve' ? r.log_by : null /* rev494 */, aud:r.review && +r.review.audit || null /* rev541: made by an Audit submission, at this time */, cross:!!(r.review && r.review.cross && r.app_approved !== true) /* rev553: his cross on the Ingredients page */, dash:r.review && Array.isArray(r.review.dash) ? r.review.dash : null /* rev553: checked, not on the label */, inS:r.in_stock_since || null /* rev616: the day it came into the house */, ckd:r.review && r.review.ckDays > 0 ? +r.review.ckDays : null, pkw:r.review && r.review.pack && r.review.pack.g > 0 ? r.review.pack : null /* rev627: its empty pack */, notes:r.review && Array.isArray(r.review.notes) ? r.review.notes : null, notesDone:r.review && Array.isArray(r.review.notesDone) ? r.review.notesDone : null /* rev620 */, cks:!!(r.review && r.review.cooks) /* rev618: can be cooked (review.cooks) */, useOff:r.review && +r.review.useOff || null /* rev623: taken off Use up by hand, at this time */, useUp:!!(r.review && r.review.useUp) /* rev551: Use up, as on the Ingredients page (review.useUp) */, kindOwn:r.lib_kind === 'I' ? 'A' : r.lib_kind || null /* rev551: no Incomplete list */ /* rev534: his own Library list (public.foods.lib_kind) */ });
+  ml:!!r.is_ml, lab:(r.locations || []).map(LABNOW) /* rev556 */, shops:r.shops || [], src:r.source || '', v:r.nutrition || {}, ver:r.app_approved === true, vd:r.app_approved_at || null, photo:CPHOTO(r.photo_path), ckp:r.review && r.review.cookedPhoto === '' ? 'none' : CPHOTO(r.review && r.review.cookedPhoto) /* rev637 */, panel:r.panel_photo || null, panelAt:r.panel_photo_at || null /* rev392 */, panelRead:r.panel_read_at || null /* rev393 */, appFood:true, cook:r.cook_factor != null ? +r.cook_factor : 1 /* rev491: the cook correction from public.foods */, logBy:r.log_by === 'g' || r.log_by === 'serve' ? r.log_by : null /* rev494 */, aud:r.review && +r.review.audit || null /* rev541: made by an Audit submission, at this time */, cross:!!(r.review && r.review.cross && r.app_approved !== true) /* rev553: his cross on the Ingredients page */, dash:r.review && Array.isArray(r.review.dash) ? r.review.dash : null /* rev553: checked, not on the label */, inS:r.in_stock_since || null /* rev616: the day it came into the house */, ckd:r.review && r.review.ckDays > 0 ? +r.review.ckDays : null, pkw:r.review && r.review.pack && r.review.pack.g > 0 ? r.review.pack : null /* rev627: its empty pack */, notes:r.review && Array.isArray(r.review.notes) ? r.review.notes : null, notesDone:r.review && Array.isArray(r.review.notesDone) ? r.review.notesDone : null /* rev620 */, cks:!!(r.review && r.review.cooks) /* rev618: can be cooked (review.cooks) */, useOff:r.review && +r.review.useOff || null /* rev623: taken off Use up by hand, at this time */, useUp:!!(r.review && r.review.useUp) /* rev551: Use up, as on the Ingredients page (review.useUp) */, kindOwn:r.lib_kind === 'I' ? 'A' : r.lib_kind || null /* rev551: no Incomplete list */ /* rev534: his own Library list (public.foods.lib_kind) */ });
 const FDB = { ok:false, n:0, note:'', tries:0, warned:false };
 // rev546: a double-up that was merged into the food already in the library is gone from the cloud, but every device kept its old copy (Library > Incomplete, the AI Add lines). It goes here too - never one that a day, recipe or meal prep still uses.
 let MERGED = [];   /* { id, into, aud } */
@@ -1561,6 +1562,7 @@ function loadFoodDb() {
       if (fd.kindOwn) f.kindOwn = fd.kindOwn; else delete f.kindOwn;   /* rev534 (Walter, 24 Dec: "I want to archive some of these foods. I have no plan to eat them again"): I / A / H chosen on the Supabase Ingredients page */
       f.ver = !!fd.ver; f.vd = fd.vd || null;   /* rev314 (Walter, 5 Dec: "Yes, add it"): Approved in the Food review = Verified here */   /* rev304: its own Today name, kept in the Food review */
       if (fd.icon) f.icon = fd.icon;   /* rev533: the library's icon wins (was: only when the copy here had none, so the 20 Dec new icons never showed) */
+      if (!String(f.ckp || '').startsWith('data:')) { if (fd.ckp) f.ckp = fd.ckp; else delete f.ckp; }   /* rev637: one that has not reached the cloud yet stays */
       const mine = f.photoUrl && !String(f.photoUrl).startsWith('RP:') && !String(f.photoUrl).startsWith('/tools/') && !String(f.photoUrl).startsWith(CLOUD.url);   /* rev322: cloud photos are not 'mine' either */
       if (!mine) { if (fd.photo) { f.photo = true; f.photoUrl = fd.photo; } else { f.photo = false; delete f.photoUrl; } }
       if (!nutMissing(f)) delete f.quick;
@@ -1578,21 +1580,27 @@ function loadFoodDb() {
 }
 // rev297: a change to a real food (or a food first made here) is written back into the Food review (walter-review.json)
 // rev322: saved into the cloud library instead of the PC (needs you signed in as an editor: Profile > Account)
+// rev637: a photo chosen with the pencil goes to the cloud too (it only stayed on that phone). A new name each time: the old photo is kept, and a photo shared with another food is never written over
+async function photoUp(url, path, t) { const b = await (await fetch(url)).blob(), r = await fetch(CLOUD.url + '/storage/v1/object/food-photos/' + path, { method:'POST', headers:{ apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':b.type || 'image/jpeg' }, body:b });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.message || j.error || 'the cloud said ' + r.status); } return [path, URL.createObjectURL(b), url]; }
 async function fdbSave(f, extra) {
   const x = extra || {}, t = await cloudToken();
   if (!t) throw new Error('sign in first (Profile > Account)');
   const row = { icon:f.icon || 0, short_text:f.desc || '', full_desc:f.n || '', short_desc_own:f.dsOwn || null, brand:f.b || '', serve:f.sv || 100, is_ml:!!f.ml, cook_factor:hasCook(f) ? +f.cook : null /* rev491 */, log_by:f.logBy === 'g' || f.logBy === 'serve' ? f.logBy : null /* rev494 */,
     locations:f.lab || [], shops:f.shops || [], nutrition:f.v || {}, app_approved:!!f.ver, app_approved_at:f.ver ? (f.vd || null) : null, deleted:!!x.deleted }; if (x.kind) row.lib_kind = x.kind;   /* rev541 */
+  let np = null, nc = null, ph = ''; if (!x.deleted) { try { if (String(f.photoUrl || '').startsWith('data:')) { np = await photoUp(f.photoUrl, 'app/' + f.id + '-' + Date.now() + '.jpg', t); row.photo_path = np[0]; } if (String(f.ckp || '').startsWith('data:')) nc = await photoUp(f.ckp, 'cooked/' + f.id + '-' + Date.now() + '.jpg', t); } catch (e) { ph = e.message; } }   /* rev637: the rest is saved even when a photo is not */
   const h = { apikey:CLOUD.key, Authorization:'Bearer ' + t, 'Content-Type':'application/json', Prefer:'return=representation' };
-  if (x.useUp != null || x.cooks != null || x.cross != null) {   // rev551, rev618: only the Use up and Can be cooked marks change; everything else in review is read fresh and kept
+  if (x.rmR) row.photo_path = null;
+  if (nc || x.rmC || x.useUp != null || x.cooks != null || x.cross != null) {   // rev551, rev618: only the Use up and Can be cooked marks change; everything else in review is read fresh and kept
     let rv = {}; if (!x.isNew) { const q = await fetch(CLOUD.url + '/rest/v1/foods?select=review&id=eq.' + f.id, { headers:h, cache:'no-store' }), qj = await q.json().catch(() => null); if (!q.ok || !Array.isArray(qj) || !qj.length) throw new Error('could not read the food first'); rv = qj[0].review || {}; }
-    rv = Object.assign({}, rv); if (x.cross != null) { if (x.cross) rv.cross = true; else delete rv.cross; }   /* rev620 */ if (x.useUp != null) useRv(rv, f); if (x.cooks != null) { if (x.cooks) rv.cooks = true; else delete rv.cooks; } row.review = rv; }
+    rv = Object.assign({}, rv); if (nc) rv.cookedPhoto = nc[0]; else if (x.rmC) rv.cookedPhoto = ''; /* rev637 */ if (x.cross != null) { if (x.cross) rv.cross = true; else delete rv.cross; }   /* rev620 */ if (x.useUp != null) useRv(rv, f); if (x.cooks != null) { if (x.cooks) rv.cooks = true; else delete rv.cooks; } row.review = rv; }
   const r = x.isNew ? await fetch(CLOUD.url + '/rest/v1/foods', { method:'POST', headers:h, body:JSON.stringify(Object.assign({ id:f.id, review_row:String(f.id), source:'Added in Foodie' }, row))   /* rev323: its line in the Food review */ })
                     : await fetch(CLOUD.url + '/rest/v1/foods?id=eq.' + f.id, { method:'PATCH', headers:h, body:JSON.stringify(row) });
   const j = await r.json().catch(() => null);
   if (!r.ok) throw new Error((j && j.message) || ('cloud said ' + r.status));
   if (!Array.isArray(j) || !j.length) throw new Error(CS && !CS.editor ? 'your account is not on the editors list' : 'not saved - not allowed');
-  return { ok:true };
+  if (np || nc) { [[np, 'photoUrl'], [nc, 'ckp']].forEach(([n, k]) => { if (!n) return; PHC.set(n[0], [n[1], '']); if (f[k] === n[2]) f[k] = PHB + n[0]; }); act('Photo saved in the cloud library (' + f.id + ')'); saveState(); phSign(); }   /* rev637 */
+  return { ok:true, ph };
 }
 loadFoodDb();
 const $ = id => document.getElementById(id);
@@ -1810,11 +1818,12 @@ function renderInner() {
   if (sh) {
     const d = SH[sh.id]; const r = d.html(sh.args);
     // rev120 (Walter, 4 Dec): the sort window pops up on top of Add food, which stays visible (dimmed) behind it
-    const below = (sh.id === 'L7' || sh.id === 'D9' || (sh.id === 'C2' && sh.args.overPrep) /* rev213: a picked meal prep opens over its list */) && N.stack.length > 1 && N.stack[N.stack.length - 2].type === 'sheet' ? N.stack[N.stack.length - 2] : audUnder();
+    const l4u = (sh.id === 'R3' || sh.id === 'R6') && sh.args.l4 ? N.stack.find(e => e.args === sh.args.l4) : null;   /* rev637 (Walter: "the window that it came from is always there") */
+    const below = l4u ? l4u : (sh.id === 'L7' || sh.id === 'D9' || (sh.id === 'C2' && sh.args.overPrep) /* rev213: a picked meal prep opens over its list */) && N.stack.length > 1 && N.stack[N.stack.length - 2].type === 'sheet' ? N.stack[N.stack.length - 2] : audUnder();
     { const o = $('sheet'); if (o && o.dataset.screen === 'AUD') AUDY = $('sbody').scrollTop; }   /* rev631: where he was in the list */
     let under = '';
     if (below) { const r2 = SH[below.id].html(below.args);
-      under = '<div class="sheet show' + (below.args && below.args.full ? ' full' : '') + '" data-screen="' + below.id + '" style="pointer-events:none" aria-hidden="true"><div class="grab"></div><div class="st' + (r2.tight ? ' tight' : '') + '"><span class="grow">' + r2.title + '</span>' + (r2.titleBtn || '') + '<button class="ib rnd" tabindex="-1">' + ic(607, 18) + '</button></div><div class="sbody">' + r2.body.replace(/ id="[^"]*"/g, '') + '</div>' +
+      under = '<div class="sheet show' + (below.args && below.args.full || below.id === 'L4' ? ' full' : '') + '" data-screen="' + below.id + '" style="pointer-events:none" aria-hidden="true"><div class="grab"></div><div class="st' + (r2.tight ? ' tight' : '') + '"><span class="grow">' + r2.title + '</span>' + (r2.titleBtn || '') + '<button class="ib rnd" tabindex="-1">' + ic(607, 18) + '</button></div><div class="sbody">' + r2.body.replace(/ id="[^"]*"/g, '') + '</div>' +
         (r2.foot ? '<div class="sfoot">' + r2.foot + '</div>' : '') + '</div><div class="dim show" id="dim2" style="z-index:22"></div>'; }
     const ro = sheetRO(sh);   /* rev513 */
     $('sheets').innerHTML = under + '<div class="sheet' + (below ? ' over' : '') + (ro ? ' ro' : '') + ((sh.args && sh.args.full) || sh.id === 'L4' ? ' full' : '')   /* rev114: Edit / New ingredient is always a complete page, wherever it is opened from (Walter, 4 Dec) */ + '" id="sheet" data-screen="' + sh.id + '"><div class="grab" id="grab" data-id="' + sh.id + '.grab"></div>' +
@@ -1825,7 +1834,7 @@ function renderInner() {
     const back = $('sheets').dataset.under === sh.id + N.stack.length;
     const fresh = $('sheets').dataset.sid !== sh.id + N.stack.length && !back;
     $('sheets').dataset.sid = sh.id + N.stack.length;
-    $('sheets').dataset.under = below ? below.id + (N.stack.indexOf(below) + 1) : ''; if (below && below.id === 'AUD') { const u = $('sheets').querySelector('.sheet[aria-hidden] .sbody'); if (u) u.scrollTop = AUDY; } else if (back && sh.id === 'AUD') $('sbody').scrollTop = AUDY;
+    $('sheets').dataset.under = below ? below.id + (N.stack.indexOf(below) + 1) : ''; if (below && below.id === 'AUD') { const u = $('sheets').querySelector('.sheet[aria-hidden] .sbody'); if (u) u.scrollTop = AUDY; } else if (back && sh.id === 'AUD') $('sbody').scrollTop = AUDY; if (l4u) { const u = $('sheets').querySelector('.sheet[aria-hidden] .sbody'); if (u) u.scrollTop = l4u.args.y4 || 0; } else if (back && sh.id === 'L4') $('sbody').scrollTop = sh.args.y4 || 0;   /* rev637 */
     if (fresh) requestAnimationFrame(() => $('sheet') && $('sheet').classList.add('show')); else $('sheet').classList.add('show');
     $('shX').onclick = () => askSave(() => { act('X closed ' + sh.id); pop(); });
     if ($('dim2')) $('dim2').onclick = () => { act('Tapped outside ' + sh.id); pop(); };   // rev122: a tap above the sort window closes it
@@ -3317,7 +3326,7 @@ function foodPic(f, size) { if (!N.photos) return pastWrap(f, fic(f.icon, size, 
 // 1.5 x rev282's 60) filling the tile, or the food's icon in the middle when it has none - with the name (two lines) and kJ under it
 // rev284 (Walter, 5 Dec: "let's move the camera to the right and then put a picture of an icon to the left"): icons on the left of the switch, photos (camera) on the right
 // rev285 (Walter, 5 Dec: "let's try for a slightly different icon picture on our toggle. Something else, please."): a list - a small square and a line per row, like the icon list it stands for
-function photoTile(f, on, id) { const src = f.photoUrl ? phSrc(f.photoUrl) : '';
+function photoTile(f, on, id) { const src = id && id.startsWith('L1.') && !f.isR && ckPic(f) ? fPic(f, lhCk(f.id) || !f.photoUrl) /* rev637: the Library */ : f.photoUrl ? phSrc(f.photoUrl) : '';
   return '<div class="ptile" data-on="' + on + '"' + (id ? ' data-id="' + id + '"' : '') + ' title="' + esc(f.n) + '">' +
     pastWrap(f, '<div class="pimg">' + (src ? '<img src="' + src + '" alt="">' : fic(f.icon, 30, fv(f)) /* rev289 (Walter, 5 Dec: "Even increasing size doesn't really look right."): the list-view size, in the middle */) + '</div>') +
     (!f.isR && f.ver && !f.demo && f.id !== 99 ? '<span class="vdot" title="Verified"></span>' : !f.isR && !f.demo && fv(f.id ? food(f.id) || f : f) === 'cross' ? (src ? '<span class="vdot crs" title="Has a cross: figures not confirmed"></span>' : '') /* rev554: the photo has the red dot, an icon is red instead - never both */ : !f.isR && !f.demo && f.id !== 99 && nutMissing(f.id ? food(f.id) || f : f) ? '<span class="vdot fneed" title="Figures needed"></span>' : '') +   /* rev551 */
@@ -3543,11 +3552,12 @@ function lastUsed(r) { return lhMap().get('r' + r.id) || 0; }   /* rev602: the s
 // keeps A-Z, Rating (highest first), Frequency (see PSORT)
 // rev352: the Foods sort (Walter, 5 Dec: "Frequency, A to Z, new to old") - frequency = times logged in the diary; new to old = the newest food first (higher id)
 // rev602 (Walter, 31 Dec 2026: "I would love a button that said recent, and basically it puts it in order of last had" / "I'd actually prefer the recent one to be the default"): the food last had is first - by itself or inside a recipe. Only what was had counts (rev568's rule: every day before 25 Dec 2026, marked foods since), never what is only planned; foods never had come last, A to Z
-function lastHad() { const m = new Map(), now = realToday();
+const lhCk = id => !!lhMap().ck.get(id);   /* rev637: was it cooked the last time it was had */
+function lastHad() { const m = new Map(), now = realToday(); m.ck = new Map();
   for (const k in S.days) { const d = new Date(dayDate(+k.slice(1))), iso = ymd(d), L = S.days[k]; if (iso > now) continue; d.setHours(0, 0, 0, 0); const d0 = d.getTime();
     L.forEach(e => { const r = e.had == null && e.in != null && iso >= '2026-12-25' && iso < '2026-12-31' ? L.find(x => x.id === e.in) : null, had = e.had != null ? +e.had > 0 : iso < '2026-12-25' || !!(r && +r.had > 0); if (!had) return;
-      const t = d0 + Math.max(0, Math.min(28 * 3600e3 - 1, ((e.ht && e.ht.length ? e.ht[e.ht.length - 1] : e.t) || d0) - d0)), put = f => { if (!(m.get(f) >= t)) m.set(f, t); };   /* a day runs to 4 am */
-      if (e.r != null) put('r' + e.r); if (e.r == null) put(e.f); else if (e.ings || recipe(e.r)) entryIngs(e).forEach(i => { if (i.g > 0) put(i.f); }); }); }
+      const t = d0 + Math.max(0, Math.min(28 * 3600e3 - 1, ((e.ht && e.ht.length ? e.ht[e.ht.length - 1] : e.t) || d0) - d0)), put = (f, c) => { if (!(m.get(f) >= t)) { m.set(f, t); m.ck.set(f, !!c); } };   /* a day runs to 4 am */
+      if (e.r != null) put('r' + e.r); if (e.r == null) put(e.f, e.cooked); else if (e.ings || recipe(e.r)) entryIngs(e).forEach(i => { if (i.g > 0) put(i.f, i.cooked); }); }); }
   return m; }
 // rev623 (Walter: "the use up by default needs to be sorted by the priority of use"): soonest eat-by first; the same day = the most left over first; then the foods that keep, longest in the house first
 const upBy = (a, b) => { const A = STK.up[a.id] || {}, B = STK.up[b.id] || {}, z = (x, y) => x === y ? 0 : x == null ? 1 : y == null ? -1 : x < y ? -1 : 1; return z(A.eat_by, B.eat_by) || (A.eat_by ? (B.spare || 0) - (A.spare || 0) : 0) || z(a.inS, b.inS) || todayName(a).localeCompare(todayName(b)); };
@@ -3606,13 +3616,14 @@ P.L1 = {
         .sort(foodSorter());   /* rev352 */
       // rev606 (Walter, 1 Jan 2027: "a bit of a line across here of all the current search results. And then to populate underneath, things from the library that have been found but ... aren't visible" / "Maybe it's in another table below it. But then it would include the out of stock and archive items"): only while searching; what the picked lists hide, by list
       const rest = q.trim() ? S.foods.filter(f => f.id !== 99 && hasQ(foodWords(f), q) && !kindShown(f)).sort(foodSorter()) : [];
+      // rev637 (Walter, 2 Jan 2027: "I want it down the bottom"): the Archive button is the last thing on the page again; opened, it goes to the top of the screen with its foods under it
       // rev616/617 (Walter: "it'd be nice to get rid of it off that row" / "small button sounds good" / "I can't see the button"): Archive, on the right above the Out of stock list; its foods open straight under it
       const arc = !q.trim() && !N.useUp && kindOn('Past') ? S.foods.filter(f => f.id !== 99 && kindLive(f) === 'Archive' && (!N.libLab || hasLoc(f, N.libLab))).sort(foodSorter()) : [];
-      if (arc.length) h += '<div style="text-align:right;margin:10px 0 0"><span class="chip' + (N.archSee ? ' on' : '') + '" style="display:inline-block;padding:7px 16px" data-id="L1.arch" data-on="arch">Archive (' + arc.length + ')</span></div>' + (N.archSee ? '<div class="card" style="margin-top:10px" data-id="L1.9"><div class="pgrid">' + arc.map(f => photoTile(f, 'open:' + f.id, 'L1.9.tile')).join('') + '</div></div>' : '');
-      h += '<div class="card"' + (arc.length ? ' style="margin-top:10px"' : '') + ' data-id="L1.7">' + (list.length || audTiles(q) ? '<div class="pgrid">' + audTiles(q) /* rev539 */ + list.map(f => photoTile(f, 'open:' + f.id, 'L1.7.tile')).join('') + '</div>'   /* rev535: always the photo grid */
+      h += '<div class="card" data-id="L1.7">' + (list.length || audTiles(q) ? '<div class="pgrid">' + audTiles(q) /* rev539 */ + list.map(f => photoTile(f, 'open:' + f.id, 'L1.7.tile')).join('') + '</div>'   /* rev535: always the photo grid */
         : '<div class="g">' + (N.useUp && !q ? 'Nothing to use up' + (N.libLab ? ' in ' + N.libLab : '') + '.' : rest.length ? 'No match in ' + (N.useUp ? 'Use up' : KINDS.filter(kindOn).map(k => KLABEL[k] || k).join(' or ')) + '.' : 'No foods match.') + '</div>') + '</div>';
       if (rest.length) h += '<div class="card" style="margin-top:10px" data-id="L1.8">' + KINDS.map(k => [k, rest.filter(f => KINDS.find(x => foodKinds(f).includes(x)) === k)]).filter(x => x[1].length).map(([k, L], i) => '<div class="lbl" style="margin:' + (i ? '10px' : '0') + ' 0 2px' + (i ? ';padding-top:10px;border-top:1px solid var(--line)' : '') + '" data-id="L1.8.' + k + '">' + (KLABEL[k] || k) + '</div><div class="pgrid">' + L.map(f => photoTile(f, 'open:' + f.id, 'L1.8.tile')).join('') + '</div>').join('') + '</div>';
       h += '<div class="g" style="margin-top:8px">' + S.foods.filter(f => f.ver && !f.demo && f.id !== 99).length + ' of ' + S.foods.filter(f => !f.demo && f.id !== 99).length + ' foods verified (green = checked against the packet).</div>';   /* rev258 */
+      if (arc.length) h += '<div style="text-align:right;margin:10px 0 0"><span class="chip' + (N.archSee ? ' on' : '') + '" style="display:inline-block;padding:7px 16px" data-id="L1.arch" data-on="arch">Archive (' + arc.length + ')</span></div>' + (N.archSee ? '<div class="card" style="margin-top:10px" data-id="L1.9"><div class="pgrid">' + arc.map(f => photoTile(f, 'open:' + f.id, 'L1.9.tile')).join('') + '</div></div>' : '');
     } else {
       // rev186 (Walter, 4 Dec): the recipe types as chips, like the location labels on Foods - tap one to show only those recipes
       h += '<div class="chips" style="margin-top:10px" data-id="L2.5">' + '<span class="chip' + (N.libRType === RNONE ? ' on' : '') + '" data-on="rtype:' + RNONE + '">' + RNONE + '</span>' +  S.rtypes.map(l => '<span class="chip' + (N.libRType === l ? ' on' : '') + '" data-on="rtype:' + l + '">' + l + '</span>').join('') + '</div>';
@@ -3629,7 +3640,7 @@ P.L1 = {
   bind() {
     liveFocus('lq', v => N.libQ = v);
     wire($('pa'), { srch() { srchOpen(N, 'lq', render); }, srchX() { N.libQ = ''; N.srch = null; render(); }, audit() { AUD.lab = null; skOpen(); }, audv(id) { go('sheet', 'AUDV', { id:+id }); },
-      seg(s) { if (s === N.libSeg) return; const o = pa.querySelector('[data-id="L1.3"] .on'), r0 = o && o.getBoundingClientRect(); N.libSeg = s; /* rev541: the search sits above the tabs now, so its word stays when he changes tab */ render(); segSlide(r0, s === 'recipes' ? 1 : -1); }, lab(l) { N.libLab = locPick(N.libLab, l); render(); }, kind(k) { kindToggle(k); render(); },   /* rev267 */ arch() { N.archSee = !N.archSee; act('Archive ' + (N.archSee ? 'shown' : 'hidden')); render(); } /* rev616 */, rtype(l) { N.libRType = N.libRType === l ? null : l; act('Recipe type ' + (N.libRType || 'cleared')); render(); },
+      seg(s) { if (s === N.libSeg) return; const o = pa.querySelector('[data-id="L1.3"] .on'), r0 = o && o.getBoundingClientRect(); N.libSeg = s; /* rev541: the search sits above the tabs now, so its word stays when he changes tab */ render(); segSlide(r0, s === 'recipes' ? 1 : -1); }, lab(l) { N.libLab = locPick(N.libLab, l); render(); }, kind(k) { kindToggle(k); render(); },   /* rev267 */ arch() { N.archSee = !N.archSee; act('Archive ' + (N.archSee ? 'shown' : 'hidden')); render(); if (N.archSee) { const b = pa.querySelector('[data-id="L1.arch"]'); if (b) pa.scrollTop += b.getBoundingClientRect().top - pa.getBoundingClientRect().top - 12; } } /* rev616 */, rtype(l) { N.libRType = N.libRType === l ? null : l; act('Recipe type ' + (N.libRType || 'cleared')); render(); },
       labels() { go('sheet', 'L5'); }, rtypes() { go('sheet', 'L5', { rec:true }); }, sort() { go('sheet', 'L7', N.libSeg === 'recipes' ? undefined : { food:true }); }, add() { N.libSeg === 'recipes' ? go('page', 'R2', { id:0 }) : go('sheet', 'L4', { id:0 }); },
       open(id) { act('Opened food ' + id + ' for editing'); go('sheet', 'L4', { id:+id }); },   /* rev115: a food in the Library opens Edit ingredient (a complete page) straight away, skipping the food's page (Walter, 4 Dec) */ openR(id) { act('Opened recipe ' + id + ' for editing'); go('page', 'R2', { id:+id, fromLib:true }); },   // rev116: a recipe's name in the Recipes list opens Edit recipe straight away (Walter, 4 Dec)
       recTog(id) { N.recOpen = N.recOpen || {}; N.recOpen[id] = !N.recOpen[id]; act((N.recOpen[id] ? 'Opened' : 'Closed') + ' recipe ' + id + ' ingredients'); render(); } });
@@ -3778,7 +3789,7 @@ SH.OH = {
 // Everything is kept in public.food_batches, as On hand does. SK = this visit only: what was weighed (when) and what was skipped
 const CKPH = PHB + 'cooked/chicken-breast.jpg';   /* his picture of a cooked chicken breast, for when it is marked as cooked */
 const CKPE = PHB + 'cooked/eggs.jpg';   /* rev632: his picture of cooked eggs */
-const ckPic = f => !canCook(f) ? '' : /chicken breast/i.test(f.n || '') ? CKPH : f.id === 7089 ? CKPE : '';
+const ckPic = f => f.ckp ? (f.ckp === 'none' ? '' : f.ckp) /* rev637: its own cooked photo (review.cookedPhoto), any food; none = he removed it */ : !canCook(f) ? '' : /chicken breast/i.test(f.n || '') ? CKPH : f.id === 7089 ? CKPE : '';
 const fPic = (f, ck) => ck && phSrc(ckPic(f)) ? phSrc(ckPic(f)) : f.photoUrl ? phSrc(f.photoUrl) : '';
 const SK = { on:false, done:{}, sv:null }, skPL = ['Fridge', 'Freezer', 'Pantry'], skG = (f, n) => f.ml && hasCook(f) ? n / f.cook : +n;   /* grams everywhere; a drink is kept in mL */
 const skAgo = iso => { const n = -ohGap(iso); return n === 0 ? 'today' : n === 1 ? 'yesterday' : n === -1 ? 'tomorrow' : n < 0 ? 'in ' + -n + ' days' : n + ' days ago'; };
@@ -4147,11 +4158,12 @@ function suggestIcon(name) { const n = ' ' + (name || '').toLowerCase(); let bes
 const l4Num = (d, k, col) => d.v[k] == null ? '' : +(col === 'h' ? +d.v[k] : d.v[k] * d.sv / 100).toFixed(1);
 function l4Row(d, k, nm, unit, sub) { const c = col => '<label class="v"><input data-k="' + k + '" data-col="' + col + '" inputmode="decimal" value="' + l4Num(d, k, col) + '" placeholder="&ndash;" aria-label="' + esc(nm) + (col === 's' ? ' per serve' : ' per 100') + '"><span class="u">' + unit + '</span></label>';
   return '<div class="r" data-id="L4.' + k + '"><div' + (sub ? ' style="padding-left:12px"' : '') + '>' + nm + '</div>' + c('s') + c('h') + '</div>'; }
+const l4Ck = (a, d) => phTwo(d) ? (a.phc != null ? a.phc : lhCk(d.id)) : !d.photoUrl && !!phSrc(ckPic(d));   /* rev637: opens on the one last had; the arrow switches it while this window is open, nothing is saved */
 function l4Body(a) {
   const d = a.d, u = d.ml ? 'mL' : 'g';
   // rev194 (Walter, 4 Dec): the photo box at the top left, the Icon row moved to its right
   // rev585 (Walter: "rather than the toggle ... it'll just go back to a larger box ... the icon will stay at the top there with the chevron, and just have an emptier box. We'll work out what we're going to put there"): Use up is a chip in the Library list
-  let b = '<div class="fhead">' + foodPhoto(d, 'L4.photo') + '<div class="fside ibox top"><div class="hdr" data-id="L4.icon" data-on="icon">' + fic(d.icon, 30, fv(d)) + '<div class="grow" style="min-width:0"><div>Icon</div><div class="g">' + (d.icon ? FI[d.icon][0] + (a.iconAuto ? ' (suggested)' : '') : 'Tap to choose') + '</div></div>' + ic(609, 18) + '</div></div></div>';
+  let b = '<div class="fhead">' + foodPhoto(d, 'L4.photo', false, l4Ck(a, d)) + '<div class="fside ibox top"><div class="hdr" data-id="L4.icon" data-on="icon">' + fic(d.icon, 30, fv(d)) + '<div class="grow" style="min-width:0"><div>Icon</div><div class="g">' + (d.icon ? FI[d.icon][0] + (a.iconAuto ? ' (suggested)' : '') : 'Tap to choose') + '</div></div>' + ic(609, 18) + '</div></div></div>';
   b += '<div data-id="L4.inc" style="' + (nutMissing(d) ? '' : 'display:none;') + 'margin-top:10px;padding:8px 10px;border-radius:10px;background:#FFF4E0;font-size:calc(12.5px * var(--fs));line-height:1.35"><b>Figures needed</b> - no energy yet. Save now with just the description; fill in the rest later. It has an orange dot in the Library until then.</div>';   /* rev291 */
   /* rev304 (Walter, 5 Dec: "after the title short text, put in brackets (library grid view.)") */
   /* rev534: the Short text field is gone - Short description, Brand, Full description only */
@@ -4431,7 +4443,7 @@ SH.L4 = {
       $('sheet').querySelectorAll('input[data-k="' + inp.dataset.k + '"]').forEach(x => { x.value = l4Num(d, x.dataset.k, x.dataset.col); }); const inc = document.querySelector('[data-id="L4.inc"]'); if (inc) inc.style.display = nutMissing(d) ? '' : 'none'; });   /* rev573: the page is not drawn again, so the next number tapped keeps the cursor */   /* rev495: the number typed, to one decimal, in its own column */
     wire($('sheet'), {
       panelCam(x, el) { panelOpen(el, d.id); }, panelView() { act('Panel photo opened (' + d.id + ')'); go('sheet', 'L4P', { id:d.id }); },   /* rev392 */
-      icon() { go('sheet', 'L6', { a }); }, fphoto() { act('Food photo (form)'); go('sheet', 'R3', { d, food:true }); }, unit(x) { const ml = x === 'ml'; if (ml !== !!d.ml) { a.ckU = a.ckU || {}; a.ckU[d.ml ? 'ml' : 'g'] = d.cook; d.ml = ml; d.cook = a.ckU[x] || 1; a.br = a.bc = ''; } refresh(); }   /* rev550: a cook number never becomes a density */, logby(x) { d.logBy = x; refresh(); },   /* rev494 */ more() { a.more = !a.more; refresh(); }, cookinfo() { a.cookInfo = !a.cookInfo; refresh(); },
+      icon() { go('sheet', 'L6', { a }); }, phflip() { a.phc = !l4Ck(a, d); act('Photo: ' + (a.phc ? 'cooked' : 'raw')); refresh(); },   /* rev637 */ fphoto() { const ck = l4Ck(a, d); act('Food photo (form)' + (ck ? ', cooked' : '')); a.phc = ck; a.y4 = $('sbody').scrollTop; go('sheet', 'R3', { d, food:true, ck, l4:a }); }, unit(x) { const ml = x === 'ml'; if (ml !== !!d.ml) { a.ckU = a.ckU || {}; a.ckU[d.ml ? 'ml' : 'g'] = d.cook; d.ml = ml; d.cook = a.ckU[x] || 1; a.br = a.bc = ''; } refresh(); }   /* rev550: a cook number never becomes a density */, logby(x) { d.logBy = x; refresh(); },   /* rev494 */ more() { a.more = !a.more; refresh(); }, cookinfo() { a.cookInfo = !a.cookInfo; refresh(); },
       lab(l) { if (l === NOLAB) { d.lab = []; refresh(); return; } d.lab = locOf(d); d.lab = d.lab.includes(l) ? d.lab.filter(x => x !== l) : d.lab.concat(l); refresh(); },
       lkind(v) { d.kindOwn = v; a.kindSet = true; if (v !== 'A' && l4Use(a, d)) { d.useUp = false; a.useSet = true; } refresh(); },   /* rev551: out of stock or archived = nothing left to use up */
       cks() { const on = !canCook(d); a.cksSet = true; if (!on) { a.ckKeep = d.cook; d.cook = 1; a.br = a.bc = ''; } else if (a.ckKeep) d.cook = a.ckKeep; d.cks = on; refresh(); },   /* rev618: off takes the correction off too, on again brings it back */
@@ -4451,12 +4463,13 @@ SH.L4 = {
         // From Add food the new food comes back picked, ready for an amount - or close it, nothing is logged.
         if (!d.id && !d.logBy) d.logBy = bHas(d.b) ? 'serve' : 'g';   /* rev494: a new food keeps the Log by it was shown with */ if (!(d.sv > 0)) d.sv = 100; if (d.dsOwn != null && (!String(d.dsOwn).trim() || String(d.dsOwn).trim() === shortDesc(d.n, d.b))) delete d.dsOwn; else if (d.dsOwn != null) d.dsOwn = String(d.dsOwn).trim();   /* rev304: the same as worked out = not its own */ const isNew = !d.id, inc = nutMissing(d); if (isNew && !d.kindOwn) { d.kindOwn = 'A'; a.kindSet = true; }   /* rev551 */ if (inc) d.quick = true; else delete d.quick;
         if (AUDN.test(d.desc) && !AUDN.test(d.n)) d.desc = '';   /* rev541 */
+        const phw = d.id && food(d.id), rmR = !!(phw && phw.photoUrl && !d.photoUrl), rmC = !!(phw && d.ckp === 'none' && phw.ckp !== 'none');   /* rev637: a removed photo is taken off in the cloud library too; its file stays there */
         if (d.id) { Object.assign(food(d.id), d); if (d.dsOwn == null) delete food(d.id).dsOwn; if (!inc) delete food(d.id).quick; } else { d.id = nid++; S.foods.push(d); }
         act('Saved ingredient ' + d.n + (inc ? ' (figures needed)' : '')); const under = N.stack[N.stack.length - 2];
         if (isNew && under && under.id === 'C2' && under.args) { const c = under.args; c.sel = { isR:false, id:d.id }; c.g = null; c.aq = null; c.iq = null; c.itot = null; c.qty = 1; c.cooked = false; c.lbG = null; }
         pop(); if (inc) toast('Saved to In stock - figures still needed');
         // rev297: and into the Food review, the one food database (not Water, not sample foods)
-        const sf = food(d.id), ohd = sf && sf.kindOwn === 'A' && ohDirty(a) ? a.oh : null; if (a.useSet && sf) useLay(sf, d.useUp ? true : sf.kindOwn === 'A' ? false : 'none');   /* rev623 */ if (sf && sf.id !== 99 && !sf.demo) fdbSave(sf, { isNew:!sf.real, kind:a.kindSet ? d.kindOwn : null, useUp:a.useSet ? !!d.useUp : null, cross:a.verSet ? !!d.cross : null /* rev620 */, cooks:a.cksSet ? canCook(sf) : null }).then(() => { sf.real = true; saveState(); if (ohd) { ohPut(sf, ohd); return; } stkSoon(); toast(inc ? 'Saved to In stock and the cloud library - figures still needed' : 'Saved to the cloud library'); })
+        const sf = food(d.id), ohd = sf && sf.kindOwn === 'A' && ohDirty(a) ? a.oh : null; if (a.useSet && sf) useLay(sf, d.useUp ? true : sf.kindOwn === 'A' ? false : 'none');   /* rev623 */ if (sf && sf.id !== 99 && !sf.demo) fdbSave(sf, { isNew:!sf.real, rmR, rmC, kind:a.kindSet ? d.kindOwn : null, useUp:a.useSet ? !!d.useUp : null, cross:a.verSet ? !!d.cross : null /* rev620 */, cooks:a.cksSet ? canCook(sf) : null }).then(j => { sf.real = true; saveState(); if (j.ph) setTimeout(() => toast('The photo is only on this phone, not in the cloud: ' + j.ph + '. Save again to retry'), ohd ? 2500 : 0); /* rev637 */ if (ohd) { ohPut(sf, ohd); return; } stkSoon(); if (!j.ph) toast(inc ? 'Saved to In stock and the cloud library - figures still needed' : 'Saved to the cloud library'); })
           .catch(err => toast('Saved here, but not in the cloud library: ' + err.message)); } });
   }
 };
@@ -4804,9 +4817,13 @@ P.R2 = {
 // Opens the computer's picture picker (on a phone: the camera or the gallery) and keeps the app's own copy.
 // rev194: a food's photo box - the photo (or an empty dashed square), with a pencil; a tap on either opens Food photo
 // rev311 (Walter, 5 Dec: "And also in the nutrition page, it shouldn't be an editable photo. If there is a photo present, then the icon of edit entry on the photo should disappear as well."): view = only shown when there is a photo - no pencil, no tap
+const SWIC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h15M15.5 5l3.5 3.5L15.5 12"/><path d="M20 15.5H5M8.5 12 5 15.5 8.5 19"/></svg>';   /* rev637: two arrows, his pick Rev 291 B */
+const phTwo = f => !!(f && f.photoUrl && phSrc(f.photoUrl) && phSrc(ckPic(f)));   /* rev637: it has a raw and a cooked photo */
 function foodPhoto(f, id, view, ckd) {
   if (view && f && f.photoUrl && phSrc(f.photoUrl)) return '<div class="fphoto" data-id="' + id + '" style="cursor:default"><img src="' + fPic(f, ckd) + '" alt=""></div>';
   const pen = '<button class="ib rnd pen" data-on="fphoto" title="Change the photo">' + ic(615, 16) + '</button>';
+  if (phTwo(f)) return '<div class="fphoto" data-id="' + id + '" data-on="fphoto"><img src="' + fPic(f, ckd) + '" alt="' + (ckd ? 'Cooked' : 'Raw') + '"><button class="ib rnd pen flip" data-id="' + id + '.flip" data-on="phflip" title="Show the ' + (ckd ? 'raw' : 'cooked') + ' photo" aria-label="Show the ' + (ckd ? 'raw' : 'cooked') + ' photo">' + SWIC + '</button>' + pen + '</div>';   /* rev637 */
+  if (ckd && f && phSrc(ckPic(f))) return '<div class="fphoto" data-id="' + id + '" data-on="fphoto"><img src="' + phSrc(ckPic(f)) + '" alt="Cooked">' + pen + '</div>';   /* rev637: only a cooked photo */
   return '<div class="fphoto' + (f && f.photoUrl ? '' : ' empty') + '" data-id="' + id + '" data-on="fphoto">' +
     (f && f.photoUrl && phSrc(f.photoUrl) ? '<img src="' + phSrc(f.photoUrl) + '" alt="">' : ic(637, 26) + '<span style="font-size:calc(11.5px * var(--fs))">Add a photo</span>') + pen + '</div>';
 }
@@ -4824,14 +4841,14 @@ function foodHead(f, it, pre, rawG, ckd) {   /* rev624: ckd = marked cooked, so 
   return '<div class="fhead" data-id="' + pre + '.head">' + foodPhoto(f, pre + '.photo', true, ckd) + '<div class="idbox" data-id="' + pre + '.idbox"><div class="idn">' + fic(it.icon, 30, fv(it)) + '<div style="min-width:0"><div class="sb">' + esc(s).replace(/[^\s]+-[^\s]+/g, '<span class="nb">$&</span>') + '</div>' + '</div></div><div class="idfs">' +
     headFigs(v).map(([k, n]) => '<div class="idf" data-id="' + pre + '.fig.' + k + '">' + nbIcon(k, 17) + '<span class="g grow">' + n + '</span><b>' + (v[k] == null ? '&ndash;' : fmtI(v[k])) + '</b><span class="g u">' + NB[k][1] + '</span></div>').join('') + '</div></div></div>';
 }
-function choosePhoto(d, camera, done) {
+function choosePhoto(d, camera, done, ck) {   /* rev637: ck = the cooked photo (d.ckp), cut square from the middle */
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (camera) inp.setAttribute('capture', 'environment');
   inp.onchange = () => { const file = inp.files && inp.files[0]; if (!file) return; const rd = new FileReader();
     // rev194: the photo is kept at most 800 px on its long side, so a phone photo does not fill the prototype's storage
-    const keep = url => { d.photo = true; d.photoUrl = url; act('Photo ' + (camera ? 'taken' : 'chosen') + ': ' + file.name); done(); };
+    const keep = url => { if (ck) d.ckp = url; else { d.photo = true; d.photoUrl = url; } act('Photo ' + (camera ? 'taken' : 'chosen') + ': ' + file.name); done(); };
     rd.onload = () => { const img = new Image();
-      img.onload = () => { const k = Math.min(1, 800 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let url = rd.result; try { url = c.toDataURL('image/jpeg', 0.85); } catch (x) {} keep(url); };
+      img.onload = () => { const sq = Math.min(img.width, img.height), k = Math.min(1, 800 / (ck ? sq : Math.max(img.width, img.height))), c = document.createElement('canvas'); c.width = Math.round((ck ? sq : img.width) * k); c.height = Math.round((ck ? sq : img.height) * k);
+        if (ck) c.getContext('2d').drawImage(img, (img.width - sq) / 2, (img.height - sq) / 2, sq, sq, 0, 0, c.width, c.height); else c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let url = rd.result; try { url = c.toDataURL('image/jpeg', 0.85); } catch (x) {} keep(url); };
       img.onerror = () => keep(rd.result); img.src = rd.result; }; rd.readAsDataURL(file); };
   inp.click();
 }
@@ -4839,15 +4856,17 @@ function choosePhoto(d, camera, done) {
 SH.R3 = {
   html(a) { const d = a.d, r = (id, n, t, on) => '<div class="row' + (id === 'R3.1' ? ' first' : '') + '" data-id="' + id + '" data-on="' + on + '"><span class="ib">' + ic(n, 20) + '</span><div class="grow">' + t + '</div></div>';
     const cur = d.photoUrl ? -1 : d.art;
-    if (a.food) return { title:'Food photo', body:r('R3.1', 637, 'Take photo', 'take') + r('R3.2', 638, 'Choose from gallery', 'pick') + (d.photoUrl ? r('R3.3', 616, 'Remove photo', 'rm') : '') +   // rev194: a food - no drawn pictures
-      '<div class="g" style="margin-top:8px">A photo of the food or its packet. The app keeps its own copy, so it stays even if you delete it from the gallery.</div>' };
+    const pv = a.food ? phSrc(a.ck ? ckPic(d) : d.photoUrl) : '';   /* rev637 (Walter: "give an option ... to be able to select cooked or raw ... that'll apply to all foods") */
+    if (a.food) return { title:'Food photo', body:(a.l4 ? '<div class="seg" data-id="R3.seg"><div class="' + (a.ck ? '' : 'on') + '" data-on="phk:r">Raw</div><div class="' + (a.ck ? 'on' : '') + '" data-on="phk:c">Cooked</div></div><div class="fphoto' + (pv ? '' : ' empty') + '" data-id="R3.pic" style="width:188px;margin:12px auto 6px;cursor:default">' + (pv ? '<img src="' + pv + '" alt="' + (a.ck ? 'Cooked' : 'Raw') + '">' : ic(637, 26) + '<span style="font-size:calc(13px * var(--fs))">No ' + (a.ck ? 'cooked' : 'raw') + ' photo</span>') + '</div>' : '') + r('R3.1', 637, 'Take photo', 'take') + r('R3.2', 638, 'Choose from gallery', 'pick') + (a.l4 ? '<div' + (pv ? '' : ' style="opacity:.35;pointer-events:none"') + '>' + r('R3.3', 616, 'Remove photo', 'rm') + '</div>' : d.photoUrl ? r('R3.3', 616, 'Remove photo', 'rm') : '') +   // rev194: a food - no drawn pictures
+      '<div class="g" style="margin-top:8px">' + (a.l4 ? 'To keep a change, close this window and press Save.' : 'A photo of the food or its packet. The app keeps its own copy, so it stays even if you delete it from the gallery.') + '</div>' };
     return { title:'Recipe picture', body:r('R3.1', 637, 'Take photo', 'take') + r('R3.2', 638, 'Choose from gallery', 'pick') + (d.photoUrl ? r('R3.3', 616, 'Remove photo (go back to a picture)', 'rm') : '') +
       '<div class="lbl">Or pick a picture</div><div class="artgrid" data-id="R3.4">' +
       DISH.map((x, i) => '<div class="art' + (cur === i ? ' on' : '') + '" data-on="art:' + i + '" title="' + x[0] + '">' + dishSvg(i, 0, 'fill') + '</div>').join('') + '</div>' +
       '<div class="g" style="margin-top:8px">A new recipe gets a picture that matches its name (or one at random) when it is first saved, and keeps it. The app keeps its own copy of a photo, so it stays even if you delete it from the gallery.</div>' }; },
   bind(a) {
-    wire($('sheet'), { take() { go('sheet', 'R6', { d:a.d, food:a.food }); }, pick() { choosePhoto(a.d, false, () => pop()); },
-      rm() { a.d.photo = false; a.d.photoUrl = null; if (!a.food && a.d.art == null) a.d.art = pickArt(a.d.n); act('Photo removed'); pop(); },
+    wire($('sheet'), { take() { go('sheet', 'R6', { d:a.d, food:a.food, ck:a.ck, l4:a.l4 }); }, pick() { choosePhoto(a.d, false, () => { if (a.l4) refresh(); else pop(); }, a.ck); },
+      phk(v) { a.ck = v === 'c'; a.l4.phc = a.ck; act('Food photo: ' + (a.ck ? 'cooked' : 'raw')); refresh(); },   /* rev637 */
+      rm() { if (a.ck) { a.d.ckp = 'none'; act('Cooked photo removed'); refresh(); return; } a.d.photo = false; a.d.photoUrl = null; if (!a.food && a.d.art == null) a.d.art = pickArt(a.d.n); act('Photo removed'); if (a.l4) refresh(); else pop(); },
       art(i) { a.d.art = +i; a.d.photo = false; a.d.photoUrl = null; act('Picture: ' + DISH[+i][0]); pop(); } }); }
 };
 // ===== rev197: R7 an ingredient heading - rename it, or delete it (its foods join the heading above, with Undo) =====
@@ -4876,7 +4895,7 @@ SH.R6 = {
       '<div style="text-align:center">' + ic(637, 34, '#fff') + '<div class="sb" style="margin-top:6px">Camera open</div><div style="font-size:calc(12px*var(--fs));opacity:.75">On the phone, this is the live camera.</div></div></div>' +
       '<div class="camrow"><button class="btn sec" data-id="R6.cancel" data-on="cancel">Cancel</button><button class="shutter" data-id="R6.snap" data-on="snap" title="Take the photo"></button><span style="width:88px"></span></div>' +
       '<div class="g" style="text-align:center;margin-top:6px">In the prototype the shutter opens your computer\'s picture picker.</div>' }; },
-  bind(a) { wire($('sheet'), { cancel() { pop(); }, snap() { choosePhoto(a.d, true, () => { if (a.food) { N.stack.pop(); pop(); } else closeSheets(); }); }   /* rev194: a food's photo goes back to its sheet */ }); }
+  bind(a) { wire($('sheet'), { cancel() { pop(); }, snap() { choosePhoto(a.d, true, () => { if (a.l4) pop(); else if (a.food) { N.stack.pop(); pop(); } else closeSheets(); }, a.ck); }   /* rev194: a food's photo goes back to its sheet */ }); }
 };
 // ===== R4 Log recipe: ONE diary entry, shown as "Recipe - 250 g" =====
 SH.R4 = {
