@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Foodie - Prototype rev635</title>
+<title>Foodie - Prototype rev636</title>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192-v2.png"><link rel="icon" type="image/png" sizes="512x512" href="icon-512-v2.png"><link rel="manifest" href="manifest-v2.webmanifest"><meta property="og:image" content="https://winterdonut51.github.io/k8foodie/icon-512-v2.png">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='3.1 3.1 17.8 17.8' fill='none' stroke='%231C1C1E' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M19.73 9.93A8 8 0 1 1 13.39 4.12 2.6 2.6 0 0 0 16.6 7.4a2.6 2.6 0 0 0 3.13 2.53z' fill='%2312B76A'/><circle cx='9.2' cy='10.1' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='14.35' cy='9.2' r='.94' fill='%231C1C1E' stroke='none'/><circle cx='12.5' cy='14.6' r='1.41' fill='%231C1C1E' stroke='none'/></svg>"><!-- rev334 (Walter, 5 Dec: "Can we also create an icon for the website, using the little green donut that has 2 bytes in it, please?" / "It's the 2 bytes were in the original icon or current icon selection, please.") -->
@@ -689,6 +689,7 @@ body.gdrag #sheet .ib.gdw { background:linear-gradient(90deg, #CFC4FF, #CFC4FF) 
   <h1 id="topTitle">Foodie - Prototype</h1>
   <button class="tb on" data-doc="proto">Prototype</button>
   <button class="tb hold" id="olBtn">Numbers: off</button>
+  <span class="meta">rev636 (Walter, 2 Jan 2027: "that's a log by grams. In serves is whatever the nutrition panel is, that's what it should be as"; "The default is grams"): in Edit entry and Add food, Serves shows the unit on the nutrition panel (mL for a drink or sauce) and Grams the weight on the scale. An mL food with no Log by setting starts on Grams. Going to Serves and back gives the same weight again. Recipes, Today and the saved diary are unchanged.</span>
   <span class="meta">rev635 (Walter, 1 Jan 2027: "So why have we got onions on there?"; "You have the weight on the left and how many on the right"; "Your chevrons appear to be a different, darker color than the plus and minus"): fruit and veg kept in the pantry is off Perishables; Count has Each on the left; the drag arrows have the grey and the thin line of the plus and minus.</span>
   <span class="meta">rev634 (Walter, 1 Jan 2027: "It should be an up and down ... a consistent design through that field in the middle"; "If we know Maggi is something that we want, why can't it appear as a normal entry just in blue?"; "How many lemons would you like to get?"): the middle row of the weigh window is two matching boxes; on the shopping list a food the library knows is a normal line in blue with its amount, asked for when it is written; notes in the same letters.</span>
   <span class="meta">rev633 (Walter, 1 Jan 2027: "you can do it directly from edit entry ... when you click amount, it pops up the scale ... the quantity. With a plus and minus, so exactly the same as the edit entry type"; "It's just a three-way switch"; "decrease the size of the handwritten letters"): On hand is a card on Edit ingredient, one line per pack; the weigh window has In container / No container / Count on it, no second window; eggs are counted, so their weight is not a guess; smaller handwriting on the shopping list.</span>
@@ -2050,7 +2051,7 @@ function bHas(b) { return String(b || "").trim() !== ""; }
 function bDot(b) { return bHas(b) ? esc(String(b).trim()) + " &middot; " : ""; }
 // rev494 (Walter, 13 Dec: "add a 'Log by' setting on each food: Grams or Serves ... Grams mode: weight box takes total grams; q = 1, g = grams typed ...
 // A quick switch on the entry still lets Walt override for that one entry"): no setting = Serves (as before); a.lbG / r.lbG = this entry row is in grams
-function logByOf(f) { return f && (f.logBy === 'g' || f.logBy === 'serve') ? f.logBy : 'serve'; }
+function logByOf(f) { return f && (f.logBy === 'g' || f.logBy === 'serve') ? f.logBy : f && f.ml ? 'g' /* rev636 */ : 'serve'; }
 // rev550: one correction number (f.cook) for both - a food in g: raw = cooked x cook; a food in mL: mL = grams x cook (cook = 1 / density). cooked:true + cg = what was typed (cooked grams, or grams on the scale)
 // rev619: everything is shown and typed in grams. An entry of an mL food still keeps g = mL (its figures are per 100 mL) and, when its density is known, cooked:true + cg = the grams, as it has since rev550; with no density 1 mL counts as 1 g
 function gW(f, g, ck) { return f && f.ml && !ck && hasCook(f) ? r1(g / f.cook) : g; }   /* a stored amount -> the grams to show */
@@ -2069,6 +2070,15 @@ function fkIc(f, s, on) { const m = fkMark(f), k = ckIc(m ? (m === 'x' ? MKX : M
   return m ? '<span class="rtog" data-id="D1.row.chk" data-on="chk:' + f.id + '" title="' + (m === 'x' ? 'Marked as not right' : 'Notes') + '">' + k + '</span>' : k; }
 const isCk = (f, x) => !!(f && !f.ml && x && x.cooked && x.cg != null && hasCook(f));
 function wuOf(f, ck) { return 'g'; }   /* rev619: always grams */
+// rev636 (Walter, 2 Jan 2027: "In serves is whatever the nutrition panel is"): in Edit entry and Add food an mL food on Serves is shown and typed in mL (cooked off, g = mL); on Grams in scale grams, as in rev619. a = the sheet, a.lbG = Grams
+function inMl(f, a) { return !!(f && f.ml && !f.isR && f.id !== 99 && a && a.lbG === false && a.mode !== 'recipe'); }
+function auOf(f, a, ck) { return inMl(f, a) ? 'mL' : wuOf(f, ck); }
+function aSv(f, a) { return inMl(f, a) ? f.sv || 100 : gSv(f); }
+function mlRow(r, f) { const m = v => r1(r.cooked ? v * f.cook : v); if (r.aq === 'sv') r.g = Math.max(1, Math.round(r.g / gSv(f))) * (f.sv || 100); else r.g = r.cooked && r.aqn === 1 ? ckMl(f, r.g) : m(r.g); r.cooked = false; }   /* the same amount, in mL */
+function lbMl(rows, f, g) { const sv = f.sv || 100, k = r => [r.g, r.aq, r.aqn].join('|'); rows.forEach(r => { r.lbG = g;
+  if (!g) { const was = { g:r.g, aq:r.aq, aqn:r.aqn, cooked:r.cooked }; mlRow(r, f); const n = Math.max(1, Math.round(aqTotal(r) / sv)); r.aq = 'sv'; r.aqn = 1; r.g = n * sv; r.mlW = { was, k:k(r) }; return; }   /* whole serves, nearest to the weight */
+  const b = r.mlW; r.mlW = null; if (b && b.k === k(r)) { Object.assign(r, b.was); return; }   /* straight back = the very weight it had */
+  if (r.aq === 'sv') { r.aqn = Math.max(1, Math.round(r.g / sv)); r.g = gSv(f); } else r.g = gW(f, r.g); r.aq = 'each'; r.cooked = ckIn(f, {}); }); }
 function wTxt(f, ck) { return ' ' + wuOf(f, ck) + (f && f.ml ? '' : ck ? ' cooked' : canCook(f) ? ' raw' : ''); }
 function ckTx(f, v) { return f.ml ? fmt(r1(v)) + ' mL' : String(Math.round(v)) + ' raw'; }
 function denOf(f) { return Math.round(1000 / (f.cook || 1)) / 1000; }
@@ -3037,7 +3047,7 @@ function d3OutWire(a) { const sh = $('sheet'); if (!sh) return; sh.querySelector
     const row = g.closest('.aqr'), it = itemOf(d3Find(a).e), x0 = ev.clientX, y0 = ev.clientY; let px = x0, py = y0, tm = 0; row.classList.add('held');
     const off = () => { clearTimeout(tm); row.classList.remove('held'); g.removeEventListener('pointermove', mv); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => g.removeEventListener(n, off)); };
     const go = () => { off(); const own = [a.id].concat(a.ids || []); J = { ids:[-1], own, h:g, x:px, y:py, on:true, out:{ a, r } }; N.joinDrag = true; try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
-      const gh = document.createElement('div'), w = Math.min(230, $('pa').clientWidth - 60); gh.className = 'row jghost'; gh.style.width = w + 'px'; gh.innerHTML = ckIc(fic(it.icon, 30, fv(it)), !it.isR && !it.ml && r.cooked && hasCook(it), 30) + '<div class="grow"><div class="nm">' + esc(it.n) + '</div><div class="g nm">' + fmt(Math.round(aqTotal(r) * 10) / 10) + ' ' + wuOf(it, r.cooked) + '</div></div>';
+      const gh = document.createElement('div'), w = Math.min(230, $('pa').clientWidth - 60); gh.className = 'row jghost'; gh.style.width = w + 'px'; gh.innerHTML = ckIc(fic(it.icon, 30, fv(it)), !it.isR && !it.ml && r.cooked && hasCook(it), 30) + '<div class="grow"><div class="nm">' + esc(it.n) + '</div><div class="g nm">' + fmt(Math.round(aqTotal(r) * 10) / 10) + ' ' + auOf(it, a, r.cooked) + '</div></div>';
       document.body.appendChild(gh); J.gh = gh; J.dx = 26; J.dy = gh.offsetHeight / 2; gh.style.left = (px - J.dx) + 'px'; gh.style.top = (py - J.dy) + 'px'; J.cx = px; J.cy = py; document.body.classList.add('jout'); jMark(); act('Line ' + (i + 1) + ' dragged out of the window'); };
     const mv = e2 => { px = e2.clientX; py = e2.clientY; if (Math.hypot(px - x0, py - y0) > 7) go(); };
     g.addEventListener('pointermove', mv); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => g.addEventListener(n, off)); tm = setTimeout(go, 220); }); }); }
@@ -3070,7 +3080,7 @@ SH.D3 = {
     const e = a.swF != null ? { ...f.e, f:a.swF } : f.e, it = itemOf(e), sv = it.isR ? it.sv || 100 : gSv(it) /* rev619 */;   /* rev264: a swiped-to food shows here until Save */ if (a.g == null) { a.cooked = ckIn(it, e); aqInit(a, ckAmt(it, e), e.q || 1, sv, e.tot || it.missing); }   /* rev491: a cooked entry reopens in its cooked grams */ if (it.isR && e.batch && a.made == null) { const bo = prepFind(e.batch); if (bo) { a.made = bo.e.made; a.eat = e.eat || 1; a.maxEat = (e.eat || 1) + prepLeft(bo.e); a.fixMade = true; a.ice = !!e.frozen; a.rid = e.r; a.madeNet = madeNet(bo.e); } }   /* rev460: the serving's fresh / frozen state, switched in place of Made QTY */   /* rev222: a serving from Meal Prep - QTY made is the batch's (fixed), consumed up to what is left */
     if (it.isR && e.made && !e.batch && a.made == null) { if (e.locked || e.kept) a.fixMade = true; a.madeNet = madeNet(e);   /* rev500: its Made QTY (less any thrown), not the fresh count (a frozen batch's row showed 1) */   /* rev475: the batch row's own (fresh) total; rev464: shown less the thrown; Save still keeps e.made */   /* rev226 (Walter, 4 Dec): once a batch has been marked frozen (e.kept stays set) its QTY made is fixed too */ let used = e.tossed || 0; prepEach(x => { if (x.batch === e.id) used += x.eat || 0; }); a.minMade = (e.eat || 1) + used; }   /* rev225: a batch with meals thrown out has QTY made fixed; it never goes below what is eaten or thrown */ if (it.isR) recipeQty(a, e, it);   /* rev206 */ if (it.isR && a.maxEat == null) { const bo = e.batch ? (prepFind(e.batch) || {}).e : e.made > 1 ? e : null; if (bo && !!e.frozen !== !!bo.ice) a.maxEat = (e.eat || 1) + prepPartLeft(bo, true); }   /* rev453: a fresh row of a frozen batch can only take more from the fresh part */ if (a.tmin == null) a.tmin = entryTime(e, f.k ? S.days[f.k] || [] : []).sort;   // rev157
     if (!it.isR && a.more == null) a.more = (a.ids || []).filter(id => id !== a.id).map(id => { const x = findEntry(id), r = { id }; if (x) { r.cooked = ckIn(it, x.e); aqInit(r, ckAmt(it, x.e), x.e.q || 1, sv, x.e.tot); }   /* rev491; rev561: each row opens the way it was weighed */ else aqInit(r, sv, 1, sv); return r; });   /* rev240: the other entries of an x4 row */
-    if (a.lbG == null) { const all = [a].concat(a.more || []); a.lbG = !it.isR && e.f !== 99 && logByOf(it) === 'g'; /* rev541: also 2 x or more */ if (a.lbG) lbSet(all, true, sv); }   /* rev494: a Grams food opens in grams, unless it was saved as 2 x or more */
+    if (a.lbG == null) { const all = [a].concat(a.more || []); a.lbG = !it.isR && e.f !== 99 && logByOf(it) === 'g'; /* rev541: also 2 x or more */ if (a.lbG) lbSet(all, true, sv, it.ml /* rev636: 3 cans stay 3 */); else if (inMl(it, a)) all.forEach(r => mlRow(r, it)); /* rev636 */ }   /* rev494: a Grams food opens in grams, unless it was saved as 2 x or more */
     if (it.isR && !e.batch && !(e.made > 1) && !a.grp && !a.draft && a.qn == null) { const L0 = (S.days[d3Find(a).k] || []).filter(x => x.r === e.r && !x.batch && !(x.made > 1) && x.meal === e.meal && x.in == null);
       a.qids = L0.sort((p, q) => (p.t || 0) - (q.t || 0) || p.id - q.id).map(x => x.id); a.qn = a.qids.length || 1; }   /* rev517: this meal's copies of a single-serving recipe, oldest first */
     if (a.k0 == null) a.k0 = d3Keys(a, e.meal);   /* rev509: how it opened - before a new drink rolls in (that row is a change) */
@@ -3092,7 +3102,7 @@ SH.D3 = {
       '<div class="g">' + bDot(it.b) + timeTap('D3', a) /* rev498 */ + '</div></div>' +   /* rev157: the time instead of kJ per 100 g */
       // rev41: no editing a food from an entry; a recipe entry gets a Recipe button that opens the recipe's page (Walter, 4 Dec)
       (it.isR ? '<span class="chip" data-id="D3.recipe" data-on="recipe" style="display:inline-flex;align-items:center;gap:2px;padding:6px 8px 6px 12px">Recipe' + ic(609, 14) + '</span>' : '') + '</div>') + (it.isR ? recipeShare(e, aqTotal(a), a.eat, a.made, e.batch ? (a.ice != null ? a.ice : !!e.frozen) : false) : '') /* rev201 */ +
-      (it.isR ? qtyRow(a, 'D3') /* rev206 */ : ckUnder(aqRows(a, r => wuOf(it, r.cooked), sv, ck && !it.ml), ck && !it.ml ? d3Rows(a).map(r => r.cooked ? ckTx(it, aqTotal(r) * it.cook) : null) : null, it.cook) /* rev491; rev521; rev522: one per row; rev523: "492g raw", no space */);   // rev79: total / each (Walter, 4 Dec); rev240: rows in a box with +
+      (it.isR ? qtyRow(a, 'D3') /* rev206 */ : ckUnder(aqRows(a, r => auOf(it, a, r.cooked), it.isR ? sv : aSv(it, a) /* rev636 */, ck && !it.ml), ck && !it.ml ? d3Rows(a).map(r => r.cooked ? ckTx(it, aqTotal(r) * it.cook) : null) : null, it.cook) /* rev491; rev521; rev522: one per row; rev523: "492g raw", no space */);   // rev79: total / each (Walter, 4 Dec); rev240: rows in a box with +
     // rev160 (Walter, 4 Dec): as in Add food - the clock, pencil and nutrition are round buttons up in the title bar beside the X (rev157 clock, rev73 pencil, rev113 nutrition)
     const clk = '<button class="ib rnd" data-id="D3.clock" data-on="clock" title="Time added: ' + hm(a.tmin) + '">' + ic(652, 18) + '</button>';
     // rev310 (Walter, 5 Dec: "Can we please move the edit ingredient button into the nutrition panel next to the cross, as the edit entry has got the same icon. It will just be the edit in the cross in the nutrition page."): no pencil here - it is in the Nutrition panel's title bar
@@ -3110,10 +3120,10 @@ SH.D3 = {
   },
   bind(a) {
     if (a.open0 == null) { a.open0 = d3Sig(a); const f0 = d3Find(a); if (f0 && !f0.e.r) setTimeout(() => nutAsk(a.swF != null ? a.swF : f0.e.f), 0); }   /* rev498: "No nutrition yet" asks here now (was on the old Nutrition page) */   /* rev496: how the entry opened (after it is drawn) - a swipe asks first only when this changed */
-    const svOf = () => { const x = d3Food(a); return x.isR ? x.sv || 100 : gSv(x); };   /* rev619 */
+    const svOf = () => { const x = d3Food(a); return x.isR ? x.sv || 100 : aSv(x, a); };   /* rev619; rev636 */
     liveInput('d3g', v => { a.cur = 0; aqTyped(a, +String(v).replace(/,/g, '') || 0, svOf(), true); });
     (a.more || []).forEach((r, i) => liveInput('d3g' + (i + 1), v => { a.cur = i + 1; aqTyped(r, +String(v).replace(/,/g, '') || 0, svOf(), true); }));   /* rev240 */
-    { const it0 = itemOf(d3Find(a).e); if (!it0.isR) { aqDragWire(a, () => [a].concat(a.more || []), r => wuOf(it0, r.cooked), svOf());   /* rev245 */
+    { const it0 = itemOf(d3Find(a).e); if (!it0.isR) { aqDragWire(a, () => [a].concat(a.more || []), r => auOf(it0, a, r.cooked), svOf());   /* rev245 */
         $('sheet').querySelectorAll('.aqbub .aqr').forEach((x, i) => { x.addEventListener('pointerdown', () => d3Pick(a, i), true); x.addEventListener('focusin', () => d3Pick(a, i)); }); } }   /* rev561 */
     d3OutWire(a);   /* rev593 */ ckAskWire(a);   /* rev618 */
     a.rollIn = null;   /* rev243: the roll and spin play once, not on every later change */
@@ -3121,7 +3131,7 @@ SH.D3 = {
     wire($('sheet'), {
       swp(d) { d3SwipeTry(a, +d); }, editf() { const e = d3Find(a).e; act('D3 edit ingredient ' + e.f); go('sheet', 'L4', { id:a.swF != null ? a.swF : e.f }); },   /* rev496 */   /* rev290: the bottom bar's Previous / Next */
       ice(v) { const was0 = a.ice, { e } = d3Find(a), bo = e.batch ? prepFind(e.batch) : null; a.ice = v === '1'; if (bo) { a.maxEat = (e.eat || 1) + prepPartLeft(bo.e, a.ice !== !!bo.e.ice); if (a.eat > a.maxEat) a.eat = a.maxEat; } act('D3 serving ' + (a.ice ? 'frozen' : 'fresh')); refresh(); if (was0 !== a.ice) icFlip(document.querySelector('#sheet .hdr'), a.ice); },   /* rev467: the icon spins into its new state */   /* rev460: more can only come from the part in that state */
-      aq(d) { a.cur = 0; aqStep(a, d, svOf()); refresh(); }, lb(x) { if (a.lbG === (x === 'g')) return;  a.lbG = x === 'g'; lbSet([a].concat(a.more || []), a.lbG, svOf(), true); refresh(); },   /* rev494 */
+      aq(d) { a.cur = 0; aqStep(a, d, svOf()); refresh(); }, lb(x) { if (a.lbG === (x === 'g')) return;  const it = d3Food(a); a.lbG = x === 'g'; if (it.ml) lbMl(d3Rows(a), it, a.lbG); /* rev636 */ else lbSet([a].concat(a.more || []), a.lbG, svOf(), true); refresh(); },   /* rev494 */
       aqx(s) { const [i, d] = s.split('|'), r = (a.more || [])[+i - 1]; if (r) { a.cur = +i; aqStep(r, d, svOf()); } refresh(); },   /* rev240 */
       addrow() { a.more = a.more || []; if (a.more.length + 1 >= AQMAX) return; const r = { id:null, cooked:!!d3Cur(a).cooked }; aqInit(r, svOf(), 1, svOf()); a.more.push(r); a.rollIn = a.cur = a.more.length; act('D3 added a row (' + (a.more.length + 1) + ')'); refresh();
         const n = $('d3g' + a.more.length); if (n) { n.focus(); n.select(); } },
@@ -3418,8 +3428,9 @@ SH.C2 = {
     }
     const last0 = lastAmount(sel), last = sel.isR ? last0 : null, u = sel.ml ? 'mL' : 'g', ck = hasCook(sel);
     // rev593 (Walter, 31 Dec 2026: "I wanted to have the ingredients set to the original serve size as the default, not the recent input ... when I clicked Coke the other day, it went straight to ... 1,250 milliliters because I had a bottle"): every food and Water opens on 1 serve; rev545 had done it for Grams foods only
-    const sSv = sel.isR ? sel.sv : gSv(sel); if (a.aq == null && ckIn(sel, {}) && !a.cooked) { if (a.g != null) a.g = gW(sel, a.g); a.cooked = true; }   /* rev619: an mL food is typed in grams */
-    if (a.lbG == null) a.lbG = !sel.isR && sel.id !== 99 && a.mode !== 'recipe' && logByOf(food(sel.id)) === 'g';   /* rev494: rev545 (Walter, 25 Dec: "I want it to be the default serving size"): a Grams food always starts at its serve size, never the last weight */ if (a.aq == null) aqInit(a, a.g != null ? a.g : a.lbG ? (sSv || last || 100) : (last || (sel.isR ? sel.sv * ((recipe(sel.id) || {}).eat || 1) : sSv)), a.iq || (sel.isR && !last && a.g == null ? (recipe(sel.id) || {}).eat || 1 : 1), sSv, a.itot); if (a.lbG && a.aq !== 'each') lbSet([a], true, sSv);   // rev205: a recipe starts at QTY consumed   // rev79: total / each row; rev98: Add food too (Walter, 4 Dec)
+    if (a.lbG == null) a.lbG = !sel.isR && sel.id !== 99 && a.mode !== 'recipe' && logByOf(food(sel.id)) === 'g';   /* rev636: first, it decides the unit */
+    const sSv = sel.isR ? sel.sv : aSv(sel, a); if (a.aq == null && ckIn(sel, {}) && !a.cooked && !inMl(sel, a)) { if (a.g != null) a.g = gW(sel, a.g); a.cooked = true; }   /* rev619: an mL food is typed in grams */
+      /* rev494: rev545 (Walter, 25 Dec: "I want it to be the default serving size"): a Grams food always starts at its serve size, never the last weight */ if (a.aq == null) aqInit(a, a.g != null ? a.g : a.lbG ? (sSv || last || 100) : (last || (sel.isR ? sel.sv * ((recipe(sel.id) || {}).eat || 1) : sSv)), a.iq || (sel.isR && !last && a.g == null ? (recipe(sel.id) || {}).eat || 1 : 1), sSv, a.itot); if (a.lbG && a.aq !== 'each') lbSet([a], true, sSv);   // rev205: a recipe starts at QTY consumed   // rev79: total / each row; rev98: Add food too (Walter, 4 Dec)
     const prepO = a.prep ? prepFind(a.prep) : null;   // rev209: adding from a meal prep batch
     if (prepO && a.ice == null) { a.ice = a.part ? !prepO.e.ice : !!prepO.e.ice; a.rid = prepO.e.r; }   /* rev467: starts in the state of the line picked */
     if (prepO) { const left = prepPartLeft(prepO.e, a.part);   /* rev453: only that line's servings */ a.made = prepO.e.made; a.maxEat = left; a.eat = Math.max(1, Math.min(a.eat || 1, left)); aqInit(a, Math.round(wholeIngs(prepO.e).reduce((s, i) => s + i.g, 0) * a.eat / a.made * 10) / 10, 1, sel.sv); }
@@ -3437,7 +3448,7 @@ SH.C2 = {
     const chips = []; if (last0 && last0 !== sel.sv) chips.push([last0, last0 + ' ' + u + ' (last)']); chips.push([sel.sv, sel.sv + ' ' + u + ' (1 serve)']); if (sel.sv !== 100) chips.push([100, '100 ' + u]);
     const water = !sel.isR && sel.id === 99;   // rev134 (Walter, 4 Dec): Water is special - 500 and 750 mL chips, no nutrition card or shortcut
     if (water) chips.splice(0, chips.length, ...[250, 500, 750, 1000].map(v => [v, fmt(v) + ' ' + u]));   // rev153: plus 1,000 mL (Walter, 4 Dec)   // rev152: Water's chips are just 250, 500 and 750 mL - no "(1 serve)", no 100 mL, no "(last)" (Walter, 4 Dec)
-    b += sel.isR ? (prepO ? prepRow(a, prepO) /* rev209 */ : qtyRow(a, 'C2')) /* rev206 */ : aqRow(a, 'C2', 'c2g', wuOf(sel, a.cooked), sSv).replace(/(<span class="u">[^<]*<\/span>)/, '$1<span class="aqdrag" data-id="C2.drag" data-row="0" title="Drag up or down">' +
+    b += sel.isR ? (prepO ? prepRow(a, prepO) /* rev209 */ : qtyRow(a, 'C2')) /* rev206 */ : aqRow(a, 'C2', 'c2g', auOf(sel, a, a.cooked), sSv).replace(/(<span class="u">[^<]*<\/span>)/, '$1<span class="aqdrag" data-id="C2.drag" data-row="0" title="Drag up or down">' +
         '<svg width="13" height="28" viewBox="0 0 13 28" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5L6.5 4.5l4 4M2.5 19.5l4 4 4-4"/></svg></span>');   // rev79: Edit entry's Amount / Quantity row in Edit ingredient; rev98: in Add food too (Walter, 4 Dec)
     if (ck && a.cooked && !sel.isR && !sel.ml) b = ckUnder(b, [ckTx(sel, aqTotal(a) * sel.cook)], sel.cook);   /* rev541: "/ 331 raw" inside the box, as in Edit entry */
     // rev265 (Walter, 5 Dec: "When adding a food, I would like to see the chevrons that we've got for the water in the amount tab for the gram with the
@@ -3456,9 +3467,9 @@ SH.C2 = {
     if (a.sel && !a.sel.isR) setTimeout(() => nutAsk(a.sel.id), 0);   /* rev498 */
     if (a.sel && !a.direct) $('shX').onclick = () => { act('X back to the food list'); a.sel = null; a.prep = null; a.maxEat = null; refresh(); };   // rev71: with a food picked, the top X goes back to the list (Walter, 4 Dec)
     liveInput('c2q', v => { a.q = v; a.sel = null; }); ckAskWire(a);   /* rev618 */
-    const svC = () => a.sel.isR ? recipe(a.sel.id).sv || 100 : gSv(food(a.sel.id));   /* rev619 */
+    const svC = () => a.sel.isR ? recipe(a.sel.id).sv || 100 : aSv(food(a.sel.id), a);   /* rev619 */
     liveInput('c2g', v => { const n = +String(v).replace(/,/g, '') || 0; aqTyped(a, n, svC(), true); });
-    if (a.sel && !a.sel.isR && $('c2g')) aqDragWire(a, () => [a], wuOf(food(a.sel.id), a.cooked), svC(), 'c2g');   /* rev265 */
+    if (a.sel && !a.sel.isR && $('c2g')) aqDragWire(a, () => [a], auOf(food(a.sel.id), a, a.cooked), svC(), 'c2g');   /* rev265 */
     wire($('sheet'), {
       srch() { srchOpen(a, 'c2q', refresh); }, srchX() { a.q = ''; a.srch = null; refresh(); },
       seg(s) { a.seg = s; a.lab = null; refresh(); }, lab(l) { a.lab = locPick(a.lab, l); if (a.seg === 'foods' || a.mode === 'recipe') N.addLab = a.lab; refresh(); }, kind(k) { kindToggle(k); refresh(); },   /* rev267 */   /* rev264: remembered for the swipe in Edit entry */
@@ -3496,7 +3507,7 @@ SH.C2 = {
       unpick() { a.sel = null; refresh(); }, amt(g) { aqTyped(a, +g, svC(), !a.sel.isR && a.sel.id === 99 /* rev173: a water chip is its own amount, 1 x 750 mL */); refresh(); },
       edit() { act('C2 edit ' + (a.sel.isR ? 'recipe ' : 'food ') + a.sel.id); a.sel.isR ? go('page', 'R1', { id:a.sel.id })   /* rev72: a recipe's pencil opens its recipe page (Walter, 4 Dec) */ : go('sheet', 'L4', { id:a.sel.id }); },
       qty(d) { a.qty = Math.max(1, Math.min(20, a.qty + +d)); refresh(); },
-      aq(d) { aqStep(a, d, svC()); refresh(); }, lb(x) { a.lbG = x === 'g'; lbSet([a], a.lbG, svC()); refresh(); },   /* rev494 */
+      aq(d) { aqStep(a, d, svC()); refresh(); }, lb(x) { if (a.lbG === (x === 'g')) return; const f = food(a.sel.id); a.lbG = x === 'g'; if (f.ml) lbMl([a], f, a.lbG); /* rev636 */ else lbSet([a], a.lbG, svC()); refresh(); },   /* rev494 */
       ckset() { const s = food(a.sel.id); ckAskSet(a, s, () => { if (a.sel.cook != null) a.sel.cook = s.cook; if (a.aq != null) ckConv([a], 1 / s.cook); a.cooked = true; refresh(); }); },   /* rev618 */
       ck(c) { const s = a.sel && !a.sel.isR ? food(a.sel.id) : null, nc = c === '1'; if (s && ckAskTap(a, s, nc)) { refresh(); return; } if (s && nc !== a.cooked && hasCook(s) && a.aq != null) ckConv([a], nc ? 1 / s.cook : s.cook); a.cooked = nc; refresh(); }, meal(m) { a.meal = m; refresh(); },   /* rev491 */
       newIng() { go('sheet', 'L4', { id:0, name:a.q }); },
@@ -4150,7 +4161,7 @@ function l4Body(a) {
   b += '<div class="fld"><label>Brand</label><div class="inp" data-id="L4.brand"><input id="l4b" value="' + esc(d.b) + '"></div></div>';
   b += '<div class="fld"><label>Full description *</label><div class="inp" data-id="L4.name"><input id="l4n" value="' + esc(d.n) + '" placeholder="e.g. Farm to Pot Organic Greek Yoghurt"></div></div>';   // rev261 (Walter, 4 Dec): Description is the very short identifier, Name the product name   /* rev304 (Walter, 5 Dec: "in the description field, it should say full description. And let's move that below the brand.") */
   // rev49: one box across both columns with the g / mL switch inside it, like Edit recipe (Walter, 4 Dec)
-  { const lg = (d.logBy || (d.id ? 'serve' : bHas(d.b) ? 'serve' : 'g')) === 'g', ch = (on, act, t) => '<span class="chip' + (on ? ' on' : '') + '" data-on="' + act + '">' + t + '</span>';   /* rev494: a new food without a brand (loose produce) starts on Grams */
+  { const lg = (d.logBy || (d.ml ? 'g' /* rev636 */ : d.id ? 'serve' : bHas(d.b) ? 'serve' : 'g')) === 'g', ch = (on, act, t) => '<span class="chip' + (on ? ' on' : '') + '" data-on="' + act + '">' + t + '</span>';   /* rev494: a new food without a brand (loose produce) starts on Grams */
     /* rev573 (Walter, 26 Dec: "so that they're linked, maybe like a box around them"): one box, purple chips as in Location */
     b += '<div class="card svlb"><div class="amtpair"><div class="amtcol"><div class="lbl">Serving size</div><div class="inp" data-id="L4.sv"><input id="l4s" inputmode="decimal" value="' + d.sv + '"><span class="chips" data-id="L4.unit">' + ch(!d.ml, 'unit:g', 'g') + ch(d.ml, 'unit:ml', 'mL') + '</span></div></div>' +
       '<div class="amtcol"><div class="lbl">Log by</div><div class="chips lbc" data-id="L4.logby" title="How Add food and Edit entry start for this food">' + ch(lg, 'logby:g', 'Grams') + ch(!lg, 'logby:serve', 'Serves') + '</div></div></div></div>'; }
